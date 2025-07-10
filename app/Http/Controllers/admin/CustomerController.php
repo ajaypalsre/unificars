@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Common;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+
+class CustomerController extends Controller
+{
+    //
+
+    public static function index() {
+        $data['customer'] = Common::list('users');
+        return view('admin.customer.add', $data);
+    }
+
+
+    public static function updatepassword(Request $request)
+    {
+        $validate = Validator::make($request->all(), [
+            'rowid' => 'required',
+            'table' => 'required',
+            'new_password' => 'required|min:6',
+            'confirm_password' => 'required|min:6',
+        ]);
+
+        if ($validate->fails()) {
+            return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+        } else {
+
+            if ($request->new_password == $request->confirm_password) {
+
+                $savedata['password'] = Hash::make($request->staff_name);
+                $query = DB::table($request->table)->where('id', $request->rowid)->update($savedata);
+
+                if ($query) {
+                    return response()->json(['code' => 200, 'message' => 'Password Changed Successfully']);
+                } else {
+                    return response()->json(['code' => 400, 'message' => 'Something went wrong']);
+                }
+            } else {
+                return response()->json(['code' => 400, 'message' => 'Password & Confirm Password must be same']);
+            }
+        }
+    }
+
+}

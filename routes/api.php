@@ -1,0 +1,186 @@
+<?php
+
+use App\Events\NewTrade;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\api\ApiController;
+use App\Http\Controllers\api\DealerController;
+use App\Http\Controllers\admin\PdfController;
+use App\Http\Controllers\admin\customerappApi\UserAppController;
+
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
+Route::post('login', [ApiController::class, 'login']);
+Route::post('auctiondetail', [ApiController::class, 'auctiondetail']);
+Route::post('register-delear',[UserAppController::class,'registerDelear']);
+Route::post('cardetail', [ApiController::class, 'cardetail']);
+Route::post('carimages', [ApiController::class, 'carimages']);
+Route::post('setbid', [ApiController::class, 'setbid']);
+Route::post('filterauction', [ApiController::class, 'filterauction']);
+
+Route::post('live-auctions', [ApiController::class, 'liveauctions']);
+Route::post('mybids', [ApiController::class, 'mybids']);
+
+Route::get('fetch-ocb-data', [ApiController::class, 'fetch_ocb_data']);
+Route::post('dealer-profile', [ApiController::class, 'dealerProfile']);
+Route::get('/downloadPDF/inspection-report/{id}', [PdfController::class, 'download']);
+Route::post('delaer/update-password', [ApiController::class, 'updatepassword']);
+Route::post('updateauctionstatus', [ApiController::class, 'updateauctionstatus']);
+Route::get('winnerauction', [ApiController::class, 'gethighestbiddealer']);
+Route::post('submittokenamount', [ApiController::class, 'submittokenamount']);
+Route::post('auctionstatus', [ApiController::class, 'auctionstatus']);
+Route::post('rcimage', [ApiController::class, 'upload']);
+Route::post('newhash', [ApiController::class, 'newhash']);
+Route::post('responsehash', [ApiController::class, 'responsehash']);
+Route::post('ocbwinner', [ApiController::class, 'ocbwinner']);
+Route::post('makeuserwinner', [ApiController::class, 'makeuserWinner']);
+
+Route::post('states', [ApiController::class, 'allstates']);
+Route::post('updatestates', [ApiController::class, 'updatestates']);
+
+Route::post('searchauction', [ApiController::class, 'searchauction']);
+Route::post('auctionstatusoverview', [ApiController::class, 'auctionstatusoverview']);
+
+
+
+
+// api for websites
+
+Route::get('/getcustomercars', [ApiController::class, 'getcustomercars']);
+Route::get('/assured-cars', [ApiController::class, 'assuredcars']);
+
+
+Route::post('/getcustomerrelatedcars', [ApiController::class, 'getcustomerrelatedcars']);
+Route::post('/getassuredrelatedcars', [ApiController::class, 'getassuredrelatedcars']);
+
+Route::post('/filterswebpricesidebar', [ApiController::class, 'filterswebpricesidebar']);
+Route::post('/filterswebpricesidebar2', [ApiController::class, 'filterswebpricesidebar2']);
+Route::post('/filtersassuredsidebar', [ApiController::class, 'filtersassuredsidebar']);
+Route::post('/brandsapi', [ApiController::class, 'getallbrandsdropdown2']);
+
+Route::post('/webcardetail', [ApiController::class, 'cardetailweb']);
+Route::post('/featuredcars', [ApiController::class, 'featuredcars']);
+
+Route::post('/webcardetail1', [ApiController::class, 'cardetailweb1']);
+Route::post('/assuredcardetail', [ApiController::class, 'cardetailassuredweb']);
+Route::post('webotp', [ApiController::class, 'webotp']);
+Route::post('webotpverify', [ApiController::class, 'webotpverify']);
+Route::post('webbrands', [ApiController::class, 'getbrandsss']);
+Route::post('todayinspectioncount', [ApiController::class, 'todayinspectioncount']);
+
+// booktestdrive
+Route::post('booktestdrive', [ApiController::class, 'booktestsendotp']);
+Route::post('verifybooktestdrive', [ApiController::class, 'verifybooktestdrive']);
+Route::post('customerdocumensts', [ApiController::class, 'customerdocumensts']);
+Route::post('customerdocumensts2', [ApiController::class, 'customerdocumensts2']);
+
+
+
+
+
+
+// otp login
+Route::post('otplogin', [ApiController::class, 'otplogin']);
+Route::post('otplogintest', [ApiController::class, 'otplogintest']);
+Route::post('otpverify', [ApiController::class, 'otpverify']);
+Route::post('otpverifytest', [ApiController::class, 'otpverifytest']);
+
+Route::get('currentbids', function () {
+    return event(new NewTrade([]));
+});
+
+// CAR JOCKEY 
+Route::post('cjlogin', [ApiController::class, 'cjlogin']);
+Route::post('todayinspection', [ApiController::class, 'todayinspection']);
+Route::post('inspectionappbar', [ApiController::class, 'inspectionappbar']);
+Route::post('cjprofile', [ApiController::class, 'cjprofile']);
+Route::post('cjinspection', [ApiController::class, 'cjinspection']);
+Route::post('cjinspection1', [ApiController::class, 'cjinspection1']);
+Route::post('submitbyinspection', [ApiController::class, 'submitbyinspection']);
+Route::post('testapi', [ApiController::class, 'testapi']);
+Route::post('checktoken', [ApiController::class, 'checktoken']);
+Route::post('submitFitnessForm', [ApiController::class, 'submitFitnessForm']);
+Route::post('checktoken2', [ApiController::class, 'checktoken2']);
+
+
+Route::post('mobileotpsend', [DealerController::class, 'mobileotpsend']);
+Route::post('verifyotp', [DealerController::class, 'verifyotp']);
+Route::post('devicetoken', [ApiController::class, 'verifytokenAlongwithDeviceID']);
+Route::post('verifydeviceid', [ApiController::class, 'verifydeviceid']);
+Route::post('getnumberofdrm', [ApiController::class, 'getnumberofdrm']);
+Route::post('testfcm', [ApiController::class, 'testfcm']);
+Route::post('getdealerinfousingmobile', [ApiController::class, 'getdealerinfousingmobile']);
+Route::post('nulldeviceiD', [ApiController::class, 'nulldeviceiD']);
+
+############### wallet api ################
+Route::post('delear/get-wallet',[ApiController::class, 'DelearWallet']);
+Route::post('delear/store-transactions',[ApiController::class, 'updateTransactions']);
+Route::post('delear/transactions',[ApiController::class, 'gettransactions']);
+Route::post('delear/withdrawelrequest',[ApiController::class, 'withdrawel']);
+Route::post('delear/fetch-withdrawelrequest',[ApiController::class, 'fetechwithdrawel']);
+Route::post('delear/usermybids',[ApiController::class, 'usermybids']);
+
+
+
+################## wallet api end ###########
+
+
+##################################### USER APP API ##################################
+Route::post('userlogin', [UserAppController::class, 'userlogin']);
+Route::post('userotpverify', [UserAppController::class, 'userotpverify']);
+Route::post('updateprofile', [UserAppController::class, 'updateprofile']);
+Route::post('getcustomercar', [UserAppController::class, 'getcustomercar']);
+Route::post('acceptorrejectedPrice', [UserAppController::class, 'acceptorrejectedPrice']);
+Route::post('enquiryforparticularcar', [UserAppController::class, 'enquiryforparticularcar']);
+Route::post('getcustomerbuyenquirylist', [UserAppController::class, 'getcustomerbuyenquirylist']);
+
+// save the object  of the data
+Route::post('vehiclenumber', [UserAppController::class, 'savevahandata']);
+Route::post('checkvehiclnumber', [UserAppController::class, 'checkvehiclnumber']);
+Route::post('getBrandVariantresponse', [UserAppController::class, 'getBrandVariantresponse']);
+Route::post('carhealthenquiry', [UserAppController::class, 'carhealthenquiry']);
+
+
+Route::post('storedBrandData', [UserAppController::class, 'storedBrandData']);
+
+Route::post('challaninfo',[UserAppController::class, 'challaninfo']);
+Route::post('paychallan',[UserAppController::class, 'paychallan']);
+
+Route::post('customeracceptorreject',[UserAppController::class, 'customeracceptorreject']);
+Route::post('check-delear-exist',[UserAppController::class, 'checkdeleraExist']);
+Route::post('updateDeviceInfo',[UserAppController::class, 'updateDeviceInfo']);
+
+
+Route::post('applecallback', [UserAppController::class, 'applecallback']);
+Route::post('googlecallback', [UserAppController::class, 'googlecallback']);
+Route::post('updatecarhealthkorder', [UserAppController::class, 'updatecarhealthkorder']);
+Route::get('bloggs/all', [UserAppController::class, 'getallblogs']);
+Route::post('bloggs/detail', [UserAppController::class, 'detailblogs']);
+
+Route::post('/webhookforlivecall', [UserAppController::class, 'webhookforlivecall']);
+Route::post('/missed-calls-by-agents', [UserAppController::class, 'missedAgentsCalls']);
+Route::post('/getuserscrapcar', [UserAppController::class, 'getuserscrapcar']);
+Route::post('/getchallanlist', [UserAppController::class, 'getchallanlist']);
+Route::post('/mycars', [UserAppController::class, 'mycars']);
+Route::post('/chr', [UserAppController::class, 'chr']);
+Route::post('/profilepic', [UserAppController::class, 'profilepic']);
+Route::post('/mychallan', [UserAppController::class, 'mychallan']);
+Route::post('/getwinnersauction', [ApiController::class, 'getwinnersauction']);
+Route::get('/testWatiMessage', [ApiController::class, 'testWatiMessage']);
+
+
+##################################### END USER APP API ##################################

@@ -1,0 +1,242 @@
+[14-Oct-2022 19:57:12 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.1.0". You are running 7.3.33. in /home/wc4cqhlvue00/public_html/ac.thejcbschool.com/vendor/composer/platform_check.php on line 24
+[14-Oct-2022 19:57:20 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.1.0". You are running 7.3.33. in /home/wc4cqhlvue00/public_html/ac.thejcbschool.com/vendor/composer/platform_check.php on line 24
+[14-Oct-2022 19:57:23 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.1.0". You are running 7.3.33. in /home/wc4cqhlvue00/public_html/ac.thejcbschool.com/vendor/composer/platform_check.php on line 24
+[08-Nov-2022 04:43:02 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.1.0". You are running 7.3.33. in /home4/unificars/crm.unificars.com/vendor/composer/platform_check.php on line 24
+[29-Nov-2022 11:57:28 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 11:58:41 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 11:59:32 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:00:37 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:02:21 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:02:25 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:02:35 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:03:51 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:04:53 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[29-Nov-2022 12:05:53 Asia/Kolkata] PHP Fatal error:  'break' not in the 'loop' or 'switch' context in /home4/unificars/crm.unificars.com/storage/framework/views/ad3921e929c8a018080bc5a4cb240d59fb4f8847.php on line 79
+[30-Nov-2022 12:41:15 Asia/Kolkata] PHP Fatal error:  Can't use function return value in write context in /home4/unificars/crm.unificars.com/app/Http/Controllers/admin/LeadController.php on line 103
+[09-Jan-2023 15:07:19 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 265009624 bytes) in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/View/Engines/PhpEngine.php on line 63
+[09-Jan-2023 15:08:02 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 81451816 bytes) in /home4/unificars/crm.unificars.com/vendor/intervention/image/src/Intervention/Image/AbstractDecoder.php on line 216
+[12-Jan-2023 11:55:13 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751202 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 11:59:01 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751202 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 11:59:10 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751202 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 11:59:23 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751202 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:05:40 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751202 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:06:31 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751202 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:08:19 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751617 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:10:30 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751617 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:10:51 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751617 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:11:14 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 235751617 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:24:36 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 230501291 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[12-Jan-2023 12:25:37 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 230501291 bytes) in /home4/unificars/crm.unificars.com/vendor/masterminds/html5/src/HTML5/Parser/UTF8Utils.php on line 109
+[17-Jan-2023 23:38:21 Asia/Kolkata] PHP Fatal error:  Cannot use Illuminate\Support\Facades\Hash as Hash because the name is already in use in /home4/unificars/crm.unificars.com/app/Http/Controllers/api/ApiController.php on line 17
+[17-Jan-2023 23:41:05 Asia/Kolkata] PHP Fatal error:  Cannot use Illuminate\Support\Facades\Hash as Hash because the name is already in use in /home4/unificars/crm.unificars.com/app/Http/Controllers/api/ApiController.php on line 17
+[17-Jan-2023 23:41:51 Asia/Kolkata] PHP Fatal error:  Cannot use Illuminate\Support\Facades\Hash as Hash because the name is already in use in /home4/unificars/crm.unificars.com/app/Http/Controllers/api/ApiController.php on line 17
+[18-Jan-2023 16:52:05 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 266342400 bytes) in /home4/unificars/crm.unificars.com/app/Http/Controllers/api/ApiController.php on line 123
+[18-Jan-2023 16:57:04 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 400560128 bytes) in /home4/unificars/crm.unificars.com/app/Http/Controllers/api/ApiController.php on line 115
+[27-Jan-2023 16:01:38 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 266240 bytes) in /home4/unificars/crm.unificars.com/storage/framework/views/0dcc728cb6383919d7d2249a0db73500cbada15c.php on line 219
+[03-Feb-2023 11:00:56 UTC] PHP Warning:  include(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:00:56 UTC] PHP Warning:  include(): Failed opening '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php' for inclusion (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:00:56 UTC] PHP Fatal error:  Uncaught ReflectionException: Class "App\Http\Kernel" does not exist in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#9 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#10 {main}
+
+Next Illuminate\Contracts\Container\BindingResolutionException: Target class [App\Http\Kernel] does not exist. in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:879
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#9 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Feb-2023 11:00:58 UTC] PHP Warning:  include(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:00:58 UTC] PHP Warning:  include(): Failed opening '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php' for inclusion (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:00:58 UTC] PHP Fatal error:  Uncaught ReflectionException: Class "App\Http\Kernel" does not exist in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#9 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#10 {main}
+
+Next Illuminate\Contracts\Container\BindingResolutionException: Target class [App\Http\Kernel] does not exist. in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:879
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#9 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Feb-2023 11:01:03 UTC] PHP Warning:  include(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:01:03 UTC] PHP Warning:  include(): Failed opening '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php' for inclusion (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:01:03 UTC] PHP Fatal error:  Uncaught ReflectionException: Class "App\Http\Kernel" does not exist in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#9 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#10 {main}
+
+Next Illuminate\Contracts\Container\BindingResolutionException: Target class [App\Http\Kernel] does not exist. in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:879
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#9 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Feb-2023 11:01:17 UTC] PHP Warning:  include(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:01:17 UTC] PHP Warning:  include(): Failed opening '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php' for inclusion (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:01:17 UTC] PHP Fatal error:  Uncaught ReflectionException: Class "App\Http\Kernel" does not exist in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#9 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#10 {main}
+
+Next Illuminate\Contracts\Container\BindingResolutionException: Target class [App\Http\Kernel] does not exist. in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:879
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#9 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Feb-2023 11:01:56 UTC] PHP Warning:  include(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:01:56 UTC] PHP Warning:  include(): Failed opening '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php' for inclusion (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:01:56 UTC] PHP Fatal error:  Uncaught ReflectionException: Class "App\Http\Kernel" does not exist in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#9 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#10 {main}
+
+Next Illuminate\Contracts\Container\BindingResolutionException: Target class [App\Http\Kernel] does not exist. in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:879
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#9 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Feb-2023 11:02:01 UTC] PHP Warning:  include(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:02:01 UTC] PHP Warning:  include(): Failed opening '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Http/Kernel.php' for inclusion (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/ClassLoader.php on line 578
+[03-Feb-2023 11:02:01 UTC] PHP Fatal error:  Uncaught ReflectionException: Class "App\Http\Kernel" does not exist in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#9 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#10 {main}
+
+Next Illuminate\Contracts\Container\BindingResolutionException: Target class [App\Http\Kernel] does not exist. in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php:879
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('App\\Http\\Kernel')
+#1 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('App\\Http\\Kernel', Array, false)
+#2 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(296): Illuminate\Foundation\Application->resolve('App\\Http\\Kernel', Array, false)
+#3 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(873): Illuminate\Container\Container->Illuminate\Container\{closure}(Object(Illuminate\Foundation\Application), Array)
+#4 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build(Object(Closure))
+#5 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(851): Illuminate\Container\Container->resolve('Illuminate\\Cont...', Array, true)
+#6 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('Illuminate\\Cont...', Array)
+#7 /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(836): Illuminate\Container\Container->make('Illuminate\\Cont...', Array)
+#8 /home4/unificars/crm.unificars.com/public/index.php(49): Illuminate\Foundation\Application->make('Illuminate\\Cont...')
+#9 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[09-Feb-2023 10:15:55 UTC] PHP Parse error:  Unmatched '}' in /home4/unificars/crm.unificars.com/app/Helpers/helpers.php on line 212
+[18-Feb-2023 12:37:38 UTC] PHP Warning:  require(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:38 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php' (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php:41
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php(45): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::{closure}('d21d43db5f6e840...', '/home4/unificar...')
+#1 /home4/unificars/crm.unificars.com/vendor/autoload.php(25): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::getLoader()
+#2 /home4/unificars/crm.unificars.com/public/index.php(34): require('/home4/unificar...')
+#3 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:40 UTC] PHP Warning:  require(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:40 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php' (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php:41
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php(45): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::{closure}('d21d43db5f6e840...', '/home4/unificar...')
+#1 /home4/unificars/crm.unificars.com/vendor/autoload.php(25): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::getLoader()
+#2 /home4/unificars/crm.unificars.com/public/index.php(34): require('/home4/unificar...')
+#3 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:44 UTC] PHP Warning:  require(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:44 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php' (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php:41
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php(45): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::{closure}('d21d43db5f6e840...', '/home4/unificar...')
+#1 /home4/unificars/crm.unificars.com/vendor/autoload.php(25): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::getLoader()
+#2 /home4/unificars/crm.unificars.com/public/index.php(34): require('/home4/unificar...')
+#3 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:50 UTC] PHP Warning:  require(/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php): Failed to open stream: No such file or directory in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41
+[18-Feb-2023 12:37:50 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home4/unificars/crm.unificars.com/vendor/composer/../../app/Helpers/helpers.php' (include_path='.:/opt/cpanel/ea-php81/root/usr/share/pear') in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php:41
+Stack trace:
+#0 /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php(45): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::{closure}('d21d43db5f6e840...', '/home4/unificar...')
+#1 /home4/unificars/crm.unificars.com/vendor/autoload.php(25): ComposerAutoloaderInit949a1c3027f742e83358f9434a1c76e2::getLoader()
+#2 /home4/unificars/crm.unificars.com/public/index.php(34): require('/home4/unificar...')
+#3 {main}
+  thrown in /home4/unificars/crm.unificars.com/vendor/composer/autoload_real.php on line 41

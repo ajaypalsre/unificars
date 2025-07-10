@@ -1,0 +1,7 @@
+ RewriteEngine On^M
+    RewriteCond %{SERVER_PORT} 80^M
+       # RewriteRule ^(.*)$ https://www.crm.unificars.com/$1 [R,L]^M
+    RewriteBase /^M
+    RewriteRule ^$ public/index.php [L]^M
+    RewriteRule ^((?!public/).*)$ public/$1 [L,NC]^M
+
