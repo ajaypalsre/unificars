@@ -183,4 +183,20 @@ Route::post('/getwinnersauction', [ApiController::class, 'getwinnersauction']);
 Route::get('/testWatiMessage', [ApiController::class, 'testWatiMessage']);
 
 
+
+Route::post('sendotp',[ApiController::class,'sendotp']);
+Route::post('customerrequestverify',[ApiController::class,'customerrequestverify']);
+Route::post('getwebrands',[ApiController::class,'brands']);
+Route::post('getbrandsmodel',[ApiController::class,'getbrandsmodel']);
+Route::post('states',[ApiController::class,'states']);
+Route::post('getvarientofmodel',[ApiController::class,'getvarientofmodel']);
+Route::post('getvarientmodelamount',[ApiController::class,'getvarientmodelamount']);
+Route::post('downloadenquiry',[ApiController::class,'webdownloadenquiry']);
+Route::post('getallbrandsdropdown2',[ApiController::class,'getallbrandsdropdown2']);
+Route::post('appointmentenquiry',[ApiController::class,'appointmentenquiry']);
+Route::post('enquiry',[ApiController::class,'enquiry']);
+
+
+
+
 ##################################### END USER APP API ##################################

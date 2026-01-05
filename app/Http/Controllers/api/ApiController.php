@@ -15942,4 +15942,460 @@ class ApiController extends Controller
                 return  $result = curl_exec($ch);
                 curl_close($ch);
         }
+
+          public function customerrequestverify(Request $request)
+        {
+
+
+
+                $validate = Validator::make($request->all(), [
+                        // 'doctor_name' => 'required',
+                        'brand' => 'required',
+                        'kmDriven' => 'required',
+                        'location' => 'required',
+                        'model' => 'required',
+                        'ownerShip' => 'required',
+                        'year' => 'required',
+                        'fuelType' => 'required',
+                        'mobile_number' => 'required',
+                        'varient' => 'required',
+                        'otp' => 'required'
+
+
+                ]);
+
+
+                if ($validate->fails()) {
+                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+                } else {
+
+                        // get the otp sent to the mobile
+                        $count =  (DB::connection('mysql2')
+                                ->table("user_webisterequestforsellcars")
+                                ->where('mobile_number', $request->post('mobile_number'))
+                                ->where('otp', $request->post('otp'))
+                                ->where('km_driven', $request->post('kmDriven'))
+                                ->where('fueltype', $request->post('fuelType'))
+                                ->where('location', $request->post('location'))
+
+                        )->count();
+                        if ($count > 0) {
+                                $QUERY =  (DB::connection('mysql2')
+                                        ->table("user_webisterequestforsellcars")
+                                        ->where('mobile_number', $request->post('mobile_number'))
+                                        ->where('otp', $request->post('otp'))
+                                        ->where('km_driven', $request->post('kmDriven'))
+                                        ->where('fueltype', $request->post('fuelType'))
+                                        ->where('location', $request->post('location'))
+                                        ->first());
+
+                                $id = $QUERY->id;
+
+
+                                if ($QUERY) {
+                                        $QUERY =  (DB::connection('mysql2')
+                                                ->table("user_webisterequestforsellcars")
+                                                ->where('mobile_number', $request->post('mobile_number'))
+                                                ->where('otp', $request->post('otp'))
+                                                ->where('km_driven', $request->post('kmDriven'))
+                                                ->where('fueltype', $request->post('fuelType'))
+                                                ->where('location', $request->post('location'))
+                                                ->update(['is_verified' => 1]));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                        return response()->json(['code' => 200, 'status' => 'OTP verified Successfully', 'last_id' => $id]);
+                                } else {
+                                        return response()->json(['code' => 400, 'status' => 'Something went wrong']);
+                                }
+                        } else {
+                                return json_encode(['code' => 400, 'status' => 'Wrong OTP']);
+                        }
+                }
+        }
+
+         public function sendotp(Request $request)
+        {
+
+
+
+
+                $validate = Validator::make($request->all(), [
+                        // 'doctor_name' => 'required',
+                        'brand' => 'required',
+                        'kmDriven' => 'required',
+                        'location' => 'required',
+                        'model' => 'required',
+                        'ownerShip' => 'required',
+                        'year' => 'required',
+                        'fuelType' => 'required',
+                        'mobile_number' => 'required',
+                        'varient' => 'required',
+
+
+                ]);
+
+
+                if ($validate->fails()) {
+                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+                } else {
+                        if (!empty($request->mobile_number)) {
+                                $rand = rand(100000, 999999);
+                                $msg = urlencode(
+                                        $rand . ' is the OTP to login to Unificars. OTP valid for one Trxn. or 5 mins only. Do not share it with anyone.'
+                                );
+
+                                if (file_get_contents('https://api.msg91.com/api/v5/otp?template_id=63bd1551d6fc05688d0cd0e3&mobile=91' . $request->mobile_number . '&authkey=386982AXMqYu972F63a0091fP1&otp=' . $rand . '&invisible=34')) {
+                                        $data['km_driven'] = $request->post('kmDriven');
+                                        $data['location'] = $request->post('location');
+                                        $data['model'] = $request->post('model');
+                                        $data['make'] = $request->post('brand');
+                                        $data['ownership'] = $request->post('ownerShip');
+                                        $data['year'] = $request->post('year');
+                                        $data['fueltype'] = $request->post('fuelType');
+                                        $data['mobile_number'] = $request->post('mobile_number');
+                                        $data['variant'] = $request->post('varient');
+                                        $data['otp'] = $rand;
+                                        $data['created_at'] = now();
+
+                                        if (DB::connection('mysql2')->table("user_webisterequestforsellcars")->insert($data)) {
+
+                                                $getwebenquiries =  DB::connection('mysql2')::table('user_webisterequestforsellcars')->orderBy('id', 'desc')->first();
+
+                                                if (!empty($getwebenquiries)) {
+                                                        foreach ($getwebenquiries as $listing) {
+                                                                // now get the last inserted 
+        
+                                                                 $getlastid = DB::connection('mysql2')::table('leads')->where('pdi',0)->orderBy('id', 'desc')->select('id', 'unique_id', 'mobile')->first();
+                                                                if (!empty($getlastid->unique_id)) {
+                                                                         $unique_id = str_replace("UNC-", "", $getlastid->unique_id);
+                                                                        $code = "UNC-" . ((int)$unique_id + 1);
+                                                                } else {
+                                                                        $code = "UNC-100";
+                                                                }
+        
+                                                                // now insert it into the lead
+                                                                $leadid =   DB::connection('mysql2')::table('leads')->insert([
+                                                                        'unique_id' => $code,
+                                                                        'brand' => $listing->make . ' ' . $listing->model . ' ' . $listing->variant,
+                                                                        'model' => $listing->year,
+                                                                        'mobile' => $listing->mobile_number,
+                                                                        'engine_type' => $listing->fueltype,
+                                                                        'ownership' => $listing->ownership,
+                                                                        'km_driven' => $listing->km_driven,
+                                                                        'city' => $listing->location,
+                                                                        'cli_name' => $listing->name,
+                                                                        'address' => $listing->address,
+                                                                        'detail_description' => $listing->date . ' ' . $listing->time . ' ' . $listing->inspection_type, 'source' => 'Web Enquiry', 'request_for' => 'Sell', 'created_at' => $listing->created_at
+                                                                ]);
+        
+                                                                $lastinSETED =DB::connection('mysql2')::table('leads')->orderby('id','desc')->first();
+        
+        
+                                                                //   now update the lead id 
+        
+                                                                DB::connection('mysql2')::table('user_webisterequestforsellcars')->where('id', $listing->id)->update(['lead_id' => $lastinSETED->id]);
+        
+        
+                                                                DB::connection('mysql2')::table('assign_leads')->insert(['lead_id' => $leadid, 'user_id' => 124, 'team_id' => 1, 'created_at' => now(), 'asigned_by' => getlogindetail('id')]);
+                                                        }
+                                                }
+                                               
+                                                return response()->json(['code' => 200, 'status' => 'OTP sent to your mobile']);
+                                        }
+
+
+                                        // now create lead for sell to by createing unc 
+
+
+
+
+
+                                        return response()->json(['code' => 200, 'status' => 'OTP sent to your mobile']);
+                                } else {
+                                        return response()->json(['code' => 401, 'status' => 'something went wrong']);
+                                }
+                        } else {
+                                return json_encode(['code' => 400, 'message' => 'Enter Mobile Number']);
+                        }
+                }
+        }
+
+         public function getvarientmodelamount(Request $request)
+        {
+
+                $validate = Validator::make($request->all(), [
+                        // 'doctor_name' => 'required',
+                        'model_name' => 'required',
+                        'id' => 'required',
+                        'year' => 'required',
+
+
+
+                ]);
+
+
+                if ($validate->fails()) {
+                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+                } else {
+
+                        $db1brand =  DB::connection('mysql2')->table("model_varients")->where('variant', $request->model_name)->where('model_id', $request->id)->get();
+                        $year = $request->year;
+
+
+                        $exprice =  0;
+
+
+                        if (!empty($db1brand)) {
+                                foreach ($db1brand as $value) {
+                                        // return $value->year;
+                                        $exp = explode("-", $value->year);
+                                        if ($year >= $exp[0] || $year <= $exp[1]) {
+                                                $exprice =  $value->exshowroomprice;
+                                        }
+                                }
+                        } else {
+                                $exprice =  0;
+                        }
+
+                        return json_encode(['code' => 200, 'data' => $exprice]);
+                }
+        }
+
+         public function appointmentenquiry(Request $request)
+        {
+
+                $validate = Validator::make($request->all(), [
+                        // 'doctor_name' => 'required',
+                        'name' => 'required',
+                        'days' => 'required',
+                        'timeslot' => 'required',
+                        'inspection' => 'required',
+                        'address' => 'required',
+                        'id' => 'required',
+                ]);
+
+                if ($validate->fails()) {
+                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+                } else {
+                        $savedata['name'] = $request->post('name');
+                        $savedata['address'] = $request->post('address');
+                        $savedata['date'] = $request->post('days');
+                        $savedata['time'] = $request->post('timeslot');
+                        $savedata['inspection_type'] = $request->post('inspection');
+                        $savedata['state'] = $request->post('state') ?? '';
+                        $query = DB::connection('mysql2')->table('user_webisterequestforsellcars')
+                                ->where('id', $request->post('id'))->update($savedata);
+                        if ($query) {
+                                return response()->json(['code' => 200, 'status' => 'Appointment Booked Successfully.We will contact you shortly!']);
+                        } else {
+                                return response()->json(['code' => 401, 'status' => 'something went wrong']);
+                        }
+                }
+        }
+
+         public function enquiry(Request $request)
+        {
+                $validate = Validator::make($request->all(), [
+                        // 'doctor_name' => 'required',
+                        'name' => 'required|min:3',
+                        'email' => 'required|email',
+                        'mobile' => 'required',
+                        'subject' => 'required',
+                        'message' => 'required',
+                        'check' => 'sometimes|required'
+                ]);
+
+                if ($validate->fails()) {
+                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+                } else {
+
+                        $userQuery['name'] = $request->name ?? '';
+                        $userQuery['mobile'] = $request->mobile ?? '';
+                        $userQuery['email'] = $request->email ?? '';
+                        $userQuery['subject'] = $request->subject ?? '';
+                        $userQuery['message'] = $request->message ?? '';
+                        $userQuery['created_at'] = now();
+
+                        $query = DB::connection('mysql2')->table('contactus')->insertGetId($userQuery);
+                        if ($query) {
+                                return response()->json(['code' => 200, 'message' => 'Thankyou for submiting your query. Our Team will contact you shortly']);
+                        } else {
+                                return response()->json(['code' => 400, 'message' => 'Something went wrong']);
+                        }
+                }
+        }
+
+         public function brands(Request $request)
+        {
+                $brands = Brand::where('image', '<>', null)->where('homepage', '1')->orderBy('sequence', 'asc')->get();
+
+                $new = [];
+                if (!empty($brands)) {
+                        foreach ($brands as $value) {
+
+
+                                array_push(
+                                        $new,
+                                        array(
+
+                                                "id" => $value->id,
+                                                "brand_name" => $value->brand_name,
+                                                "image" => 'https://api.unificars.com/front/img/carbrands/' . $value->image,
+
+                                        )
+                                );
+                        }
+
+
+                        return response(['code' => 200, 'message' => 'brands Found', 'data' => $new]);
+                } else {
+                        return response(['code' => 400, 'message' => 'No Data found in s']);
+                }
+        }
+
+           public function getbrandsmodel(Request $request)
+        {
+                // get the brand  name
+
+
+
+                $brand = Brand::where('id', $request->brand_id)->select('id', 'brand_name')->first();
+                $brandsarray = [];
+
+                if (!empty($brand)) {
+
+                        // return  $brand->brand_name;
+                        $db1brand =  DB::connection('mysql2')
+                                ->table("makes")->where('make', $brand->brand_name)->first();
+
+                        if (!empty($db1brand)) {
+
+                                $db1model =  DB::connection('mysql2')
+                                        ->table("makemodels")->where('make_id', $db1brand->id)->get();
+
+
+
+
+                                // $model = Modal::where('brand_id', '=', "$request->brand_id")->get();
+
+                                if (!empty($db1model)) {
+                                        foreach ($db1model  as $list) {
+
+                                                array_push($brandsarray, ['id' => $list->id, 'model' => strtoupper($list->model), 'make_id' => $list->make_id]);
+                                        }
+                                }
+                        }
+                }
+
+                return response()->json(['code' => 200, 'data' => $brandsarray]);
+        }
+
+         public function states(Request $request)
+        {
+                // return  $brand->brand_name;
+                $db1brand =  DB::table("states")->get();
+
+
+                $brandsarray = [];
+
+
+                if (!empty($db1brand)) {
+                        foreach ($db1brand  as $list) {
+
+
+                                array_push($brandsarray, ['id' => $list->id, 'statename' => $list->name]);
+                        }
+                }
+
+                return response()->json(['code' => 200, 'data' => $brandsarray]);
+        }
+
+         public function getvarientofmodel(Request $request)
+        {
+                // return  $brand->brand_name;
+                $db1brand =  DB::connection('mysql2')->table("model_varients")->where('model_id', $request->modal_id)->groupBy('variant')->get();
+
+
+                $brandsarray = [];
+
+
+                if (!empty($db1brand)) {
+                        foreach ($db1brand  as $list) {
+
+
+                                array_push($brandsarray, ['id' => $list->id, 'varient' => strtoupper($list->variant)]);
+                        }
+                }
+
+                return response()->json(['code' => 200, 'data' => $brandsarray]);
+        }
+
+        public   function webdownloadenquiry(Request $request)
+        {
+
+                $validate = Validator::make($request->all(), [
+                        // 'doctor_name' => 'required',
+                        'name' => 'required',
+                        'email' => 'required|email',
+                        'phone' => 'required',
+                        'lead_id' => 'required'
+
+
+                ]);
+
+                if ($validate->fails()) {
+                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
+                } else {
+
+                        //  // hit the mobile api 
+                        $rand = rand(111111, 999999);
+                        $msg = urlencode(
+                                $rand . ' is the OTP to login to Unificars. OTP valid for one Trxn. or 5 mins only. Do not share it with anyone.'
+                        );
+                        if (file_get_contents('https://api.msg91.com/api/v5/otp?template_id=63bd1551d6fc05688d0cd0e3&mobile=91' . $request->mobile . '&authkey=386982AXMqYu972F63a0091fP1&otp=' . $rand . '&invisible=34')) {
+                                if (DB::connection('mysql2')->table('customerrequests')->where('phone', $request->mobile)->count() > 0) {
+                                        DB::connection('mysql2')->table('customerrequests')->where('phone', $request->mobile)->update(['otp' => $rand, 'is_verified' => 0, 'updated_at' => now()]);
+                                        // if user exist then update the current otp here and recode the data in  history
+
+                                } else {
+                                        DB::connection('mysql2')->table('customerrequests')->insert([
+                                                'phone' => $request->mobile, 'otp' => $rand, 'name' => $request->name, 'email' => $request->email, 'created_at' => now(),
+                                        ]);
+                                }
+                                DB::connection('mysql2')->table('customerrequestshistory')->insert(
+                                        [
+                                                'name' => $request->name,
+                                                'email' => $request->email,
+                                                'phone' => $request->mobile,
+                                                'otp' => $rand,
+                                                'created_at' => now(),
+                                                'lead_id' => $request->post('lead_id'),
+
+                                        ]
+                                );
+
+                                return response()->json(['code' => 200, 'status' => ['OTP sent to your mobile']]);
+                        } else {
+                                return response()->json(['code' => 401, 'status' => ['something went wrong']]);
+                        }
+                }
+        }
+
+        
 }
