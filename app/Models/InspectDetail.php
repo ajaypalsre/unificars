@@ -9,6 +9,9 @@ class InspectDetail extends Model
 {
     use HasFactory;
 
-   
-}
 
+    public function images()
+    {
+        return $this->hasMany(InspectedImage::class, 'inspect_detail_id', 'id');
+    }
+}

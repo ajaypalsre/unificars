@@ -16,6 +16,17 @@ class Lead extends Model
     {
         return $this->hasMany(Assign_lead::class, 'lead_id', 'id');
     }
+
+    // ===========================
+
+
+    public function inspectDetail()
+    {
+        return $this->hasOne(InspectDetail::class, 'lead_id', 'id');
+    }
+
+
+    // ===========================
     public function Further()
     {
         return $this->hasMany(FurtherAssigned::class, 'lead_id', 'id');
@@ -44,9 +55,9 @@ class Lead extends Model
     {
         return $this->belongsTo(User::class);
     }
-    public function Assigntob2b(){
+    public function Assigntob2b()
+    {
         return $this->belongsTo(AssignToB2B::class);
-
     }
     public function auctions()
     {
@@ -70,7 +81,7 @@ class Lead extends Model
                         DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
 
 
-                    )->where('sra_assigns.assigned_user',getlogindetail('id'))
+                    )->where('sra_assigns.assigned_user', getlogindetail('id'))
                     ->orderby('leads.id', 'desc')->get();
 
 
@@ -80,36 +91,49 @@ class Lead extends Model
             }
             if ($conditon == 'today') {
                 $res = DB::table('sra_assigns')->join('leads', 'leads.id', '=', 'sra_assigns.lead_id')
-                
-                ->select('leads.unique_id', 'leads.cli_name', 'leads.request_for', 'leads.lead_date', 'leads.status'
-                ,
-                DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
 
-                
-                
-                )->whereDate('sra_assigns.created_at', date('Y-m-d'))->where('sra_assigns.assigned_user',getlogindetail('id'))->orderby('leads.id', 'desc')->get();
+                    ->select(
+                        'leads.unique_id',
+                        'leads.cli_name',
+                        'leads.request_for',
+                        'leads.lead_date',
+                        'leads.status',
+                        DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
+
+
+
+                    )->whereDate('sra_assigns.created_at', date('Y-m-d'))->where('sra_assigns.assigned_user', getlogindetail('id'))->orderby('leads.id', 'desc')->get();
                 return $res;
             }
             if ($conditon == 'yesterday') {
-                $yesterday = date("Y-m-d", strtotime( '-1 days' ) );
+                $yesterday = date("Y-m-d", strtotime('-1 days'));
 
                 $res = DB::table('sra_assigns')->join('leads', 'leads.id', '=', 'sra_assigns.lead_id')
-                
-                ->select('leads.unique_id', 'leads.cli_name', 'leads.request_for', 'leads.lead_date', 'leads.status'
-                ,
-                DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
 
-                
-                
-                )->whereDate('sra_assigns.created_at', $yesterday )->where('sra_assigns.assigned_user',getlogindetail('id'))->orderby('leads.id', 'desc')->get();
+                    ->select(
+                        'leads.unique_id',
+                        'leads.cli_name',
+                        'leads.request_for',
+                        'leads.lead_date',
+                        'leads.status',
+                        DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
+
+
+
+                    )->whereDate('sra_assigns.created_at', $yesterday)->where('sra_assigns.assigned_user', getlogindetail('id'))->orderby('leads.id', 'desc')->get();
                 return $res;
             }
             if ($conditon == 'month') {
-                $res = DB::table('sra_assigns')->join('leads', 'leads.id', '=', 'sra_assigns.lead_id')->select('leads.unique_id', 'leads.cli_name', 'leads.request_for', 'leads.lead_date', 'leads.status',
-                
-                DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
+                $res = DB::table('sra_assigns')->join('leads', 'leads.id', '=', 'sra_assigns.lead_id')->select(
+                    'leads.unique_id',
+                    'leads.cli_name',
+                    'leads.request_for',
+                    'leads.lead_date',
+                    'leads.status',
 
-                )->whereMonth('sra_assigns.created_at', date('m'))->where('sra_assigns.assigned_user',getlogindetail('id'))->orderby('leads.id', 'desc')->get();
+                    DB::raw('(select remark from lead_statuses where lead_id  =   leads.id   order by id desc limit 1) as remark'),
+
+                )->whereMonth('sra_assigns.created_at', date('m'))->where('sra_assigns.assigned_user', getlogindetail('id'))->orderby('leads.id', 'desc')->get();
                 return $res;
             }
         }

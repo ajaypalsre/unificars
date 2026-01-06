@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Storage;
 
 use App\Models\AssignLeadToCJ;
 use App\Models\UnifiUserModel;
+use App\Models\Brand;
 
 
 class ApiController extends Controller
@@ -3739,14 +3740,14 @@ class ApiController extends Controller
                                 //now found the related cars
                                 // first get name  
                                 $getleaddata =  Lead::where('id', $request->lead_id)->first();
-                                $string=   $getleaddata->brand;
-                                $extractedBrand=  '';
+                                $string =   $getleaddata->brand;
+                                $extractedBrand =  '';
                                 if (strpos($string, ' ') !== false) {
                                         $parts = explode(' ', $string);
                                         $extractedBrand  =  $parts[0]; // returns array of words
-                                    } else {
+                                } else {
                                         $extractedBrand =  $string; // returns the original string (no space found)
-                                    }
+                                }
 
                                 $leads = Lead::where('cwebsite_sent_status', 1)->where('id', '!=', $request->lead_id)->where('brand', 'LIKE', $extractedBrand . '%')->get();
 
@@ -3796,7 +3797,7 @@ class ApiController extends Controller
                                                 $lead['refurbished_price'] = $value->refurbished_price ?? '';
                                                 $lead['images'] = $newimagearray;
 
-                                                
+
                                                 array_push($new2, $lead);
                                         }
                                 }
@@ -3804,7 +3805,7 @@ class ApiController extends Controller
                                 $relatedCars['relatedCars'] = $new2;
                                 $relatedCars['base_url'] = "https://crm.unificars.com/uploads/inpectedImages/";
 
-                                return response(['code' => 200, 'message' => 'Successfully Found', 'data' => $data,'relatedcars'=>$relatedCars]);
+                                return response(['code' => 200, 'message' => 'Successfully Found', 'data' => $data, 'relatedcars' => $relatedCars]);
                         } else {
                                 return response(['code' => 400, 'message' => 'No Lead Found']);
                         }
@@ -5594,11 +5595,14 @@ class ApiController extends Controller
                 $brands = $request->input('brand', []);
                 $minPrice = $request->input('min_price', 0);
                 $maxPrice = $request->input('max_price', 9999999);
+                $limit = $request->input('limit', 200);
 
-                $leadsQuery = Lead::where('cwebsite_sent_status', 1);
+                // Eager load inspectDetail and images with filter on images title 'Front Main'
+                $leadsQuery = Lead::with(['inspectDetail.images' => function ($query) {
+                        $query->where('title', 'Front Main')->select('inspect_detail_id', 'image');
+                }])->where('cwebsite_sent_status', 1);
 
                 if (!empty($owners)) {
-
                         $leadsQuery->whereIn('ownership', $owners);
                 }
                 if (!empty($types)) {
@@ -5620,61 +5624,71 @@ class ApiController extends Controller
 
                 $leads = $leadsQuery->whereBetween('cwebsite_price', [$minPrice, $maxPrice])
                         ->orderBy('id', 'desc')
-                        ->paginate(5000);
+                        ->paginate($limit);
 
                 $new = [];
 
-                if ($leads->isNotEmpty()) {
-                        foreach ($leads as $value) {
-                                $inspect = InspectDetail::where('lead_id', $value->id)->first();
-                                $images = InspectedImage::where('inspect_detail_id', $inspect->id)
-                                        ->where('title', 'Front Main')
-                                        ->select('image')
-                                        ->limit(1)
-                                        ->get();
+                foreach ($leads as $value) {
+                        $inspect = $value->inspectDetail;
 
-                                $newimagearray = [];
-                                foreach ($images as $newimageslist) {
-                                        $url = strpos($newimageslist->image, 'https://customer-docs-unifi.s3.amazonaws.com/') !== false
-                                                ? str_replace('https://customer-docs-unifi.s3.amazonaws.com/', 'https://d3b8ag7jj1mzle.cloudfront.net/', $newimageslist->image)
-                                                : 'https://crm.unificars.com/uploads/inpectedImages/' . $newimageslist->image;
-                                        array_push($newimagearray, ['image' => $url]);
-                                }
+                        // Use eager loaded images, limit to 1
+                        $images = $inspect ? $inspect->images->take(1) : collect();
 
-                                $mandate = !empty($inspect->manufacturing_date)
-                                        ? (strpos($inspect->manufacturing_date, '/') !== false ? $inspect->manufacturing_date : date('m/Y', strtotime($inspect->manufacturing_date)))
-                                        : '';
-
-                                $lead = [
-                                        'id' => $value->id ?? '',
-                                        'brand' => $value->brand ?? '',
-                                        'model' => $value->model ?? '',
-                                        'colour' => $value->colour ?? '',
-                                        'km_driven' => $value->km_driven ?? '',
-                                        'city' => $value->city ?? '',
-                                        'varient' => $inspect->varient ?? '',
-                                        'ownership' => $value->ownership ?? '',
-                                        'engine_type' => $value->engine_type ?? '',
-                                        'registration_in' => $value->registration_in ?? '',
-                                        'manufacturing_date' => $mandate ?? '',
-                                        'transmission' => $value->transmission ?? '',
-                                        'engine_rating' => $inspect->engine_rating ?? '',
-                                        'car_type' => $inspect->car_type ?? '',
-                                        'refurbished_price' => $value->refurbished_price ?? '',
-                                        'selling_amount' => $value->cwebsite_price ?? '',
-                                        'structural_damage' => $inspect->structural_damage ?? '',
-                                        'images' => $newimagearray
-                                ];
-
-                                array_push($new, ['lead' => $lead]);
+                        $newimagearray = [];
+                        foreach ($images as $newimageslist) {
+                                $url = strpos($newimageslist->image, 'https://customer-docs-unifi.s3.amazonaws.com/') !== false
+                                        ? str_replace('https://customer-docs-unifi.s3.amazonaws.com/', 'https://d3b8ag7jj1mzle.cloudfront.net/', $newimageslist->image)
+                                        : 'https://crm.unificars.com/uploads/inpectedImages/' . $newimageslist->image;
+                                array_push($newimagearray, ['image' => $url]);
                         }
+
+                        $mandate = !empty($inspect->manufacturing_date)
+                                ? (strpos($inspect->manufacturing_date, '/') !== false ? $inspect->manufacturing_date : date('m/Y', strtotime($inspect->manufacturing_date)))
+                                : '';
+
+                        $lead = [
+                                'id' => $value->id ?? '',
+                                'brand' => $value->brand ?? '',
+                                'model' => $value->model ?? '',
+                                'colour' => $value->colour ?? '',
+                                'km_driven' => $value->km_driven ?? '',
+                                'city' => $value->city ?? '',
+                                'varient' => $inspect->varient ?? '',
+                                'ownership' => $value->ownership ?? '',
+                                'engine_type' => $value->engine_type ?? '',
+                                'registration_in' => $value->registration_in ?? '',
+                                'manufacturing_date' => $mandate ?? '',
+                                'transmission' => $value->transmission ?? '',
+                                'engine_rating' => $inspect->engine_rating ?? '',
+                                'car_type' => $inspect->car_type ?? '',
+                                'refurbished_price' => $value->refurbished_price ?? '',
+                                'selling_amount' => $value->cwebsite_price ?? '',
+                                'structural_damage' => $inspect->structural_damage ?? '',
+                                'images' => $newimagearray
+                        ];
+
+                        array_push($new, ['lead' => $lead]);
                 }
 
                 $data['auction'] = $new;
                 $data['base_url'] = "https://crm.unificars.com/uploads/inpectedImages/";
 
-                return response(['code' => 200, 'data' => $data]);
+                return response()->json([
+                        'code' => 200,
+                        'data' => $data,
+                        'pagination' => [
+                                'total' => $leads->total(),
+                                'per_page' => $leads->perPage(),
+                                'current_page' => $leads->currentPage(),
+                                'last_page' => $leads->lastPage(),
+                                'from' => $leads->firstItem(),
+                                'to' => $leads->lastItem(),
+                        ]
+                ]);
         }
+
+
+
 
 
 
@@ -15943,7 +15957,7 @@ class ApiController extends Controller
                 curl_close($ch);
         }
 
-          public function customerrequestverify(Request $request)
+        public function customerrequestverify(Request $request)
         {
 
 
@@ -16029,10 +16043,8 @@ class ApiController extends Controller
                 }
         }
 
-         public function sendotp(Request $request)
+        public function sendotp(Request $request)
         {
-
-
 
 
                 $validate = Validator::make($request->all(), [
@@ -16075,22 +16087,22 @@ class ApiController extends Controller
 
                                         if (DB::connection('mysql2')->table("user_webisterequestforsellcars")->insert($data)) {
 
-                                                $getwebenquiries =  DB::connection('mysql2')::table('user_webisterequestforsellcars')->orderBy('id', 'desc')->first();
+                                                $getwebenquiries =  DB::connection('mysql2')->table('user_webisterequestforsellcars')->orderBy('id', 'desc')->first();
 
                                                 if (!empty($getwebenquiries)) {
                                                         foreach ($getwebenquiries as $listing) {
                                                                 // now get the last inserted 
-        
-                                                                 $getlastid = DB::connection('mysql2')::table('leads')->where('pdi',0)->orderBy('id', 'desc')->select('id', 'unique_id', 'mobile')->first();
+
+                                                                $getlastid = DB::connection('mysql2')->table('leads')->where('pdi', 0)->orderBy('id', 'desc')->select('id', 'unique_id', 'mobile')->first();
                                                                 if (!empty($getlastid->unique_id)) {
-                                                                         $unique_id = str_replace("UNC-", "", $getlastid->unique_id);
+                                                                        $unique_id = str_replace("UNC-", "", $getlastid->unique_id);
                                                                         $code = "UNC-" . ((int)$unique_id + 1);
                                                                 } else {
                                                                         $code = "UNC-100";
                                                                 }
-        
+
                                                                 // now insert it into the lead
-                                                                $leadid =   DB::connection('mysql2')::table('leads')->insert([
+                                                                $leadid =   DB::connection('mysql2')->table('leads')->insert([
                                                                         'unique_id' => $code,
                                                                         'brand' => $listing->make . ' ' . $listing->model . ' ' . $listing->variant,
                                                                         'model' => $listing->year,
@@ -16101,21 +16113,24 @@ class ApiController extends Controller
                                                                         'city' => $listing->location,
                                                                         'cli_name' => $listing->name,
                                                                         'address' => $listing->address,
-                                                                        'detail_description' => $listing->date . ' ' . $listing->time . ' ' . $listing->inspection_type, 'source' => 'Web Enquiry', 'request_for' => 'Sell', 'created_at' => $listing->created_at
+                                                                        'detail_description' => $listing->date . ' ' . $listing->time . ' ' . $listing->inspection_type,
+                                                                        'source' => 'Web Enquiry',
+                                                                        'request_for' => 'Sell',
+                                                                        'created_at' => $listing->created_at
                                                                 ]);
-        
-                                                                $lastinSETED =DB::connection('mysql2')::table('leads')->orderby('id','desc')->first();
-        
-        
+
+                                                                $lastinSETED = DB::connection('mysql2')->table('leads')->orderby('id', 'desc')->first();
+
+
                                                                 //   now update the lead id 
-        
-                                                                DB::connection('mysql2')::table('user_webisterequestforsellcars')->where('id', $listing->id)->update(['lead_id' => $lastinSETED->id]);
-        
-        
-                                                                DB::connection('mysql2')::table('assign_leads')->insert(['lead_id' => $leadid, 'user_id' => 124, 'team_id' => 1, 'created_at' => now(), 'asigned_by' => getlogindetail('id')]);
+
+                                                                DB::connection('mysql2')->table('user_webisterequestforsellcars')->where('id', $listing->id)->update(['lead_id' => $lastinSETED->id]);
+
+
+                                                                DB::connection('mysql2')->table('assign_leads')->insert(['lead_id' => $leadid, 'user_id' => 124, 'team_id' => 1, 'created_at' => now(), 'asigned_by' => getlogindetail('id')]);
                                                         }
                                                 }
-                                               
+
                                                 return response()->json(['code' => 200, 'status' => 'OTP sent to your mobile']);
                                         }
 
@@ -16136,7 +16151,7 @@ class ApiController extends Controller
                 }
         }
 
-         public function getvarientmodelamount(Request $request)
+        public function getvarientmodelamount(Request $request)
         {
 
                 $validate = Validator::make($request->all(), [
@@ -16177,7 +16192,7 @@ class ApiController extends Controller
                 }
         }
 
-         public function appointmentenquiry(Request $request)
+        public function appointmentenquiry(Request $request)
         {
 
                 $validate = Validator::make($request->all(), [
@@ -16209,7 +16224,7 @@ class ApiController extends Controller
                 }
         }
 
-         public function enquiry(Request $request)
+        public function enquiry(Request $request)
         {
                 $validate = Validator::make($request->all(), [
                         // 'doctor_name' => 'required',
@@ -16241,7 +16256,7 @@ class ApiController extends Controller
                 }
         }
 
-         public function brands(Request $request)
+        public function brands(Request $request)
         {
                 $brands = Brand::where('image', '<>', null)->where('homepage', '1')->orderBy('sequence', 'asc')->get();
 
@@ -16269,7 +16284,7 @@ class ApiController extends Controller
                 }
         }
 
-           public function getbrandsmodel(Request $request)
+        public function getbrandsmodel(Request $request)
         {
                 // get the brand  name
 
@@ -16306,7 +16321,7 @@ class ApiController extends Controller
                 return response()->json(['code' => 200, 'data' => $brandsarray]);
         }
 
-         public function states(Request $request)
+        public function states(Request $request)
         {
                 // return  $brand->brand_name;
                 $db1brand =  DB::table("states")->get();
@@ -16326,7 +16341,7 @@ class ApiController extends Controller
                 return response()->json(['code' => 200, 'data' => $brandsarray]);
         }
 
-         public function getvarientofmodel(Request $request)
+        public function getvarientofmodel(Request $request)
         {
                 // return  $brand->brand_name;
                 $db1brand =  DB::connection('mysql2')->table("model_varients")->where('model_id', $request->modal_id)->groupBy('variant')->get();
@@ -16375,7 +16390,11 @@ class ApiController extends Controller
 
                                 } else {
                                         DB::connection('mysql2')->table('customerrequests')->insert([
-                                                'phone' => $request->mobile, 'otp' => $rand, 'name' => $request->name, 'email' => $request->email, 'created_at' => now(),
+                                                'phone' => $request->mobile,
+                                                'otp' => $rand,
+                                                'name' => $request->name,
+                                                'email' => $request->email,
+                                                'created_at' => now(),
                                         ]);
                                 }
                                 DB::connection('mysql2')->table('customerrequestshistory')->insert(
@@ -16396,6 +16415,4 @@ class ApiController extends Controller
                         }
                 }
         }
-
-        
 }
