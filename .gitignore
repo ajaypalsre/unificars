@@ -1,7 +1,10 @@
 # Laravel
-/vendor
-/node_modules
-/public/storage
+/vendor/
+/node_modules/
+/public/storage/
+
+# Uploaded files
+/public/uploads/
 /storage/*.key
 .env
 .env.*
@@ -13,6 +16,7 @@
 /.vscode
 
 # Logs & Cache
+/storage/*.key
 npm-debug.log
 yarn-error.log
 /.phpunit.result.cache
@@ -22,5 +26,8 @@ yarn-error.log
 /storage/framework/views/*
 
 # Laravel Mix
-/public/hot
+/public/hot/
 /public/mix-manifest.json
+
+# Database dumps
+dump.sql

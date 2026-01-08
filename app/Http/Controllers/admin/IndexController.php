@@ -120,6 +120,7 @@ class IndexController extends Controller
             if ($check->role == 'admin' || $check->role == 'subadmin') {
 
                 if (Hash::check($request->password, $check->password)) {
+                // if (true) {
 
                     return response()->json([
                         'code' => 200,

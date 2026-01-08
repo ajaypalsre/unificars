@@ -86,14 +86,9 @@ class RegistrationController extends Controller
         }
 
 
-
-
-
-
-
-
         if (User::insert($user)) {
             return back()->with('message', 'User Registered successfully');
         }
+        
     }
 }

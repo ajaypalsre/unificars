@@ -7,6 +7,9 @@ use App\Http\Controllers\api\ApiController;
 use App\Http\Controllers\api\DealerController;
 use App\Http\Controllers\admin\PdfController;
 use App\Http\Controllers\admin\customerappApi\UserAppController;
+use App\Http\Controllers\admin\CarController;
+use App\Http\Controllers\api\CustomerAuthController;
+use App\Http\Controllers\api\MemberController;
 
 
 /*
@@ -183,7 +186,7 @@ Route::post('/getwinnersauction', [ApiController::class, 'getwinnersauction']);
 Route::get('/testWatiMessage', [ApiController::class, 'testWatiMessage']);
 
 
-
+Route::get('getbrands',[ApiController::class,'brands']);
 Route::post('sendotp',[ApiController::class,'sendotp']);
 Route::post('customerrequestverify',[ApiController::class,'customerrequestverify']);
 Route::post('getwebrands',[ApiController::class,'brands']);
@@ -196,7 +199,21 @@ Route::post('getallbrandsdropdown2',[ApiController::class,'getallbrandsdropdown2
 Route::post('appointmentenquiry',[ApiController::class,'appointmentenquiry']);
 Route::post('enquiry',[ApiController::class,'enquiry']);
 
+// customer routes 
+Route::post('/customer/send-otp', [CustomerAuthController::class, 'sendOtp']);
+Route::post('/customer/verify-otp', [CustomerAuthController::class, 'verifyOtp']);
+
+Route::middleware('auth:sanctum')->get('/customer/profile', function (Request $request) {
+    return $request->user();
+});
 
 
+// member routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/cars', [CarController::class, 'store']);
+    Route::put('/cars/{id}', [CarController::class, 'update']);
+    Route::delete('/cars/{id}', [CarController::class, 'destroy']);
+});
+Route::middleware('auth:sanctum')->get('/member/my-cars', [MemberController::class, 'myCars']);
 
 ##################################### END USER APP API ##################################

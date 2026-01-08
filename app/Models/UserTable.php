@@ -23,7 +23,6 @@ class UserTable extends Model
     protected static function boot()
     {
         parent::boot();
-  
         return static::addGlobalScope(new FlagScope);
     }
 }

@@ -37,7 +37,7 @@ use App\Http\Controllers\admin\MisController;
 
 use App\Http\Controllers\api\DealerController as Dealerenquiry;
 use App\Http\Controllers\admin\BlogsController;
-
+use Illuminate\Support\Facades\Session;
 
 
 Route::get('/', [IndexController::class, 'index']);
@@ -480,6 +480,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::post('formsection', [LeadController::class, 'formsection']);
     Route::post('otherdocs', [LeadController::class, 'otherdocs']);
 });
+
 Route::get('/admin/showwww', [LeadController::class, 'ac']);
 
 
@@ -551,7 +552,7 @@ Route::get('/testingevent',[LeadController::class,'testingevent']);
 
 
 
-// Customer app routes here
+// Customer routes here
 
 require __DIR__ .'/userapp.php';
 
