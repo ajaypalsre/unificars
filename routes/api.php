@@ -194,7 +194,7 @@ Route::post('getbrandsmodel',[ApiController::class,'getbrandsmodel']);
 Route::post('states',[ApiController::class,'states']);
 Route::post('getvarientofmodel',[ApiController::class,'getvarientofmodel']);
 Route::post('getvarientmodelamount',[ApiController::class,'getvarientmodelamount']);
-Route::post('downloadenquiry',[ApiController::class,'webdownloadenquiry']);
+Route::post('downloadenquiry',[ApiController::class,'downloadenquiry']);
 Route::post('getallbrandsdropdown2',[ApiController::class,'getallbrandsdropdown2']);
 Route::post('appointmentenquiry',[ApiController::class,'appointmentenquiry']);
 Route::post('enquiry',[ApiController::class,'enquiry']);
@@ -214,6 +214,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/cars/{id}', [CarController::class, 'update']);
     Route::delete('/cars/{id}', [CarController::class, 'destroy']);
 });
+
 Route::middleware('auth:sanctum')->get('/member/my-cars', [MemberController::class, 'myCars']);
 
 ##################################### END USER APP API ##################################

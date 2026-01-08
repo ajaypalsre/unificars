@@ -16016,23 +16016,6 @@ class ApiController extends Controller
                                                 ->where('location', $request->post('location'))
                                                 ->update(['is_verified' => 1]));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                                         return response()->json(['code' => 200, 'status' => 'OTP verified Successfully', 'last_id' => $id]);
                                 } else {
                                         return response()->json(['code' => 400, 'status' => 'Something went wrong']);
@@ -16180,7 +16163,7 @@ class ApiController extends Controller
                                 foreach ($db1brand as $value) {
                                         // return $value->year;
                                         $exp = explode("-", $value->year);
-                                        if ($year >= $exp[0] || $year <= $exp[1]) {
+                                        if ($year >= $exp[0] && $year <= $exp[1]) {
                                                 $exprice =  $value->exshowroomprice;
                                         }
                                 }
@@ -16288,8 +16271,6 @@ class ApiController extends Controller
         {
                 // get the brand  name
 
-
-
                 $brand = Brand::where('id', $request->brand_id)->select('id', 'brand_name')->first();
                 $brandsarray = [];
 
@@ -16303,9 +16284,6 @@ class ApiController extends Controller
 
                                 $db1model =  DB::connection('mysql2')
                                         ->table("makemodels")->where('make_id', $db1brand->id)->get();
-
-
-
 
                                 // $model = Modal::where('brand_id', '=', "$request->brand_id")->get();
 
@@ -16343,25 +16321,27 @@ class ApiController extends Controller
 
         public function getvarientofmodel(Request $request)
         {
-                // return  $brand->brand_name;
-                $db1brand =  DB::connection('mysql2')->table("model_varients")->where('model_id', $request->modal_id)->groupBy('variant')->get();
-
+                $db1brand = DB::connection('mysql2')
+                        ->table("model_varients")
+                        ->select('id', 'variant')
+                        ->where('model_id', $request->modal_id)
+                        ->groupBy('variant', 'id')
+                        ->get();
 
                 $brandsarray = [];
 
-
-                if (!empty($db1brand)) {
-                        foreach ($db1brand  as $list) {
-
-
-                                array_push($brandsarray, ['id' => $list->id, 'varient' => strtoupper($list->variant)]);
-                        }
+                foreach ($db1brand as $list) {
+                        $brandsarray[] = [
+                                'id' => $list->id,
+                                'varient' => strtoupper(trim($list->variant)) 
+                        ];
                 }
 
                 return response()->json(['code' => 200, 'data' => $brandsarray]);
         }
 
-        public   function webdownloadenquiry(Request $request)
+
+        public   function downloadenquiry(Request $request)
         {
 
                 $validate = Validator::make($request->all(), [
