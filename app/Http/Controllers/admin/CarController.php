@@ -7,104 +7,160 @@ use App\Jobs\CarListing;
 use App\Models\car;
 use App\Models\Brand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
+
+
 class CarController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Display listing page
      */
     public function index()
     {
-    
         return view('admin.listings.list');
-
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Show create form
      */
     public function create()
     {
-        $data['brands']= Brand::all();
-        return view('admin.listings.add',$data);
-
+        $data['brands'] = Brand::all();
+        return view('admin.listings.add', $data);
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * Store new car listing
      */
     public function store(Request $request)
     {
-        //  $this->dispatch(new CarListing($request->all()));
         $request->validate([
-            'images' => 'required',
-            'images.*' => 'mimes:jpeg,jpg,png,gif'
-          ]);
-          if($request->hasfile('images')) {
-              foreach($request->file('images') as $file)
-              {
-                  $name = $file->getClientOriginalName();
-                  $file->move(public_path().'/uploads/', $name);  
-                  $imgData[] = $name;  
-              }
-              return $imgData;
-             
-             return "sasasasa";
-             return back()->with('success', 'File has successfully uploaded!');
-          }
-        return true;
-        // return $request->all();
-        // return back();
+            'images'   => 'required|array|min:10',
+            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:2048',
+            // details is intentionally flexible
+            'details'  => 'nullable|array',
+        ]);
+
+        $imageData = [];
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('uploads/cars'), $name);
+                $imageData[] = $name;
+            }
+        }
+
+        $customer = auth()->user();
+
+        Car::create([
+           'customer_id' => $customer->id,
+            'details' => $request->details ?? [], // blank/flexible body
+            'images'  => $imageData,
+            'status'  => 'pending',
+        ]);
+
+         return response()->json([
+        'message' => 'Car listing submitted successfully and is pending approval.',
+    ], 201);
+
+        // return redirect()
+        //     ->back()
+        //     ->with('success', 'Car listing submitted successfully and is pending approval.');
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\car  $car
-     * @return \Illuminate\Http\Response
+     * Edit listing (only if not approved)
      */
-    public function show(car $car)
+    public function edit(Car $car)
     {
-        //
+        if ($car->status === 'approved') {
+            abort(403, 'Approved listings cannot be edited');
+        }
+
+        $data['car']    = $car;
+        $data['brands'] = Brand::all();
+
+        return view('admin.listings.edit', $data);
     }
 
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\car  $car
-     * @return \Illuminate\Http\Response
+     * Update listing (only if not approved)
      */
-    public function edit(car $car)
-    {
-        //
+
+public function update(Request $request, $id)
+{
+    $car = Car::findOrFail($id);
+
+    if ($car->status === 'approved') {
+        abort(403, 'Approved listings cannot be edited');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\car  $car
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, car $car)
-    {
-        //
+    // Validation
+    $validator = Validator::make($request->all(), [
+        'images'      => 'nullable|array',
+        'images.*'    => 'image|mimes:jpeg,jpg,png,gif|max:2048',
+        'keep_images' => 'nullable|array',
+        'keep_images.*' => 'string',
+        'details'     => 'nullable|array',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'message' => 'Validation failed',
+            'errors' => $validator->errors()
+        ], 422);
     }
 
+    // Existing images the user wants to keep
+    $keepImages = $request->input('keep_images', []);
+    // New images uploaded by user
+    $newImages = $request->file('images', []);
+
+    // If user is updating images, total must be at least 10
+    if ($request->hasFile('images') || $request->filled('keep_images')) {
+        if (count($keepImages) + count($newImages) < 10) {
+            return response()->json([
+                'message' => 'You must have at least 10 images for a car listing.'
+            ], 422);
+        }
+    }
+
+    // Start with kept images
+    $imageData = $keepImages;
+
+    // Process new images
+    if ($request->hasFile('images')) {
+        foreach ($newImages as $file) {
+            $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/cars'), $name);
+            $imageData[] = $name;
+        }
+    }
+
+    // Only update images if user sent new ones or keep_images
+    $car->update([
+        'details' => $request->details ?? $car->details,
+        'images'  => $imageData ?: $car->images,
+    ]);
+
+    return response()->json([
+        'message' => 'Car listing updated successfully',
+        'data'    => $car
+    ]);
+}
+
+
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\car  $car
-     * @return \Illuminate\Http\Response
+     * Delete listing
      */
-    public function destroy(car $car)
+    public function destroy(Car $car)
     {
-        //
+        $car->delete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Car listing deleted.');
     }
 }

@@ -147,7 +147,7 @@
 
                 <div class="card-body">
 
-                    <table id="examplesss" class="table table-bordered dt-responsive nowrap table-striped align-middle" >
+                    <table id="examplesss" class="table table-bordered dt-responsive nowrap table-striped align-middle">
 
                         <thead>
 
@@ -184,278 +184,212 @@
                         </thead>
 
                         <tbody>
-
                             @foreach($leads as $list)
 
                             @php
-
-                            $assigned = DB::table('users')->where('id',$list->assign[0]->user_id ?? 0 )->get(['id','name']);
-
-                            @endphp
-
-                            @if($list->status =='Precured' ||$list->status =='Sold' )
-
-                            @php
-
+                            // Row color logic
+                            if ($list->status == 'Precured' || $list->status == 'Sold') {
                             $trcolor = '#36b336';
-                            $colors ='white';
-
-                            @endphp
-
-
-
-                            @else
-                            @php
+                            $colors = 'white';
+                            } else {
                             $trcolor = '';
-                            $colors ='';
+                            $colors = '';
+                            }
 
+                            // Assigned user
+                            $assignedUserName = $list->Assign->first()?->user?->name ?? '';
+
+                            // Retail Associate
+                            $ra_id = $list->Further->first()?->assigned_user ?? 0;
+
+                            // ✅ FIXED: QC uses qc_id
+                            $main_assign_id =
+                            $list->QC->first()?->qc_id ??
+                            $list->CJ->first()?->cj_id ??
+                            $list->Assigntob2b?->user_id ??
+                            0;
                             @endphp
 
-                            @endif()
 
-                            <tr style="background: {{$trcolor}} ; color : {{$colors}};">
+                            <tr style="background: {{ $trcolor }}; color: {{ $colors }};">
 
-                                <td>{{$loop->index+1}}</td>
+                                {{-- S.No --}}
+                                <td>{{ $loop->iteration }}</td>
 
+                                {{-- Lead Code + Inspection --}}
                                 <td>
-                                    <a href="{{url('admin/leads/details/'.$list->id)}}">{{$list->unique_id}}</a></br>
+                                    <a href="{{ url('admin/leads/details/'.$list->id) }}">
+                                        {{ $list->unique_id }}
+                                    </a><br>
 
-                                    @php
-                                    $inspectedInspection = DB::table('inspect_details')->where('lead_id', $list->id)->select('id', 'final_submission')->first();
-                                    @endphp
-
-                                    @if (!empty($inspectedInspection))
-                                    @if ($inspectedInspection->final_submission == 1)
-                                    <span class="btn btn-sm btn-soft-success material-shadow-none">Inspection Completed</span>
+                                    @if($list->inspectDetail)
+                                    @if($list->inspectDetail->final_submission == 1)
+                                    <span class="btn btn-sm btn-soft-success material-shadow-none">
+                                        Inspection Completed
+                                    </span>
                                     @else
-                                    <span class="btn btn-sm btn-soft-warning material-shadow-none">Inspection Started</span>
+                                    <span class="btn btn-sm btn-soft-warning material-shadow-none">
+                                        Inspection Started
+                                    </span>
                                     @endif
                                     @endif
-
-
                                 </td>
+
+                                {{-- Vehicle --}}
+                                <td>{{ $list->brand ?? '' }} {{ $list->model ?? '' }}</td>
+
+                                {{-- Lead Date --}}
                                 <td>
-                                    {{$list->brand ?? ''}} {{$list->model ?? ''}}
+                                    @if($list->created_at)
+                                    {{ date('d M Y', strtotime($list->created_at)) }}
+                                    @endif
                                 </td>
-                                <td>@if(!empty($list->created_at)){{date('d M Y' , strtotime($list->created_at))}} @endif()</td>
 
-                                <td>{{$assigned[0]->name ?? ''}}</td>
+                                {{-- Assigned To --}}
+                                <td>{{ $assignedUserName }}</td>
 
-                                <td><a href="{{url('admin/leads/details/'.$list->id)}}">{{$list->cli_name}}</a>
-
-                               <a href="{{url('admin/chats/'.$list->id)}}"><img src ="{{asset('WhatsApp_icon.png.webp')}}" style="width: 45px;"></a> 
-                            </td>
-
-                                @if(getlogindetail('role')=='admin' || getlogindetail('role')=='subadmin' )
-                                <td>{{$list->mobile}}</td>
-                                @else()
-                                <td>{{ maskingNumber($list->mobile) }} </td>
-                                @endif()
-
-
-                                <td>{{$list->request_for}}</td>
-                                <td>@if($list->status!='')<button class="btn btn-info btn-sm">{{$list->status}}</button>@endif()</td>
-                                <td><button onclick="callnow('{{$list->mobile ?? 0}}' ,'{{$list->id }}')" class="btn btn-primary btn-sm hstackloader{{$list->id }}">Call Now</button><span id="error{{$list->id}}"></span></td>
-
-                                <td>{{$list->source}}</td>
-
-
-
+                                {{-- Client --}}
                                 <td>
-                                    @if(getlogindetail('role')=='admin')
+                                    <a href="{{ url('admin/leads/details/'.$list->id) }}">
+                                        {{ $list->cli_name }}
+                                    </a>
+                                    <a href="{{ url('admin/chats/'.$list->id) }}">
+                                        <img src="{{ asset('WhatsApp_icon.png.webp') }}" style="width:45px;">
+                                    </a>
+                                </td>
 
+                                {{-- Mobile --}}
+                                @if(getlogindetail('role') == 'admin' || getlogindetail('role') == 'subadmin')
+                                <td>{{ $list->mobile }}</td>
+                                @else
+                                <td>{{ maskingNumber($list->mobile) }}</td>
+                                @endif
 
+                                {{-- Request For --}}
+                                <td>{{ $list->request_for }}</td>
 
+                                {{-- Status --}}
+                                <td>
+                                    @if($list->status)
+                                    <button class="btn btn-info btn-sm">{{ $list->status }}</button>
+                                    @endif
+                                </td>
+
+                                {{-- Call Now --}}
+                                <td>
+                                    <button onclick="callnow('{{ $list->mobile }}','{{ $list->id }}')"
+                                        class="btn btn-primary btn-sm hstackloader{{ $list->id }}">
+                                        Call Now
+                                    </button>
+                                    <span id="error{{ $list->id }}"></span>
+                                </td>
+
+                                {{-- Source --}}
+                                <td>{{ $list->source }}</td>
+
+                                {{-- Actions --}}
+                                <td>
+                                    @if(getlogindetail('role') == 'admin')
                                     <div class="dropdown d-inline-block">
-
-                                        <button class="btn btn-soft-secondary btn-sm dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-
-                                            <i class="ri-more-fill align-middle"></i>
-
+                                        <button class="btn btn-soft-secondary btn-sm dropdown" data-bs-toggle="dropdown">
+                                            <i class="ri-more-fill"></i>
                                         </button>
-
                                         <ul class="dropdown-menu dropdown-menu-end">
-
-                                            <li><a href="{{route('leads.edit',$list->id)}}" class="dropdown-item edit-item-btn"><i class="ri-pencil-fill align-bottom me-2 text-muted"></i> Edit</a></li>
-                                            @if(getlogindetail('role') =='admin')
-
                                             <li>
-
-                                                <a class="dropdown-item" data-bs-target="#deletepopup" data-bs-toggle="modal" onclick="deletepopup({{ $list->id }},'leads','delete')" href="javascript:void(0);">
-
-                                                    <i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i> Delete
-
+                                                <a href="{{ route('leads.edit',$list->id) }}" class="dropdown-item">
+                                                    Edit
                                                 </a>
-
                                             </li>
-                                            @endif()
-
-
+                                            <li>
+                                                <a class="dropdown-item"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deletepopup"
+                                                    onclick="deletepopup({{ $list->id }},'leads','delete')">
+                                                    Delete
+                                                </a>
+                                            </li>
                                         </ul>
-
                                     </div>
-                                    @endif()
-
-
-                                    @if(getlogindetail('role')=='Manager')
-
-
-                                    @php
-                                    $inspectedInspection = DB::table('inspect_details')->where('lead_id', $list->id)->select('id', 'final_submission')->first();
-                                    @endphp
-
-                                    @if (!empty($inspectedInspection))
-                                    @if ($inspectedInspection->final_submission == 1)
-                                    <span class="btn btn-sm btn-soft-success material-shadow-none">Inspection Completed</span>
-                                    @else
-                                    <span class="btn btn-sm btn-soft-warning material-shadow-none">Inspection Started</span>
                                     @endif
-                                    @endif
-
-
-                                    @endif()
-
                                 </td>
 
+                                {{-- Assign Retail Associate --}}
                                 <td>
-                                    @php $assignedrm = DB::table('users')->where('role','Customer Associate')->where('is_active',1)->get(); @endphp
-                                    @php
-                                    $checkdrm = DB::table('assign_lead_to_fbca')->where('lead_id',$list->id)->first();
-                                    @endphp
-                                    
-                                    <br>
-
-                                    @php
-                                    $reatailers = DB::table('users')->where('role','Retail Associate')->where('is_active',1)->where('flag',0)->get();
-                                    $assignedd =DB::table('further_assigneds')->where('lead_id',$list->id ?? 0)->get();
-                                    @endphp
-                                    @if( count($assignedd) > 0 )
-                                    @php $lead_id =$assignedd[0]->assigned_user; @endphp
-                                    @else
-                                    @php $lead_id = 0;@endphp
-                                    @endif()
-
-                                    <select class="form-control" onchange="changestatus22('{{ $list->id }}', this.value)">
-                                        <option value="">Assign RA
+                                    <select class="form-control"
+                                        onchange="changestatus22('{{ $list->id }}', this.value)">
+                                        <option value="">Assign RA</option>
+                                        @foreach($retailers ?? [] as $ra)
+                                        <option value="{{ $ra->id }}"
+                                            {{ $ra_id == $ra->id ? 'selected' : '' }}>
+                                            {{ $ra->name }}
                                         </option>
-                                        @if(!empty( $reatailers))
-                                        @foreach ($reatailers as $reatailerslist)
-                                        <option value="{{ $reatailerslist->id }}" {{ ($lead_id ==$reatailerslist->id) ? 'selected' : '';}}>{{ $reatailerslist->name ?? '' }}</option>
-
                                         @endforeach
-
-
-                                        @endif()
                                     </select>
-
                                 </td>
 
+                                {{-- Assign SRA / QC / CJ / B2B --}}
                                 <td>
-                                    @if(!empty($list->id))
-                                    @php
-                                    $assignedd = DB::table('sra_assigns')->where('lead_id', $list->id ?? 0)->get();
-                                    $assigneddCJJJ = DB::table('assign_lead_to_c_j_s')->where('lead_id', $list->id ?? 0)->get();
-                                    $assigneddB2B = DB::table('assign_to_b2_b_s')->where('lead_id', $list->id ?? 0)->get();
-
-                                    if (count($assignedd) > 0) {
-                                    $lead_id = $assignedd[0]->assigned_user;
-                                    } elseif (count($assigneddCJJJ) > 0) {
-                                    $lead_id = $assigneddCJJJ[0]->cj_id;
-                                    } elseif (count($assigneddB2B) > 0) {
-                                    $lead_id = $assigneddB2B[0]->user_id;
-                                    } else {
-                                    $lead_id = 0;
-                                    }
-                                    @endphp
-
-                                    @if($lead_id == 4)
+                                    @if($main_assign_id == 4)
                                     <span>Assign to Preeti Sukla</span>
                                     @else
-                                    @php $manager = DB::table('users')->where('id', 66)->first(); @endphp
-                                    <select class="form-control" onchange="changestatus('{{ $list->id }}', this.value)">
+                                    <select class="form-control"
+                                        onchange="changestatus('{{ $list->id }}', this.value)">
                                         <option value="">Assign Lead</option>
-                                        @foreach($staff as $staffs)
-                                        <option value="{{ $staffs['id'] }}" {{ $lead_id == $staffs['id'] ? 'selected' : '' }}>
-                                            {{ $staffs['name'] }} - {{ $staffs['role'] }}
+                                        @foreach($staff ?? [] as $s)
+                                        <option value="{{ $s['id'] }}"
+                                            {{ $main_assign_id == $s['id'] ? 'selected' : '' }}>
+                                            {{ $s['name'] }} - {{ $s['role'] }}
                                         </option>
                                         @endforeach
-                                        <option value="{{ $manager->id }}" {{ $lead_id == $manager->id ? 'selected' : '' }}>
-                                            {{ $manager->name }} - {{ $manager->role }}
-                                        </option>
                                     </select>
                                     <span id="status_{{ $list->id }}"></span>
                                     @endif
-                                    @endif
                                 </td>
 
-
+                                {{-- Assign CE --}}
                                 <td>
+                                    <select class="form-control"
+                                        onchange="changestatus('{{ $list->id }}', this.value)">
+                                        <option value="">Assign Lead</option>
+                                        @foreach($staff1 ?? [] as $ce)
+                                        <option value="{{ $ce->id }}">
+                                            {{ $ce->name }} - {{ $ce->role }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                    <span id="status11_{{ $list->id }}"></span>
+                                </td>
 
-                                @if( !empty($list) )
-                                @php $assignedce =DB::table('c_e_s')->where('lead_id',$list->id ?? 0)->get(); @endphp
+                                {{-- Assign DRM --}}
+                                <td>
+                                    <select class="form-control"
+                                        onchange="changedrmstatus('{{ $list->id }}', this.value)">
+                                        <option value="">Assign Lead</option>
+                                        @foreach($drms ?? [] as $drm)
+                                        <option value="{{ $drm->id }}">
+                                            {{ $drm->name }} - {{ $drm->role }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                </td>
 
-                                @if( count($assignedce) > 0 )
-                                @php $lead_id =$assignedce[0]->assigned_user; @endphp
-                                @else
-                                @php $lead_id =0; @endphp
-                                @endif()
-
-
-                                <select class="form-control" onchange="changestatus('{{ $list->id }}', this.value)">
-                                    <option value="">Assign Lead</option>
-                                    @foreach($staff1 as $cestaff)
-                                    <option value="{{$cestaff->id}}" {{ ($lead_id ==$cestaff->id) ? 'selected' : '';}}>{{$cestaff->name}} - {{$cestaff->role}}</option>
-                                    @endforeach()
-                                </select>
-
-                                <span id="status11_{{$list->id}}"></span>
-                                @endif()
-
-
-
-                            </td>
-                            <td>
-                                @if( !empty($list->id) )
-                                @php $assignedrm = DB::table('users')->where('role','Drm')->where('is_active',1)->get(); @endphp
-
-                                @php 
-                                $checkdrm = DB::table('assign_lead_to_drm')->where('lead_id',$list->id)->first();
-                                @endphp
-
-                                <select class="form-control" onchange="changedrmstatus('{{ $list->id }}', this.value)">
-                                    <option value="">Assign Lead</option>
-                                    @foreach($assignedrm as $drm)
-                                    <option value="{{$drm->id}}" @if(!empty($checkdrm)) {{ ($checkdrm->drm_id == $drm->id) ? 'selected' : ''}} @endif()>{{$drm->name}} - {{$drm->role}}</option>
-                                    @endforeach()
-                                </select>
-                                {{-- <span id="status11_{{$list->id}}"></span> --}}
-                                @endif()
-
-                            </td>
-                            <td>
-                            @if( !empty($list->id) )
-                                @php $assignedrm = DB::table('users')->where('role','Customer Associate')->where('is_active',1)->get(); @endphp
-                                @php 
-                                $checkdrm = DB::table('assign_lead_to_fbca')->where('lead_id',$list->id)->first();
-                                @endphp
-                                <select class="form-control" onchange="assignto_fbca(this.value,'{{ $list->id }}')">
-                                    <option value="">Assign Lead</option>
-                                    @foreach($assignedrm as $drm)
-                                    <option value="{{$drm->id}}" @if(!empty($checkdrm)) {{ ($checkdrm->ca_id == $drm->id) ? 'selected' : ''}} @endif()>{{$drm->name}} - {{$drm->role}}</option>
-                                    @endforeach()
-                                </select>
-                                {{-- <span id="status11_{{$list->id}}"></span> --}}
-                                @endif()
-                            </td>
-
+                                {{-- Assign CA --}}
+                                <td>
+                                    <select class="form-control"
+                                        onchange="assignto_fbca(this.value,'{{ $list->id }}')">
+                                        <option value="">Assign Lead</option>
+                                        @foreach($cas ?? [] as $ca)
+                                        <option value="{{ $ca->id }}">
+                                            {{ $ca->name }} - {{ $ca->role }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                </td>
 
                             </tr>
-
-                            @endforeach()
-
-
-
+                            @endforeach
                         </tbody>
+
 
                     </table>
                     <div class=" d-flex justify-content-end">
@@ -561,64 +495,64 @@
                 }
             })
 
-            
+
         }
 
-        
-    function changestatus(id, value) {
-        $(".hstackloader").html('<lord-icon src="https://cdn.lordicon.com/dpinvufc.json" trigger="loop" colors="primary:#4bb543,secondary:#4bb543" style="width:50px;"> </lord-icon>');
 
-        $.ajax({
-            url: "{{ url('admin/assignedsra') }}",
-            type: 'post',
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            data: {
-                id: id,
-                flag: value
-            },
-            beforeSend: function() {
-                $(".hstack").css('display', 'none');
-                $(".error").text('');
-            },
-            success: function(result) {
-                $("#status_" + id).html(result.message);
-                $("#status11_" + id).html(result.message);
-            }
-        })
+        function changestatus(id, value) {
+            $(".hstackloader").html('<lord-icon src="https://cdn.lordicon.com/dpinvufc.json" trigger="loop" colors="primary:#4bb543,secondary:#4bb543" style="width:50px;"> </lord-icon>');
 
-    }
-
-    function changedrmstatus(id, value) {
-        $(".hstackloader").html('<lord-icon src="https://cdn.lordicon.com/dpinvufc.json" trigger="loop" colors="primary:#4bb543,secondary:#4bb543" style="width:50px;"> </lord-icon>');
-
-        $.ajax({
-            url: "{{ url('admin/assignetodrm') }}",
-            type: 'post',
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            data: {
-                id: id,
-                drm_id: value
-            },
-            beforeSend: function() {
-                $(".hstack").css('display', 'none');
-                $(".error").text('');
-            },
-            success: function(result) {
-                if (result.code == 200) {
-                    swal(result.message, ' ', 'success');
-                } else if (result.code == 400) {
-                    swal(result.message, ' ', 'error');
-                } else {
-                    swal(result.message, ' ', 'error');
+            $.ajax({
+                url: "{{ url('admin/assignedsra') }}",
+                type: 'post',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                data: {
+                    id: id,
+                    flag: value
+                },
+                beforeSend: function() {
+                    $(".hstack").css('display', 'none');
+                    $(".error").text('');
+                },
+                success: function(result) {
+                    $("#status_" + id).html(result.message);
+                    $("#status11_" + id).html(result.message);
                 }
-            }
-        })
+            })
 
-    }
+        }
+
+        function changedrmstatus(id, value) {
+            $(".hstackloader").html('<lord-icon src="https://cdn.lordicon.com/dpinvufc.json" trigger="loop" colors="primary:#4bb543,secondary:#4bb543" style="width:50px;"> </lord-icon>');
+
+            $.ajax({
+                url: "{{ url('admin/assignetodrm') }}",
+                type: 'post',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                data: {
+                    id: id,
+                    drm_id: value
+                },
+                beforeSend: function() {
+                    $(".hstack").css('display', 'none');
+                    $(".error").text('');
+                },
+                success: function(result) {
+                    if (result.code == 200) {
+                        swal(result.message, ' ', 'success');
+                    } else if (result.code == 400) {
+                        swal(result.message, ' ', 'error');
+                    } else {
+                        swal(result.message, ' ', 'error');
+                    }
+                }
+            })
+
+        }
     </script>
 
 

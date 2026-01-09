@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Make extends Model
 {
     use HasFactory;
+     protected $connection = 'mysql2';
+    protected $table = 'makes';
+
+    public function models()
+    {
+        return $this->hasMany(MakeModel::class, 'make_id');
+    }
 }
