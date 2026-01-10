@@ -1699,100 +1699,123 @@ class LeadController extends Controller
         return view('admin.leads.list', $data);
     }
 
-   public function buywebenquiry(Request $request)
-{
-    $loginId  = getlogindetail('id');
-    $branchId = getlogindetail('branch_id');
-    $role     = getlogindetail('role');
+    public function buywebenquiry(Request $request)
+    {
+        $loginId  = getlogindetail('id');
+        $branchId = getlogindetail('branch_id');
+        $role     = getlogindetail('role');
 
-    /* ---------------- STAFF (NO MERGE LOGIC CHANGE) ---------------- */
+        /* -------------------------------------------------
+       BASE LEAD QUERY 
+    ------------------------------------------------- */
 
-    $qcdatahere = U::where('id', '!=', $loginId)
-        ->where('role', 'Car Jockey')
-        ->where('is_active', 1)
-        ->where('branch_id', $branchId)
-        ->orderByDesc('id')
-        ->get();
-
-    $sr = U::where('id', '!=', $loginId)
-        ->where('branch_id', $branchId)
-        ->where('is_active', 1)
-        ->where(function ($query) {
-            $query->where('role', 'Senior Retail Associate')
-                  ->orWhere('role', 'Bdm');
-        })
-        ->orderByDesc('id')
-        ->get();
-
-    $data['staff'] = $sr->merge($qcdatahere);
-
-    $data['staff1'] = U::where('id', '!=', $loginId)
-        ->where('role', 'Customer Executive')
-        ->where('is_active', 1)
-        ->where('branch_id', $branchId)
-        ->orderByDesc('id')
-        ->get();
-
-    /* ---------------- BASE LEAD QUERY (REUSED) ---------------- */
-
-    $leadQuery = Lead::with([
-            'Assign:id,team_id,user_id',
+        $leadQuery = Lead::with([
+            // Used in list.blade.php
             'Assign.user:id,name',
+            'inspectDetail:id,lead_id,final_submission',
+        ])
+            ->select(
+                'id',
+                'unique_id',
+                'cli_name',
+                'mobile',
+                'status',
+                'created_at',
+                'brand',
+                'model',
+                'source',
+                'request_for'
+            )
+            ->where('branch_id', $branchId)
+            ->where('request_for', 'Buy')
+            ->where('source', 'Web Enquiry')
+            ->when($role === 'Customer Executive', function ($q) use ($loginId) {
+                $q->where('add_by', $loginId);
+            });
 
+        /* -------------------------------------------------
+       OPTIONAL FILTERS
+    ------------------------------------------------- */
+
+        if ($request->filled('lead_id')) {
+            $leadQuery->where('id', $request->lead_id);
+        }
+
+        if ($request->filled('lead_date')) {
+            $leadQuery->whereDate('created_at', $request->lead_date);
+            $data['date'] = $request->lead_date;
+        } else {
+            $data['date'] = '';
+        }
+
+        /* -------------------------------------------------
+       PAGINATION (FAST)
+    ------------------------------------------------- */
+
+        $data['leads'] = $leadQuery
+            ->orderByDesc('id')
+            ->simplePaginate(20);
+
+        /* -------------------------------------------------
+       UNC SEARCH DATA (OPTIONAL – KEEP IF USED)
+    ------------------------------------------------- */
+
+        $data['uncode'] = Lead::select('id', 'unique_id', 'mobile')
+            ->when($role === 'Customer Executive', function ($q) use ($loginId) {
+                $q->where('add_by', $loginId);
+            })
+            ->get();
+
+        return view('admin.leads.list', $data);
+    }
+
+
+    public function assignView($leadId)
+    {
+        $loginId  = getlogindetail('id');
+        $branchId = getlogindetail('branch_id');
+
+        $lead = Lead::with([
             'Further:id,lead_id,assigned_user',
             'QC:id,lead_id,qc_id',
             'CJ:id,lead_id,cj_id',
-            'Assigntob2b:id,user_id',
+            'Assigntob2b:id,user_id'
+        ])->findOrFail($leadId);
 
-            'inspectDetail:id,lead_id,final_submission'
-        ])
-        ->select(
-            'id',
-            'lead_date',
-            'unique_id',
-            'cli_name',
-            'request_for',
-            'source',
-            'mobile',
-            'status',
-            'created_at',
-            'brand',
-            'model'
-        )
-        ->where('branch_id', $branchId)
-        ->where('request_for', 'Buy')
-        ->where('source', 'Web Enquiry')
-        ->when($role === 'Customer Executive', function ($q) use ($loginId) {
-            $q->where('add_by', $loginId);
-        });
+        // Staff lists (same logic as before, just centralized)
+        $qcdatahere = U::where('id', '!=', $loginId)
+            ->where('role', 'Car Jockey')
+            ->where('is_active', 1)
+            ->where('branch_id', $branchId)
+            ->select('id', 'name', 'role')
+            ->get();
 
-    /* ---------------- OVERRIDES (STANDARD BEHAVIOUR) ---------------- */
+        $sr = U::where('id', '!=', $loginId)
+            ->where('branch_id', $branchId)
+            ->where('is_active', 1)
+            ->whereIn('role', ['Senior Retail Associate', 'Bdm'])
+            ->select('id', 'name', 'role')
+            ->get();
 
-    if ($request->has('lead_id')) {
-        $leadQuery->where('id', $request->post('lead_id'));
+        $staff = $sr->merge($qcdatahere);
+
+        $staff1 = U::where('id', '!=', $loginId)
+            ->where('role', 'Customer Executive')
+            ->where('is_active', 1)
+            ->where('branch_id', $branchId)
+            ->select('id', 'name', 'role')
+            ->get();
+
+        return view('admin.leads.assign-modal', [
+            'lead'      => $lead,
+            'staff'     => $staff,
+            'staff1'    => $staff1,
+            'retailers' => $retailers ?? [],
+            'drms'      => $drms ?? [],
+            'cas'       => $cas ?? [],
+        ]);
     }
 
-    if ($request->has('lead_date')) {
-        $leadQuery->whereDate('created_at', $request->post('lead_date'));
-        $data['date'] = $request->post('lead_date');
-    } else {
-        $data['date'] = '';
-    }
-
-    $data['leads'] = $leadQuery
-        ->orderByDesc('id')
-        ->paginate(20);
-
-    /* ---------------- UNCODE (UNCHANGED) ---------------- */
-
-    $data['uncode'] = Lead::select('id', 'unique_id', 'mobile')
-        ->when($role === 'Customer Executive', function ($q) use ($loginId) {
-            $q->where('add_by', $loginId);
-        })
-        ->get();
-
-    return view('admin.leads.list', $data);
-}
 
     public function getlist(Request $request)
     {
@@ -2881,52 +2904,58 @@ class LeadController extends Controller
         $data['leads'] = Lead::where('status', 'Auction')->orderBy('lead_date', 'desc')->get();
         return view('admin.leads.list', $data);
     }
-    function status(Request $request)
+
+    public function status(Request $request)
     {
+        $baseUserQuery = U::where('id', '!=', getlogindetail('id'))
+            ->where('branch_id', getlogindetail('branch_id'))
+            ->where('is_active', 1);
 
-
-        $qcdatahere = U::where('id', '!=', getlogindetail('id'))
-
+        $qcdatahere = (clone $baseUserQuery)
             ->where('role', 'Car Jockey')
-            ->where('is_active', 1)
-            ->where('branch_id', getlogindetail('branch_id'))
+            ->orderByDesc('id')
+            ->get();
 
-            ->orderBy('id', 'desc')->get()->toarray();
-        $sr = U::where('id', '!=', getlogindetail('id'))
-            ->where('branch_id', getlogindetail('branch_id'))
-            ->where('is_active', 1)
+        $sr = (clone $baseUserQuery)
+            ->whereIn('role', ['Senior Retail Associate', 'Bdm'])
+            ->orderByDesc('id')
+            ->get();
 
-            ->where(function ($query) {
-                $query->where('role', 'Senior Retail Associate')
-                    ->orWhere('role', 'Bdm');
-            })
-            ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
-        $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
+        $data['staff'] = $sr->merge($qcdatahere);
+
+        $data['staff1'] = (clone $baseUserQuery)
             ->where('role', 'Customer Executive')
-            ->where('is_active', 1)
+            ->orderByDesc('id')
+            ->get();
 
-            ->where('branch_id', getlogindetail('branch_id'))
+        $leadQuery = Lead::with(['Assign.user', 'inspectDetail'])
+            ->orderByDesc('lead_date');
 
-            ->orderBy('id', 'desc')->get();
+        switch ($request->status) {
+            case 'inspection':
+                $leadQuery->whereIn('status', ['inspection', 'inspected', 'Auction', 'Inventory']);
+                break;
 
-        if ($request->status == 'all') {
-            $data['leads'] = Lead::with('Assign')->orderBy('lead_date', 'desc')->paginate(20);
+            case 'inspected':
+                $leadQuery->whereIn('status', ['inspected', 'Auction', 'Inventory']);
+                break;
+
+            case 'declined':
+                $leadQuery->where('status', 'declined');
+                break;
+
+            case 'not-action':
+                $leadQuery->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', '');
+                });
+                break;
         }
-        if ($request->status == 'inspection') {
-            $data['leads'] = Lead::with('Assign')->whereIn('status', ['inspection', 'inspected', 'Auction', 'Inventory'])->orderBy('lead_date', 'desc')->paginate(20);
-        }
-        if ($request->status == 'inspected') {
-            $data['leads'] = Lead::with('Assign')->whereIn('status',  ['inspected', 'Auction', 'Inventory'])->orderBy('lead_date', 'desc')->paginate(20);
-        }
-        if ($request->status == 'declined') {
-            $data['leads'] = Lead::with('Assign')->where('status', 'declined')->orderBy('lead_date', 'desc')->paginate(20);
-        }
-        if ($request->status == 'not-action') {
-            $data['leads'] = Lead::with('Assign')->where('status', '')->orderBy('lead_date', 'desc')->paginate(20);
-        }
+
+        $data['leads'] = $leadQuery->paginate(20);
+
         return view('admin.leads.list', $data);
     }
+
 
 
     public function assignetodrm(Request $request)

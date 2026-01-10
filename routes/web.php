@@ -554,6 +554,9 @@ Route::get('/testingevent',[LeadController::class,'testingevent']);
 
 // Customer routes here
 
+Route::get('admin/leads/assign-view/{id}', [LeadController::class, 'assignView']);
+
+
 require __DIR__ .'/userapp.php';
 
 
