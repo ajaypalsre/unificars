@@ -2,6 +2,8 @@
 /vendor/
 /node_modules/
 /public/storage/
+/bootstrap/cache/*
+
 
 # Uploaded files
 /public/uploads/
