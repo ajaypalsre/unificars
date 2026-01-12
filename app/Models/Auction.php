@@ -13,4 +13,10 @@ class Auction extends Model
         return $this->belongsTo(Lead::class, 'lead_id', 'id');
     }
 
+    public function bids()
+{
+    return $this->hasMany(BidAmount::class, 'auction_id', 'id');
+}
+
+
 }
