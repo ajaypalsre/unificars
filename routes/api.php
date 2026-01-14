@@ -10,6 +10,8 @@ use App\Http\Controllers\admin\customerappApi\UserAppController;
 use App\Http\Controllers\admin\CarController;
 use App\Http\Controllers\api\CustomerAuthController;
 use App\Http\Controllers\api\MemberController;
+use App\Http\Controllers\api\RcDataController;
+
 
 
 /*
@@ -29,7 +31,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('login', [ApiController::class, 'login']);
 Route::post('auctiondetail', [ApiController::class, 'auctiondetail']);
-Route::post('register-delear',[UserAppController::class,'registerDelear']);
+Route::post('register-delear', [UserAppController::class, 'registerDelear']);
 Route::post('cardetail', [ApiController::class, 'cardetail']);
 Route::post('carimages', [ApiController::class, 'carimages']);
 Route::post('setbid', [ApiController::class, 'setbid']);
@@ -130,12 +132,12 @@ Route::post('getdealerinfousingmobile', [ApiController::class, 'getdealerinfousi
 Route::post('nulldeviceiD', [ApiController::class, 'nulldeviceiD']);
 
 ############### wallet api ################
-Route::post('delear/get-wallet',[ApiController::class, 'DelearWallet']);
-Route::post('delear/store-transactions',[ApiController::class, 'updateTransactions']);
-Route::post('delear/transactions',[ApiController::class, 'gettransactions']);
-Route::post('delear/withdrawelrequest',[ApiController::class, 'withdrawel']);
-Route::post('delear/fetch-withdrawelrequest',[ApiController::class, 'fetechwithdrawel']);
-Route::post('delear/usermybids',[ApiController::class, 'usermybids']);
+Route::post('delear/get-wallet', [ApiController::class, 'DelearWallet']);
+Route::post('delear/store-transactions', [ApiController::class, 'updateTransactions']);
+Route::post('delear/transactions', [ApiController::class, 'gettransactions']);
+Route::post('delear/withdrawelrequest', [ApiController::class, 'withdrawel']);
+Route::post('delear/fetch-withdrawelrequest', [ApiController::class, 'fetechwithdrawel']);
+Route::post('delear/usermybids', [ApiController::class, 'usermybids']);
 
 
 
@@ -160,12 +162,12 @@ Route::post('carhealthenquiry', [UserAppController::class, 'carhealthenquiry']);
 
 Route::post('storedBrandData', [UserAppController::class, 'storedBrandData']);
 
-Route::post('challaninfo',[UserAppController::class, 'challaninfo']);
-Route::post('paychallan',[UserAppController::class, 'paychallan']);
+Route::post('challaninfo', [UserAppController::class, 'challaninfo']);
+Route::post('paychallan', [UserAppController::class, 'paychallan']);
 
-Route::post('customeracceptorreject',[UserAppController::class, 'customeracceptorreject']);
-Route::post('check-delear-exist',[UserAppController::class, 'checkdeleraExist']);
-Route::post('updateDeviceInfo',[UserAppController::class, 'updateDeviceInfo']);
+Route::post('customeracceptorreject', [UserAppController::class, 'customeracceptorreject']);
+Route::post('check-delear-exist', [UserAppController::class, 'checkdeleraExist']);
+Route::post('updateDeviceInfo', [UserAppController::class, 'updateDeviceInfo']);
 
 
 Route::post('applecallback', [UserAppController::class, 'applecallback']);
@@ -186,18 +188,18 @@ Route::post('/getwinnersauction', [ApiController::class, 'getwinnersauction']);
 Route::get('/testWatiMessage', [ApiController::class, 'testWatiMessage']);
 
 
-Route::get('getbrands',[ApiController::class,'brands']);
-Route::post('sendotp',[ApiController::class,'sendotp']);
-Route::post('customerrequestverify',[ApiController::class,'customerrequestverify']);
-Route::post('getwebrands',[ApiController::class,'brands']);
-Route::post('getbrandsmodel',[ApiController::class,'getbrandsmodel']);
-Route::post('states',[ApiController::class,'states']);
-Route::post('getvarientofmodel',[ApiController::class,'getvarientofmodel']);
-Route::post('getvarientmodelamount',[ApiController::class,'getvarientmodelamount']);
-Route::post('downloadenquiry',[ApiController::class,'downloadenquiry']);
-Route::post('getallbrandsdropdown2',[ApiController::class,'getallbrandsdropdown2']);
-Route::post('appointmentenquiry',[ApiController::class,'appointmentenquiry']);
-Route::post('enquiry',[ApiController::class,'enquiry']);
+Route::get('getbrands', [ApiController::class, 'brands']);
+Route::post('sendotp', [ApiController::class, 'sendotp']);
+Route::post('customerrequestverify', [ApiController::class, 'customerrequestverify']);
+Route::post('getwebrands', [ApiController::class, 'brands']);
+Route::post('getbrandsmodel', [ApiController::class, 'getbrandsmodel']);
+Route::post('states', [ApiController::class, 'states']);
+Route::post('getvarientofmodel', [ApiController::class, 'getvarientofmodel']);
+Route::post('getvarientmodelamount', [ApiController::class, 'getvarientmodelamount']);
+Route::post('downloadenquiry', [ApiController::class, 'downloadenquiry']);
+Route::post('getallbrandsdropdown2', [ApiController::class, 'getallbrandsdropdown2']);
+Route::post('appointmentenquiry', [ApiController::class, 'appointmentenquiry']);
+Route::post('enquiry', [ApiController::class, 'enquiry']);
 
 // customer routes 
 Route::post('/customer/send-otp', [CustomerAuthController::class, 'sendOtp']);
@@ -212,9 +214,14 @@ Route::middleware('auth:sanctum')->get('/customer/profile', function (Request $r
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/cars', [CarController::class, 'store']);
     Route::put('/cars/{id}', [CarController::class, 'update']);
-    Route::delete('/cars/{id}', [CarController::class, 'destroy']);
+    Route::post('/cars/{id}/delete', [CarController::class, 'destroy']);
+    Route::post('/customer/update-profile', [CustomerAuthController::class, 'updateProfile']);
+    Route::post('/customer/logout', [CustomerAuthController::class, 'logout']);
 });
 
 Route::middleware('auth:sanctum')->get('/member/my-cars', [MemberController::class, 'myCars']);
+Route::post('/rc-data/store', [RcDataController::class, 'storeFromApiResponse']);
+Route::get('/rc-data/{regNo}', [RcDataController::class, 'getByRegNo']);
+
 
 ##################################### END USER APP API ##################################
