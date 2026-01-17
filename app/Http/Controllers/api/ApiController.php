@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\AssignLeadToCJ;
 use App\Models\UnifiUserModel;
 use App\Models\Brand;
+use Illuminate\Database\QueryException;
 
 
 class ApiController extends Controller
@@ -16177,35 +16178,74 @@ class ApiController extends Controller
 
         public function appointmentenquiry(Request $request)
         {
-
-                $validate = Validator::make($request->all(), [
-                        // 'doctor_name' => 'required',
-                        'name' => 'required',
-                        'days' => 'required',
-                        'timeslot' => 'required',
-                        'inspection' => 'required',
-                        'address' => 'required',
-                        'id' => 'required',
+                $validator = Validator::make($request->all(), [
+                        'name'       => 'required|string|max:255',
+                        'days'       => 'required|date',
+                        'timeslot'   => 'required|string',
+                        'inspection' => 'required|string',
+                        'address'    => 'required|string',
+                        'id'         => 'required|integer',
                 ]);
 
-                if ($validate->fails()) {
-                        return response()->json(['code' => 401, 'message' => $validate->errors()->toArray()]);
-                } else {
-                        $savedata['name'] = $request->post('name');
-                        $savedata['address'] = $request->post('address');
-                        $savedata['date'] = $request->post('days');
-                        $savedata['time'] = $request->post('timeslot');
-                        $savedata['inspection_type'] = $request->post('inspection');
-                        $savedata['state'] = $request->post('state') ?? '';
-                        $query = DB::connection('mysql2')->table('user_webisterequestforsellcars')
-                                ->where('id', $request->post('id'))->update($savedata);
-                        if ($query) {
-                                return response()->json(['code' => 200, 'status' => 'Appointment Booked Successfully.We will contact you shortly!']);
-                        } else {
-                                return response()->json(['code' => 401, 'status' => 'something went wrong']);
+                if ($validator->fails()) {
+                        return response()->json([
+                                'code'    => 422,
+                                'message' => 'Validation failed',
+                                'errors'  => $validator->errors(),
+                        ], 422);
+                }
+
+                try {
+                        // 🔹 Check record exists first
+                        $record = DB::connection('mysql2')
+                                ->table('user_webisterequestforsellcars')
+                                ->where('id', $request->id)
+                                ->first();
+
+                        if (!$record) {
+                                return response()->json([
+                                        'code'    => 404,
+                                        'message' => 'Record not found with the given ID',
+                                ], 404);
                         }
+
+                        // 🔹 Data to update
+                        $savedata = [
+                                'name'            => $request->name,
+                                'address'         => $request->address,
+                                'date'            => $request->days,
+                                'time'            => $request->timeslot,
+                                'inspection_type' => $request->inspection,
+                                'state'           => $request->state ?? '',
+                                'updated_at'      => now(),
+                        ];
+
+                        // 🔹 Update
+                        $updated = DB::connection('mysql2')
+                                ->table('user_webisterequestforsellcars')
+                                ->where('id', $request->id)
+                                ->update($savedata);
+
+                        if ($updated === 0) {
+                                return response()->json([
+                                        'code'    => 200,
+                                        'message' => 'Appointment already up to date. No changes were required.',
+                                ], 200);
+                        }
+
+                        return response()->json([
+                                'code'    => 200,
+                                'message' => 'Appointment booked successfully. We will contact you shortly!',
+                        ], 200);
+                } catch (\Exception $e) {
+                        return response()->json([
+                                'code'    => 500,
+                                'message' => 'Something went wrong',
+                                'error'   => config('app.debug') ? $e->getMessage() : 'Please try again later',
+                        ], 500);
                 }
         }
+
 
         public function enquiry(Request $request)
         {
@@ -16333,7 +16373,7 @@ class ApiController extends Controller
                 foreach ($db1brand as $list) {
                         $brandsarray[] = [
                                 'id' => $list->id,
-                                'varient' => strtoupper(trim($list->variant)) 
+                                'varient' => strtoupper(trim($list->variant))
                         ];
                 }
 

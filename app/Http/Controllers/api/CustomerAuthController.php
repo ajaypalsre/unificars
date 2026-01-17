@@ -109,6 +109,7 @@ class CustomerAuthController extends Controller
 
   public function updateProfile(Request $request)
 {
+    /** @var \App\Models\Customer $customer */
     $customer = auth()->user();
 
     $request->validate([

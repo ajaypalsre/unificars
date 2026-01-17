@@ -11,6 +11,9 @@ use App\Http\Controllers\admin\CarController;
 use App\Http\Controllers\api\CustomerAuthController;
 use App\Http\Controllers\api\MemberController;
 use App\Http\Controllers\api\RcDataController;
+use App\Http\Controllers\api\CarControllerr;
+use App\Http\Controllers\api\RcVerificationController;
+use App\Http\Controllers\api\ListingReportController;
 
 
 
@@ -94,10 +97,6 @@ Route::post('customerdocumensts', [ApiController::class, 'customerdocumensts']);
 Route::post('customerdocumensts2', [ApiController::class, 'customerdocumensts2']);
 
 
-
-
-
-
 // otp login
 Route::post('otplogin', [ApiController::class, 'otplogin']);
 Route::post('otplogintest', [ApiController::class, 'otplogintest']);
@@ -107,6 +106,7 @@ Route::post('otpverifytest', [ApiController::class, 'otpverifytest']);
 Route::get('currentbids', function () {
     return event(new NewTrade([]));
 });
+
 
 // CAR JOCKEY 
 Route::post('cjlogin', [ApiController::class, 'cjlogin']);
@@ -211,17 +211,29 @@ Route::middleware('auth:sanctum')->get('/customer/profile', function (Request $r
 
 
 // member routes
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:customer')->group(function () {
     Route::post('/cars', [CarController::class, 'store']);
     Route::put('/cars/{id}', [CarController::class, 'update']);
-    Route::post('/cars/{id}/delete', [CarController::class, 'destroy']);
+    Route::delete('/cars/{car}', [CarController::class, 'destroy']);
     Route::post('/customer/update-profile', [CustomerAuthController::class, 'updateProfile']);
     Route::post('/customer/logout', [CustomerAuthController::class, 'logout']);
+    Route::post('/listings/{listing}/report', [ListingReportController::class, 'store']);
 });
 
+
+
 Route::middleware('auth:sanctum')->get('/member/my-cars', [MemberController::class, 'myCars']);
-Route::post('/rc-data/store', [RcDataController::class, 'storeFromApiResponse']);
 Route::get('/rc-data/{regNo}', [RcDataController::class, 'getByRegNo']);
+
+
+// public routes
+Route::get('/cars', [CarControllerr::class, 'index']);
+Route::get('/cars/{id}', [CarControllerr::class, 'show']);
+
+
+Route::post('/rc/send-otp', [RcVerificationController::class, 'sendOtp']);
+Route::post('/rc/verify-otp', [RcVerificationController::class, 'verifyOtp']);
+
 
 
 ##################################### END USER APP API ##################################

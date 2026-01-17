@@ -28,4 +28,17 @@ class Car extends Model
         'details' => 'array',
         'images'  => 'array',
     ];
+
+     /**
+     * Accessor: return full image URLs
+     */
+    // public function getImagesAttribute($value)
+    // {
+    //     $images = json_decode($value, true) ?? [];
+
+    //     return collect($images)->map(function ($img) {
+    //         return asset('uploads/cars/' . $img);
+    //     })->toArray();
+    // }
+
 }

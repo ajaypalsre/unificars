@@ -76,17 +76,17 @@ class CarController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Car $car)
-    {
-        //
-    }
+public function update()
+{
+
+}
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy($id)
     {
-        $customer = auth()->user(); 
+        $customer = auth()->user();
 
         $car = Car::where('id', $id)
             ->where('customer_id', $customer->id)
@@ -99,7 +99,7 @@ class CarController extends Controller
             ], 404);
         }
 
-        $car->delete(); 
+        $car->delete();
 
         return response()->json([
             'status' => true,

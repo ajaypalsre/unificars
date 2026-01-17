@@ -4,11 +4,16 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\CarListing;
-use App\Models\car;
+use App\Models\Car;
 use App\Models\Brand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 
 class CarController extends Controller
@@ -33,12 +38,13 @@ class CarController extends Controller
     /**
      * Store new car listing
      */
+
+
     public function store(Request $request)
     {
         $request->validate([
-            'images'   => 'required|array|min:10',
+            'images'   => 'required|array|min:1|max:15',
             'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:2048',
-            // details is intentionally flexible
             'details'  => 'nullable|array',
         ]);
 
@@ -46,28 +52,35 @@ class CarController extends Controller
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $file) {
+
+                // Unique file name
                 $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/cars'), $name);
-                $imageData[] = $name;
+
+                // Upload to S3 (MinIO)
+                $path = Storage::disk('s3')->putFileAs(
+                    'cars',      // folder inside bucket
+                    $file,
+                    $name,
+                    'public'     // public visibility
+                );
+
+                // Store path (recommended)
+                $imageData[] = $path;
             }
         }
 
         $customer = auth()->user();
 
         Car::create([
-           'customer_id' => $customer->id,
-            'details' => $request->details ?? [], // blank/flexible body
-            'images'  => $imageData,
-            'status'  => 'pending',
+            'customer_id' => $customer->id,
+            'details'     => $request->details ?? [],
+            'images'      => $imageData,
+            'status'      => 'pending',
         ]);
 
-         return response()->json([
-        'message' => 'Car listing submitted successfully and is pending approval.',
-    ], 201);
-
-        // return redirect()
-        //     ->back()
-        //     ->with('success', 'Car listing submitted successfully and is pending approval.');
+        return response()->json([
+            'message' => 'Car listing submitted successfully and is pending approval.',
+        ], 201);
     }
 
     /**
@@ -89,78 +102,187 @@ class CarController extends Controller
      * Update listing (only if not approved)
      */
 
-public function update(Request $request, $id)
-{
-    $car = Car::findOrFail($id);
+    public function update(Request $request, $id)
+    {
+        $car = Car::findOrFail($id);
 
-    if ($car->status === 'approved') {
-        abort(403, 'Approved listings cannot be edited');
-    }
+        if ($car->status === 'approved') {
+            abort(403, 'Approved listings cannot be edited');
+        }
 
-    // Validation
-    $validator = Validator::make($request->all(), [
-        'images'      => 'nullable|array',
-        'images.*'    => 'image|mimes:jpeg,jpg,png,gif|max:2048',
-        'keep_images' => 'nullable|array',
-        'keep_images.*' => 'string',
-        'details'     => 'nullable|array',
-    ]);
+        $validator = Validator::make($request->all(), [
+            'images'         => 'nullable|array',
+            'images.*'       => 'image|mimes:jpeg,jpg,png,gif|max:2048',
+            'keep_images'    => 'nullable|array',
+            'keep_images.*'  => 'string',
+            'details'        => 'nullable|array',
+        ]);
 
-    if ($validator->fails()) {
-        return response()->json([
-            'message' => 'Validation failed',
-            'errors' => $validator->errors()
-        ], 422);
-    }
-
-    // Existing images the user wants to keep
-    $keepImages = $request->input('keep_images', []);
-    // New images uploaded by user
-    $newImages = $request->file('images', []);
-
-    // If user is updating images, total must be at least 10
-    if ($request->hasFile('images') || $request->filled('keep_images')) {
-        if (count($keepImages) + count($newImages) < 10) {
+        if ($validator->fails()) {
             return response()->json([
-                'message' => 'You must have at least 10 images for a car listing.'
+                'message' => 'Validation failed',
+                'errors'  => $validator->errors()
             ], 422);
         }
-    }
 
-    // Start with kept images
-    $imageData = $keepImages;
+        $updatedFields = [];
 
-    // Process new images
-    if ($request->hasFile('images')) {
-        foreach ($newImages as $file) {
-            $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/cars'), $name);
-            $imageData[] = $name;
+        /* ---------- DETAILS ---------- */
+        if ($request->has('details')) {
+            $existingDetails = $car->details ?? [];
+            $newDetails = $request->details;
+
+            $mergedDetails = array_merge($existingDetails, $newDetails);
+            $car->details = $mergedDetails;
+
+            $updatedFields['details'] = $newDetails;
         }
+
+        /* ---------- IMAGES ---------- */
+        $keepImages = $request->input('keep_images', []);
+        $newImages  = $request->file('images', []);
+        $existingImages = $car->images ?? [];
+
+        if ($request->hasFile('images') || $request->filled('keep_images')) {
+
+            // Minimum 1 image
+            if (count($keepImages) + count($newImages) < 1) {
+                return response()->json([
+                    'message' => 'You must have at least one image for a car listing.'
+                ], 422);
+            }
+
+            // Maximum 15 images
+            if (count($keepImages) + count($newImages) > 15) {
+                return response()->json([
+                    'message' => 'Maximum 15 images allowed.'
+                ], 422);
+            }
+
+            /* ---- DELETE REMOVED IMAGES FROM S3 ---- */
+            $imagesToDelete = array_diff($existingImages, $keepImages);
+
+            foreach ($imagesToDelete as $img) {
+                Storage::disk('s3')->delete($img);
+            }
+
+            /* ---- ADD NEW IMAGES TO S3 ---- */
+            $imageData = $keepImages;
+
+            foreach ($newImages as $file) {
+                $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
+                $path = Storage::disk('s3')->putFileAs(
+                    'cars',
+                    $file,
+                    $name,
+                    'public'
+                );
+
+                $imageData[] = $path;
+            }
+
+            $car->images = $imageData;
+            $updatedFields['images'] = $imageData;
+        }
+
+        $car->save();
+
+        return response()->json([
+            'message' => 'Car listing updated successfully',
+            'updated' => $updatedFields
+        ], 200);
     }
 
-    // Only update images if user sent new ones or keep_images
-    $car->update([
-        'details' => $request->details ?? $car->details,
-        'images'  => $imageData ?: $car->images,
-    ]);
-
-    return response()->json([
-        'message' => 'Car listing updated successfully',
-        'data'    => $car
-    ]);
-}
 
 
     /**
      * Delete listing
      */
-    public function destroy(Car $car)
-    {
+
+   public function destroy(Car $car)
+{
+    try {
+
+        // SOFT DELETE ONLY
         $car->delete();
 
-        return redirect()
-            ->back()
-            ->with('success', 'Car listing deleted.');
+        return response()->json([
+            'message' => 'Car listing deleted successfully (soft deleted).'
+        ], 200);
+
+    } catch (QueryException $e) {
+
+        Log::error('Car soft delete DB error', [
+            'car_id' => $car->id,
+            'error'  => $e->getMessage()
+        ]);
+
+        return response()->json([
+            'message' => 'Database error while deleting car listing.'
+        ], 500);
+
+    } catch (\Exception $e) {
+
+        Log::error('Car soft delete error', [
+            'car_id' => $car->id,
+            'error'  => $e->getMessage()
+        ]);
+
+        return response()->json([
+            'message' => 'Something went wrong while deleting the listing.'
+        ], 500);
     }
+}
+
+public function forceDestroy($id)
+{
+    try {
+
+        $car = Car::withTrashed()->findOrFail($id);
+
+        // Delete images permanently
+        foreach ($car->images ?? [] as $image) {
+
+            if (!str_starts_with($image, 'cars/')) {
+                $image = 'cars/' . basename($image);
+            }
+
+            if (Storage::disk('s3')->exists($image)) {
+                Storage::disk('s3')->delete($image);
+            }
+        }
+
+        // Permanent DB delete
+        $car->forceDelete();
+
+        return response()->json([
+            'message' => 'Car listing permanently deleted.'
+        ], 200);
+
+    } catch (\Exception $e) {
+
+        Log::error('Car force delete error', [
+            'car_id' => $id,
+            'error'  => $e->getMessage()
+        ]);
+
+        return response()->json([
+            'message' => 'Failed to permanently delete car.'
+        ], 500);
+    }
+}
+
+public function restore($id)
+{
+    $car = Car::withTrashed()->findOrFail($id);
+    $car->restore();
+
+    return response()->json([
+        'message' => 'Car listing restored successfully.'
+    ], 200);
+}
+
+
+
 }
