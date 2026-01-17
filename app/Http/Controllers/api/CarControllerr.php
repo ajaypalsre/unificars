@@ -8,62 +8,67 @@ use Illuminate\Support\Facades\Storage;
 
 class CarControllerr extends Controller
 {
-    /**
-     * Get all cars
-     */
-   public function index()
-{
-    $cars = Car::with('customer')
-        ->orderBy('id', 'desc')
-        ->get()
-        ->map(function ($car) {
+    public function index()
+    {
+        $cars = Car::with('customer')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function ($car) {
 
-            $car->images = collect($car->images ?? [])->map(function ($img) {
+                $car->images = collect($car->images ?? [])->map(function ($img) {
 
-                // normalize bad legacy data
-                $img = urldecode($img);
-                $img = trim($img);
+                    $img = trim(urldecode($img));
 
-                // force correct folder
-                if (!str_starts_with($img, 'cars/')) {
-                    $img = 'cars/' . basename($img);
-                }
+                    if (!str_starts_with($img, 'cars/')) {
+                        $img = 'cars/' . basename($img);
+                    }
 
-                return Storage::disk('s3')->url($img);
+                    // TEMP SIGNED URL
+                    return Storage::disk('s3')->temporaryUrl(
+                        $img,
+                        now()->addMinutes(2),
+                        [
+                            'ResponseContentDisposition' => 'inline',
+                            'Cache-Control' => 'no-store'
+                        ]
+                    );
+                });
+
+                return $car;
             });
 
-            return $car;
+        return response()->json([
+            'success' => true,
+            'count'   => $cars->count(),
+            'data'    => $cars,
+        ]);
+    }
+
+    public function show($id)
+    {
+        $car = Car::with('customer')->findOrFail($id);
+
+        $car->images = collect($car->images ?? [])->map(function ($img) {
+
+            $img = trim(urldecode($img));
+
+            if (!str_starts_with($img, 'cars/')) {
+                $img = 'cars/' . basename($img);
+            }
+
+            return Storage::disk('s3')->temporaryUrl(
+                $img,
+                now()->addMinutes(2),
+                [
+                    'ResponseContentDisposition' => 'inline',
+                    'Cache-Control' => 'no-store'
+                ]
+            );
         });
 
-    return response()->json([
-        'success' => true,
-        'count'   => $cars->count(),
-        'data'    => $cars,
-    ], 200);
-}
-
-    /**
-     * Get a particular car details
-     */
-    public function show($id)
-{
-    $car = Car::with('customer')->findOrFail($id);
-
-    $car->images = collect($car->images ?? [])->map(function ($img) {
-
-        $img = urldecode($img);
-        $img = trim($img);
-
-        if (!str_starts_with($img, 'cars/')) {
-            $img = 'cars/' . basename($img);
-        }
-
-        return Storage::disk('s3')->url($img);
-    });
-
-    return response()->json([
-        'success' => true,
-        'data'    => $car,
-    ], 200);
-}
+        return response()->json([
+            'success' => true,
+            'data'    => $car,
+        ]);
+    }
 }

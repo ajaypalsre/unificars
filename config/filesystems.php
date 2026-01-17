@@ -61,7 +61,8 @@ return [
             'bucket' => env('S3_BUCKET'),
             'endpoint' => env('S3_BASE_URL'),
             'use_path_style_endpoint' => true,
-            'visibility' => 'public',
+            // 'visibility' => 'public',
+            'visibility' => 'private',
         ],
 
 
