@@ -11,12 +11,83 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
 
+
 class CarController extends Controller
 {
-    public function index()
+    // public function index()
+    // {
+    //     return view('admin.listings.list');
+    // }
+
+    public function index(Request $request)
     {
-        return view('admin.listings.list');
+        $query = Car::with('customer');
+        // Search functionality
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where('details->regNo', 'LIKE', "%{$search}%")
+                ->orWhere('details->model', 'LIKE', "%{$search}%")
+                ->orWhereHas('customer', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%")
+                        ->orWhere('phone', 'LIKE', "%{$search}%");
+                });
+        }
+        $cars = $query->latest()->paginate(20);
+        return view('admin.listings.index', compact('cars'));
     }
+    /**
+     * Update car listing status.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,approved,rejected',
+        ]);
+
+        $car = Car::findOrFail($id);
+        $car->status = $request->status;
+        $car->save();
+
+        return redirect()->back()->with('success', 'Car listing status updated successfully.');
+    }
+
+    /**
+ * Update car listing details.
+ */
+public function updateDetails(Request $request, $id)
+{
+    $request->validate([
+        'details' => 'required|array',
+    ]);
+    $car = Car::findOrFail($id);
+    
+    // Merge existing details with new details
+    $car->details = array_merge($car->details ?? [], $request->details);
+    $car->save();
+    return redirect()->back()->with('success', 'Car details updated successfully.');
+}
+/**
+ * Update car listing status with reason.
+ */
+public function updateStatusWithReason(Request $request, $id)
+{
+    $request->validate([
+        'status' => 'required|in:pending,approved,rejected',
+        'reason' => 'nullable|string|max:500',
+    ]);
+    $car = Car::findOrFail($id);
+    $car->status = $request->status;
+    
+    // Store reason in details column
+    $details = $car->details ?? [];
+    $details['status_reason'] = $request->reason;
+    $details['status_updated_at'] = now()->toDateTimeString();
+    $details['status_updated_by'] = auth()->user()->name ?? 'Admin';
+    
+    $car->details = $details;
+    $car->save();
+    return redirect()->back()->with('success', 'Car status updated successfully.');
+}
 
     public function create()
     {
@@ -28,9 +99,9 @@ class CarController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'images'   => 'required|array|min:1|max:15',
-            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:2048',
-            'details'  => 'nullable|array',
+            'images' => 'required|array|min:1|max:15',
+            'images.*' => 'image|mimes:jpeg,jpg,png,gif',
+            'details' => 'nullable|array',
         ]);
 
         $imageData = [];
@@ -50,9 +121,9 @@ class CarController extends Controller
 
         Car::create([
             'customer_id' => auth()->id(),
-            'details'     => $request->details ?? [],
-            'images'      => $imageData,
-            'status'      => 'pending',
+            'details' => $request->details ?? [],
+            'images' => $imageData,
+            'status' => 'pending',
         ]);
 
         return response()->json([
@@ -67,7 +138,7 @@ class CarController extends Controller
         }
 
         return view('admin.listings.edit', [
-            'car'    => $car,
+            'car' => $car,
             'brands' => Brand::all()
         ]);
     }
@@ -81,11 +152,11 @@ class CarController extends Controller
         }
 
         $request->validate([
-            'images'        => 'nullable|array',
-            'images.*'      => 'image|mimes:jpeg,jpg,png,gif|max:2048',
-            'keep_images'   => 'nullable|array',
+            'images' => 'nullable|array',
+            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:2048',
+            'keep_images' => 'nullable|array',
             'keep_images.*' => 'string',
-            'details'       => 'nullable|array',
+            'details' => 'nullable|array',
         ]);
 
         if ($request->has('details')) {
@@ -93,8 +164,8 @@ class CarController extends Controller
         }
 
         $keepImages = $request->keep_images ?? [];
-        $newImages  = $request->file('images', []);
-        $existing   = $car->images ?? [];
+        $newImages = $request->file('images', []);
+        $existing = $car->images ?? [];
 
         if (count($keepImages) + count($newImages) < 1 || count($keepImages) + count($newImages) > 15) {
             return response()->json(['message' => 'Images count invalid'], 422);
@@ -161,4 +232,5 @@ class CarController extends Controller
             'message' => 'Car listing restored'
         ]);
     }
+
 }

@@ -8,16 +8,19 @@ use App\Http\Controllers\api\DealerController;
 use App\Http\Controllers\admin\PdfController;
 use App\Http\Controllers\admin\customerappApi\UserAppController;
 use App\Http\Controllers\admin\CarController;
+use App\Http\Controllers\admin\CustomerController;
 use App\Http\Controllers\api\CustomerAuthController;
+
 use App\Http\Controllers\api\MemberController;
 use App\Http\Controllers\api\RcDataController;
 use App\Http\Controllers\api\CarControllerr;
 use App\Http\Controllers\api\RcVerificationController;
 use App\Http\Controllers\api\ListingReportController;
+use App\Http\Controllers\WishlistController;
 
 
 
-/*
+/*s
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
@@ -27,6 +30,25 @@ use App\Http\Controllers\api\ListingReportController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
+Route::get(
+    '/admin/wishlists',
+    [WishlistController::class, 'adminIndex']
+);
+
+Route::get(
+    '/leads',
+    [CustomerController::class, 'apiIndex']
+);
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/favourites', [WishlistController::class, 'toggle'])
+        ->name('favourites');
+
+    Route::get('/favourites', [WishlistController::class, 'index'])
+        ->name('favourites.index');
+});
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -62,8 +84,6 @@ Route::post('updatestates', [ApiController::class, 'updatestates']);
 
 Route::post('searchauction', [ApiController::class, 'searchauction']);
 Route::post('auctionstatusoverview', [ApiController::class, 'auctionstatusoverview']);
-
-
 
 
 // api for websites
@@ -229,7 +249,6 @@ Route::get('/rc-data/{regNo}', [RcDataController::class, 'getByRegNo']);
 // public routes
 Route::get('/cars', [CarControllerr::class, 'index']);
 Route::get('/cars/{id}', [CarControllerr::class, 'show']);
-
 
 Route::post('/rc/send-otp', [RcVerificationController::class, 'sendOtp']);
 Route::post('/rc/verify-otp', [RcVerificationController::class, 'verifyOtp']);

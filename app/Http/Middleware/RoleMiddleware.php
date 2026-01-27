@@ -16,11 +16,9 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        if(getlogindetail('role')=='admin' || getlogindetail('role')=='Admin Support' ||getlogindetail('role')=='subadmin'){
+        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Admin Support' || getlogindetail('role') == 'subadmin') {
             return $next($request);
-
         }
         return dd(' OOPS! You are not allowed to access this page');
-
     }
 }

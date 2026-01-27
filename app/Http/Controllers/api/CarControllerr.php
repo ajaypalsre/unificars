@@ -5,9 +5,12 @@ namespace App\Http\Controllers\api;
 use App\Http\Controllers\Controller;
 use App\Models\Car;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
+
 
 class CarControllerr extends Controller
 {
+
     public function index()
     {
         $cars = Car::with('customer')
@@ -43,6 +46,7 @@ class CarControllerr extends Controller
             'data'    => $cars,
         ]);
     }
+
 
     public function show($id)
     {

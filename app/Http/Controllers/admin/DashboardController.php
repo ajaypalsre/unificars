@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
+use App\models\Car;
 
 class DashboardController extends Controller
 {
@@ -22,10 +24,6 @@ class DashboardController extends Controller
     // index function
     public  function index()
     {
-
-
-
-
 
         $data['teamsroles'] = $this->getRolesCount();
         $data['retail'] = Common::getCountCondition('users', 'role', 'Retail Associate', 'branch');
@@ -60,10 +58,6 @@ class DashboardController extends Controller
             $data['missedcalls']  = DB::table('messed_calls')->whereDate('created_at',now())->count();
 
         }
-
-
-
-
 
 
         // DB::table('leads')->select('id')->whereDate('created_at', now())
@@ -186,4 +180,43 @@ class DashboardController extends Controller
             }
         }
     }
+
+
+//     public function adminIndex()
+// {
+//     $cars = Car::with('customer')
+//         ->orderByDesc('id')
+//         ->get()
+//         ->map(function ($car) {
+
+//             $car->images = collect($car->images ?? [])->map(function ($img) {
+
+//                 $img = trim(urldecode($img));
+
+//                 if (!str_starts_with($img, 'cars/')) {
+//                     $img = 'cars/' . basename($img);
+//                 }
+
+//                 return Storage::disk('s3')->temporaryUrl(
+//                     $img,
+//                     now()->addMinutes(2),
+//                     [
+//                         'ResponseContentDisposition' => 'inline',
+//                         'Cache-Control' => 'no-store'
+//                     ]
+//                 );
+//             });
+
+//             return $car;
+//         });
+
+//     // same as API response fields
+//     $success = true;
+//     $count   = $cars->count();
+//     $cardata    = $cars;
+
+//     // ✅ Send everything to Blade
+//     return view('admin.dashboard', compact('success', 'count', 'cardata'));
+// }
+
 }

@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Customer;
 use App\Models\CustomerOtp;
 use App\Models\RcData;
+use Illuminate\Support\Facades\Auth;
+
 
 class RcVerificationController extends Controller
 {
@@ -65,62 +67,70 @@ class RcVerificationController extends Controller
     /**
      * Verify OTP and RC data
      */
-   public function verifyOtp(Request $request)
-{
-    $request->validate([
-        'phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
-        'otp'   => ['required', 'digits:6'],
-        'regNo' => ['required', 'string'],
-    ]);
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
+            'otp'   => ['required', 'digits:6'],
+            'regNo' => ['required', 'string'],
+        ]);
 
-    // Verify OTP only from customer_otps table
-    $otp = CustomerOtp::where('phone', $request->phone)
-        ->where('otp', $request->otp)
-        ->where('is_used', false)
-        ->where('expires_at', '>', now())
-        ->latest()
-        ->first();
+        // Verify OTP only from customer_otps table
+        $otp = CustomerOtp::where('phone', $request->phone)
+            ->where('otp', $request->otp)
+            ->where('is_used', false)
+            ->where('expires_at', '>', now())
+            ->latest()
+            ->first();
 
-    if (!$otp) {
+        if (!$otp) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid or expired OTP'
+            ], 401);
+        }
+
+        // Mark OTP as used
+        $otp->update(['is_used' => true]);
+
+
+
+        // Fetch customer
+        $customer = Customer::where('phone', $request->phone)->first();
+
+        //  Log in the customer
+        Auth::login($customer);
+
+        //  Generate a plain text token for API access
+        $token = $customer->createToken('CustomerApp')->plainTextToken;
+
+        if (!$customer) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Customer not found'
+            ], 404);
+        }
+
+        // Fetch RC data ONLY using regNo
+        $rcData = RcData::where('regNo', strtoupper($request->regNo))->first();
+
+        if (!$rcData) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Record not found for given regNo !'
+            ], 404);
+        }
+
+        // Keep phone_verified_at logic
+        $customer->update([
+            'phone_verified_at' => now()
+        ]);
+
         return response()->json([
-            'status' => false,
-            'message' => 'Invalid or expired OTP'
-        ], 401);
+            'status' => true,
+            'token' => $token,
+            'message' => 'Customer verified successfully',
+            'data' => $rcData
+        ]);
     }
-
-    // Mark OTP as used
-    $otp->update(['is_used' => true]);
-
-    // Fetch customer
-    $customer = Customer::where('phone', $request->phone)->first();
-
-    if (!$customer) {
-        return response()->json([
-            'status' => false,
-            'message' => 'Customer not found'
-        ], 404);
-    }
-
-    // Fetch RC data ONLY using regNo
-    $rcData = RcData::where('regNo', strtoupper($request->regNo))->first();
-
-    if (!$rcData) {
-        return response()->json([
-            'status' => false,
-            'message' => 'Record not found for given regNo !'
-        ], 404);
-    }
-
-    // Keep phone_verified_at logic
-    $customer->update([
-        'phone_verified_at' => now()
-    ]);
-
-    return response()->json([
-        'status' => true,
-        'message' => 'Customer verified successfully',
-        'data' => $rcData
-    ]);
-}
-
 }

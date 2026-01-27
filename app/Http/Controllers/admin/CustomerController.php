@@ -5,6 +5,8 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Common;
+use App\Models\Customer;
+
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -13,9 +15,20 @@ class CustomerController extends Controller
 {
     //
 
-    public static function index() {
+    public static function index()
+    {
         $data['customer'] = Common::list('users');
         return view('admin.customer.add', $data);
+    }
+
+    public function apiIndex(Request $request)
+    {
+        $customers = Customer::orderBy('id', 'desc')->get();
+        return response()->json([
+            'success' => true,
+            'count' => $customers->count(),
+            'data' => $customers
+        ], 200);
     }
 
 
