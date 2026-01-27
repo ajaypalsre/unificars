@@ -546,7 +546,7 @@
                                         <div class="collapse menu-dropdown" id="sellleadssidebar">
                                             <ul class="nav nav-sm flex-column">
                                                 <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy')}}" class="nav-link" data-key="t-line"> All
+                                                    <a href="{{url('admin/leads/status/sell')}}" class="nav-link" data-key="t-line"> All
                                                     </a>
                                                 </li>
                                                 <li class="nav-item">

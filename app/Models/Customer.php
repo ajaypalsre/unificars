@@ -10,19 +10,19 @@ use Illuminate\Notifications\Notifiable;
 
 class Customer extends Authenticatable
 {
-    
     use HasApiTokens, HasFactory, Notifiable;
-
 
     protected $table = 'customers';
 
     protected $fillable = [
+        'phone',
         'name',
         'email',
-        'phone',
+        'city',
+        'note',
         'phone_verified_at',
-        'password',
     ];
+
     protected $hidden = [
         'password',
         'remember_token',

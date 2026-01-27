@@ -56,6 +56,7 @@ use App\Models\InspectDetail;
 use CustNegogiations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use App\Models\VehicalchallanModel;
 
 
@@ -875,136 +876,117 @@ class LeadController extends Controller
             return response()->json(['code' => 201, 'message' => 'Something Went wrong']);
         }
     }
-    public   function fectechedleadsrecored(Request $request)
+    public function fectechedleadsrecored(Request $request)
     {
+        $branchId = getlogindetail('branch_id');
+        $data = [];
 
         if (!empty($request->post('datevalue'))) {
-            // get the record on the behalf  of the selected date
-            $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereDate('created_at', $request->post('datevalue'))->count();
-            $data[] =   DB::table('book_inspections')->whereDate('inspection_date', $request->post('datevalue'))
+
+            $date = $request->post('datevalue');
+            $start = $date . ' 00:00:00';
+            $end   = $date . ' 23:59:59';
+
+            // LEADS COUNTS (single query)
+            $leadCounts = DB::table('leads')
+                ->where('branch_id', $branchId)
+                ->whereBetween('created_at', [$start, $end])
+                ->selectRaw("
+                COUNT(*) as total,
+                SUM(request_for = 'Buy') as buy,
+                SUM(request_for = 'Sell') as sell,
+                SUM(source = 'Web Enquiry') as web
+            ")
+                ->first();
+
+            $data[] = $leadCounts->total;
+            $data[] = DB::table('book_inspections')
+                ->whereBetween('inspection_date', [$start, $end])
                 ->distinct('lead_id')
                 ->count('lead_id');
 
+            $data[] = DB::table('inspect_details')
+                ->join('leads', 'leads.id', '=', 'inspect_details.lead_id')
+                ->where('leads.branch_id', $branchId)
+                ->where('inspect_details.final_submission', 1)
+                ->whereBetween('inspect_details.created_at', [$start, $end])
+                ->count();
 
-            // $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereDate('created_at', $request->post('datevalue'))->where(function ($query) {
-            //     $query->where('status', 'In Negotitation')
-            //         ->orWhere('status', 'Precured')
-            //         ->orWhere('status', 'inspection')
-            //         ->orWhere('status', 'inspected');
-            // })->count();
+            $data[] = DB::table('vahaan_details')
+                ->join('leads', 'leads.id', '=', 'vahaan_details.lead_id')
+                ->where('leads.branch_id', $branchId)
+                ->whereBetween('vahaan_details.pdrealseddate', [$start, $end])
+                ->count();
 
-            $data[] =   DB::table('inspect_details')->join('leads', 'leads.id', 'inspect_details.lead_id')->where('leads.branch_id', getlogindetail('branch_id'))->whereDate('inspect_details.created_at', $request->post('datevalue'))->where('inspect_details.final_submission', 1)->count();
-
-            // $data[] =  DB::table('inspect_details')->join('leads', 'leads.id', 'inspect_details.lead_id')->where('leads.branch_id', getlogindetail('branch_id'))->whereDate('inspect_details.updated_at', $request->post('datevalue'))->count();
-
-            $data[] = DB::table('vahaan_details')->join('leads', 'leads.id', 'vahaan_details.lead_id')->where('leads.branch_id', getlogindetail('branch_id'))->select('id')->whereDate('vahaan_details.pdrealseddate', $request->post('datevalue'))->count();
-
-
-
-            $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereDate('created_at', $request->post('datevalue'))->where('request_for', 'Buy')->count();
-
-
-            $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereDate('created_at', $request->post('datevalue'))->where('request_for', 'Sell')->count();
-            $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereDate('created_at', $request->post('datevalue'))->where('source', 'Web Enquiry')->count();
+            $data[] = $leadCounts->buy;
+            $data[] = $leadCounts->sell;
+            $data[] = $leadCounts->web;
         } else {
-            $montharray =  explode('-', $request->post('month'));
-            // get the record on the behalf  of the selected date
-            $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereMonth('created_at', $montharray[1])->whereYear('created_at', $montharray[0])->count();
 
-            $data[] = DB::table('book_inspections')->whereMonth('inspection_date', $montharray[1])->whereYear('inspection_date', $montharray[0])
+            [$year, $month] = explode('-', $request->post('month'));
+            $start = "$year-$month-01 00:00:00";
+            $end   = date('Y-m-t 23:59:59', strtotime($start));
+
+            $leadCounts = DB::table('leads')
+                ->where('branch_id', $branchId)
+                ->whereBetween('created_at', [$start, $end])
+                ->selectRaw("COUNT(*) as total")
+                ->first();
+
+            $data[] = $leadCounts->total;
+
+            $data[] = DB::table('book_inspections')
+                ->whereBetween('inspection_date', [$start, $end])
                 ->distinct('lead_id')
                 ->count('lead_id');
 
-            // $data[] = DB::table('leads')->select('id')->where('branch_id', getlogindetail('branch_id'))->whereMonth('created_at', $montharray[1])->whereYear('created_at', $montharray[0])->where(function ($query) {
-            //     $query->where('status', 'In Negotitation')
-            //         ->orWhere('status', 'Precured')
-            //         ->orWhere('status', 'inspection')
-            //         ->orWhere('status', 'inspected');
-            // })->count();
-            $data[] =  DB::table('inspect_details')
-                ->join('leads', 'leads.id', 'inspect_details.lead_id')
-                ->where('leads.branch_id', getlogindetail('branch_id'))
+            $data[] = DB::table('inspect_details')
+                ->join('leads', 'leads.id', '=', 'inspect_details.lead_id')
+                ->where('leads.branch_id', $branchId)
+                ->where('inspect_details.final_submission', 1)
+                ->whereBetween('inspect_details.created_at', [$start, $end])
+                ->count();
 
-                ->whereMonth('inspect_details.created_at', $montharray[1])->whereYear('inspect_details.created_at', $montharray[0])->where('inspect_details.final_submission', 1)->count();
-
-            $data[] = DB::table('vahaan_details')->select('id')
-
-                ->join('leads', 'leads.id', 'vahaan_details.lead_id')
-                ->where('leads.branch_id', getlogindetail('branch_id'))
-                ->whereMonth('vahaan_details.pdrealseddate', $montharray[1])->whereYear('vahaan_details.pdrealseddate', $montharray[0])->count();
+            $data[] = DB::table('vahaan_details')
+                ->join('leads', 'leads.id', '=', 'vahaan_details.lead_id')
+                ->where('leads.branch_id', $branchId)
+                ->whereBetween('vahaan_details.pdrealseddate', [$start, $end])
+                ->count();
         }
 
-
-
+        // HTML OUTPUT (unchanged logic)
         $output = '<div class="row">';
-        $name =  $status = '';
         foreach ($data as $key => $list) {
-            if ($key == 0) {
-                $name = 'Total Leads';
-                $status = 'today';
-            }
-            if ($key == 1) {
-                $name = 'Inspection';
-                $status = 'inspection';
-            }
-            if ($key == 2) {
-                $name = 'Completed Inspection';
-                $status = 'inspected';
-            }
-            if ($key == 3) {
-                $name = 'Pd Realeased Price';
-                $status = 'inspected';
-            }
-            if ($key == 4) {
-                $name = 'Buy';
-                $status = 'buy';
-            }
-            if ($key == 5) {
-                $name = 'Sell';
-                $status = 'sell';
-            }
-            if ($key == 6) {
-                $name = 'Web Enquiry';
-                $status = 'web-enquiry';
-            }
-            $orm =  !empty($request->post('datevalue')) ? $request->post('datevalue') :  $request->post('month');
 
+            $map = [
+                0 => ['Total Leads', 'today'],
+                1 => ['Inspection', 'inspection'],
+                2 => ['Completed Inspection', 'inspected'],
+                3 => ['Pd Realeased Price', 'inspected'],
+                4 => ['Buy', 'buy'],
+                5 => ['Sell', 'sell'],
+                6 => ['Web Enquiry', 'web-enquiry'],
+            ];
+
+            [$name, $status] = $map[$key];
+            $orm = $request->post('datevalue') ?? $request->post('month');
             $url = url('admin/leads/dashboard/' . $status . '/' . $orm);
 
-
             $output .= '<div class="col-xl-3 col-md-6">
-
             <div class="card card-animate">
                 <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0"> ' . $name . '</p>
-                        </div>
-
-                    </div>
-                    <div class="d-flex align-items-end justify-content-between mt-4">
-                        <div>
-                            <h4 class="fs-22 fw-semibold ff-secondary mb-4"><span class="counter-value" data-target="' . $list . '">' . $list . '</span></h4>';
-
-            if ($key != 3) {
-                $output .= ' <a href="' . $url . '" class="text-decoration-underline">View </a>';
-            } else {
-                $output .= '<a href="#" class="text-decoration-underline">#</a>';
-            }
-            $output .= '</div>
-                        <div class="avatar-sm flex-shrink-0">
-                            <span class="avatar-title bg-soft-success rounded fs-3">
-                                <i class="bx bx-dollar-circle text-success"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                    <p class="text-uppercase fw-medium text-muted mb-0">' . $name . '</p>
+                    <h4 class="fs-22 fw-semibold mb-4">' . $list . '</h4>' .
+                ($key != 3 ? '<a href="' . $url . '">View</a>' : '<a href="#">#</a>') .
+                '</div>
             </div>
         </div>';
         }
-        $output .= ' </div>';
-        echo   $output;
+
+        $output .= '</div>';
+        echo $output;
     }
+
 
 
     // public   function fectechedleadsrecored(Request $request)
@@ -1531,7 +1513,7 @@ class LeadController extends Controller
             'inspectDetail:id,lead_id,final_submission',
             'Further:id,lead_id,assigned_user',
             'CJ:id,lead_id,cj_id',
-            'QC:id,lead_id,qc_id',          // ✅ FIXED
+            'QC:id,lead_id,qc_id',          
             'Assigntob2b:id,lead_id,user_id'
         ])
             ->where('branch_id', $branchId)
@@ -1699,100 +1681,123 @@ class LeadController extends Controller
         return view('admin.leads.list', $data);
     }
 
-   public function buywebenquiry(Request $request)
-{
-    $loginId  = getlogindetail('id');
-    $branchId = getlogindetail('branch_id');
-    $role     = getlogindetail('role');
+    public function buywebenquiry(Request $request)
+    {
+        $loginId  = getlogindetail('id');
+        $branchId = getlogindetail('branch_id');
+        $role     = getlogindetail('role');
 
-    /* ---------------- STAFF (NO MERGE LOGIC CHANGE) ---------------- */
+        /* -------------------------------------------------
+       BASE LEAD QUERY 
+    ------------------------------------------------- */
 
-    $qcdatahere = U::where('id', '!=', $loginId)
-        ->where('role', 'Car Jockey')
-        ->where('is_active', 1)
-        ->where('branch_id', $branchId)
-        ->orderByDesc('id')
-        ->get();
-
-    $sr = U::where('id', '!=', $loginId)
-        ->where('branch_id', $branchId)
-        ->where('is_active', 1)
-        ->where(function ($query) {
-            $query->where('role', 'Senior Retail Associate')
-                  ->orWhere('role', 'Bdm');
-        })
-        ->orderByDesc('id')
-        ->get();
-
-    $data['staff'] = $sr->merge($qcdatahere);
-
-    $data['staff1'] = U::where('id', '!=', $loginId)
-        ->where('role', 'Customer Executive')
-        ->where('is_active', 1)
-        ->where('branch_id', $branchId)
-        ->orderByDesc('id')
-        ->get();
-
-    /* ---------------- BASE LEAD QUERY (REUSED) ---------------- */
-
-    $leadQuery = Lead::with([
-            'Assign:id,team_id,user_id',
+        $leadQuery = Lead::with([
+            // Used in list.blade.php
             'Assign.user:id,name',
+            'inspectDetail:id,lead_id,final_submission',
+        ])
+            ->select(
+                'id',
+                'unique_id',
+                'cli_name',
+                'mobile',
+                'status',
+                'created_at',
+                'brand',
+                'model',
+                'source',
+                'request_for'
+            )
+            ->where('branch_id', $branchId)
+            ->where('request_for', 'Buy')
+            ->where('source', 'Web Enquiry')
+            ->when($role === 'Customer Executive', function ($q) use ($loginId) {
+                $q->where('add_by', $loginId);
+            });
 
+        /* -------------------------------------------------
+       OPTIONAL FILTERS
+    ------------------------------------------------- */
+
+        if ($request->filled('lead_id')) {
+            $leadQuery->where('id', $request->lead_id);
+        }
+
+        if ($request->filled('lead_date')) {
+            $leadQuery->whereDate('created_at', $request->lead_date);
+            $data['date'] = $request->lead_date;
+        } else {
+            $data['date'] = '';
+        }
+
+        /* -------------------------------------------------
+       PAGINATION (FAST)
+    ------------------------------------------------- */
+
+        $data['leads'] = $leadQuery
+            ->orderByDesc('id')
+            ->simplePaginate(20);
+
+        /* -------------------------------------------------
+       UNC SEARCH DATA (OPTIONAL – KEEP IF USED)
+    ------------------------------------------------- */
+
+        $data['uncode'] = Lead::select('id', 'unique_id', 'mobile')
+            ->when($role === 'Customer Executive', function ($q) use ($loginId) {
+                $q->where('add_by', $loginId);
+            })
+            ->get();
+
+        return view('admin.leads.list', $data);
+    }
+
+
+    public function assignView($leadId)
+    {
+        $loginId  = getlogindetail('id');
+        $branchId = getlogindetail('branch_id');
+
+        $lead = Lead::with([
             'Further:id,lead_id,assigned_user',
             'QC:id,lead_id,qc_id',
             'CJ:id,lead_id,cj_id',
-            'Assigntob2b:id,user_id',
+            'Assigntob2b:id,user_id'
+        ])->findOrFail($leadId);
 
-            'inspectDetail:id,lead_id,final_submission'
-        ])
-        ->select(
-            'id',
-            'lead_date',
-            'unique_id',
-            'cli_name',
-            'request_for',
-            'source',
-            'mobile',
-            'status',
-            'created_at',
-            'brand',
-            'model'
-        )
-        ->where('branch_id', $branchId)
-        ->where('request_for', 'Buy')
-        ->where('source', 'Web Enquiry')
-        ->when($role === 'Customer Executive', function ($q) use ($loginId) {
-            $q->where('add_by', $loginId);
-        });
+        // Staff lists (same logic as before, just centralized)
+        $qcdatahere = U::where('id', '!=', $loginId)
+            ->where('role', 'Car Jockey')
+            ->where('is_active', 1)
+            ->where('branch_id', $branchId)
+            ->select('id', 'name', 'role')
+            ->get();
 
-    /* ---------------- OVERRIDES (STANDARD BEHAVIOUR) ---------------- */
+        $sr = U::where('id', '!=', $loginId)
+            ->where('branch_id', $branchId)
+            ->where('is_active', 1)
+            ->whereIn('role', ['Senior Retail Associate', 'Bdm'])
+            ->select('id', 'name', 'role')
+            ->get();
 
-    if ($request->has('lead_id')) {
-        $leadQuery->where('id', $request->post('lead_id'));
+        $staff = $sr->merge($qcdatahere);
+
+        $staff1 = U::where('id', '!=', $loginId)
+            ->where('role', 'Customer Executive')
+            ->where('is_active', 1)
+            ->where('branch_id', $branchId)
+            ->select('id', 'name', 'role')
+            ->get();
+
+        return view('admin.leads.assign-modal', [
+            'lead'      => $lead,
+            'staff'     => $staff,
+            'staff1'    => $staff1,
+            'retailers' => $retailers ?? [],
+            'drms'      => $drms ?? [],
+            'cas'       => $cas ?? [],
+        ]);
     }
 
-    if ($request->has('lead_date')) {
-        $leadQuery->whereDate('created_at', $request->post('lead_date'));
-        $data['date'] = $request->post('lead_date');
-    } else {
-        $data['date'] = '';
-    }
-
-    $data['leads'] = $leadQuery
-        ->orderByDesc('id')
-        ->paginate(20);
-
-    /* ---------------- UNCODE (UNCHANGED) ---------------- */
-
-    $data['uncode'] = Lead::select('id', 'unique_id', 'mobile')
-        ->when($role === 'Customer Executive', function ($q) use ($loginId) {
-            $q->where('add_by', $loginId);
-        })
-        ->get();
-
-    return view('admin.leads.list', $data);
-}
 
     public function getlist(Request $request)
     {
@@ -2333,76 +2338,87 @@ class LeadController extends Controller
 
     public function dashboardstatustype(Request $request)
     {
-        if ($request->status  == 'inspection') {
+        $branchId = getlogindetail('branch_id');
+        $dateParts = explode('-', $request->date ?? '');
 
-            $datecount =   explode('-', $request->date);
+        $isExactDate = count($dateParts) === 3;
 
-            if (count($datecount) == 3) {
+        if ($request->status === 'inspection') {
 
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])
-                    ->where(function ($query) {
-                        $query->where('status', 'In Negotitation')
-                            ->orWhere('status', 'Precured')
-                            ->orWhere('status', 'inspection')
-                            ->orWhere('status', 'inspected');
-                    })
-                    ->where('branch_id', getlogindetail('branch_id'))
+            $query = Lead::with(['Assign:id,team_id,user_id'])
+                ->where('branch_id', $branchId)
+                ->whereIn('status', [
+                    'In Negotitation',
+                    'Precured',
+                    'inspection',
+                    'inspected'
+                ])
+                ->select(
+                    'id',
+                    'lead_date',
+                    'unique_id',
+                    'cli_name',
+                    'request_for',
+                    'source',
+                    'mobile',
+                    'status'
+                );
 
-                    ->whereDate('created_at', $request->date  ?? now())
-                    ->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status')->paginate(20);
+            if ($isExactDate) {
+                $start = $request->date . ' 00:00:00';
+                $end   = $request->date . ' 23:59:59';
             } else {
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])
-                    ->where(function ($query) {
-                        $query->where('status', 'In Negotitation')
-                            ->orWhere('status', 'Precured')
-                            ->orWhere('status', 'inspection')
-                            ->orWhere('status', 'inspected');
-                    })
-
-                    ->where('branch_id', getlogindetail('branch_id'))
-                    ->whereMonth('created_at', $datecount[1]  ?? now())
-                    ->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status')->paginate(20);
+                $start = $dateParts[0] . '-' . $dateParts[1] . '-01 00:00:00';
+                $end   = date('Y-m-t 23:59:59', strtotime($start));
             }
+
+            $data['leads'] = $query
+                ->whereBetween('created_at', [$start, $end])
+                ->paginate(20);
+
             return view('admin.leads.list', $data);
         }
 
-        if ($request->status  == 'inspected') {
-            $datecount =   explode('-', $request->date);
+        if ($request->status === 'inspected') {
 
-            if (count($datecount) == 3) {
-                $data['leads'] =   $this->inspectionchecked500($request->date);
-            } else {
-                $data['leads'] =   $this->inspectionchecked5001($datecount[1]);
-            }
+            $data['leads'] = $isExactDate
+                ? $this->inspectionchecked500($request->date)
+                : $this->inspectionchecked5001($dateParts[1]);
 
-            $data['staff'] =  U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
+            $data['staff'] = cache()->remember(
+                "manager_staff_$branchId",
+                600,
+                fn() => U::where('role', 'Manager')
+                    ->where('team_id', '!=', 1)
+                    ->select('id', 'name')
+                    ->get()
+            );
+
             return view('admin.leads.status.manager_inspection', $data);
         }
-        $datecount =   explode('-', $request->date);
 
-        if (count($datecount) == 3) {
-            $data['leads'] =    DB::table('leads as l')
-                ->whereDate('l.created_at', $request->date)
-                ->where('l.branch_id', getlogindetail('branch_id'))
-                ->where('l.request_for', ucwords($request->type))
-                ->orderBy('l.id', 'desc')
-                ->select('l.*')
-                ->paginate(20);
+        // BUY / SELL / OTHER TYPES
+        $query = DB::table('leads as l')
+            ->where('l.branch_id', $branchId)
+            ->where('l.request_for', ucwords($request->type))
+            ->orderBy('l.id', 'desc');
+
+        if ($isExactDate) {
+            $start = $request->date . ' 00:00:00';
+            $end   = $request->date . ' 23:59:59';
         } else {
-            $data['leads'] =    DB::table('leads as l')
-                ->where('l.branch_id', getlogindetail('branch_id'))
-                ->whereMonth('l.created_at', $datecount[1])
-                ->orderBy('l.id', 'desc')
-                ->select('l.*')
-                ->paginate(20);
+            $start = $dateParts[0] . '-' . $dateParts[1] . '-01 00:00:00';
+            $end   = date('Y-m-t 23:59:59', strtotime($start));
         }
+
+        $data['leads'] = $query
+            ->whereBetween('l.created_at', [$start, $end])
+            ->select('l.*')
+            ->paginate(20);
 
         return view('admin.leads.list', $data);
     }
+
 
     public function inventoryManage(Request $request)
     {
@@ -2479,30 +2495,78 @@ class LeadController extends Controller
         }
     }
 
-    public function live()
-    {
-        $data['ending'] = 1;
+public function live()
+{
+    $data['ending'] = 1;
 
-        $data['auction'] = Lead::with(['Auction' => function ($q) {
-            return  $q->where('start_date', date('Y-m-d'))->get();
-        }, 'Vahan'])->whereHas('auction', function ($query) {
-            $query->where('ocb', '0');
-        })->where('status', 'Auction')->orderby('updated_at', 'desc')->paginate(30);
+    $data['auction'] = Lead::select([
+            'id','brand','model','unique_id',
+            'engine_type','colour','km_driven',
+            'updated_at','status'
+        ])
+        ->with([
+            'auctions' => function ($q) {
+                $q->select(
+                    'id','lead_id','auction_id',
+                    'start_date','start_time','end_time',
+                    'fmv_amount','ancheramount','winner','ocb'
+                )->withCount('bids');
+            },
+            'vahan:id,lead_id,pd_tcp',
+            'inspectDetail:id,lead_id',
+            'inspectDetail.images:id,inspect_detail_id,image'
+        ])
+        ->whereHas('auctions', function ($q) {
+            $q->where('ocb', 0);
+        })
+        ->where('status', 'Auction')
+        ->orderByDesc('updated_at')
+        ->paginate(20);
 
-        return view('admin.auction.live-auction', $data);
-    }
+    return view('admin.auction.live-auction', $data);
+}
 
 
-    public function ocbpanel()
-    {
-        $data['auction'] = Lead::with(['Auction' => function ($q) {
-            return  $q->whereDate('ocb_send_date', date('Y-m-d'))->get();
-        }, 'Vahan'])->whereHas('auction', function ($query) {
-            $query->where('ocb', '1');
-        })->where('status', 'Auction')->orderby('id', 'desc')->get();
 
-        return view('admin.auction.ocbpanel', $data);
-    }
+
+
+   public function ocbpanel()
+{
+    $data['auction'] = Lead::select([
+            'id',
+            'brand',
+            'model',
+            'unique_id',
+            'status',
+            'updated_at'
+        ])
+        ->with([
+            'auctions' => function ($q) {
+                $q->select(
+                        'id',
+                        'lead_id',
+                        'auction_id',
+                        'ocb',
+                        'ocb_send_date',
+                        'fmv_amount',
+                        'ancheramount'
+                    )
+                    ->where('ocb', 1)
+                    ->orderByDesc('ocb_send_date');
+            },
+            'vahan:id,lead_id,pd_tcp'
+        ])
+        ->whereHas('auctions', function ($q) {
+            $q->where('ocb', 1);
+        })
+        ->where('status', 'Auction')
+        ->orderByDesc('id')
+        ->paginate(30);
+
+    return view('admin.auction.ocbpanel', $data);
+}
+
+
     public function updaterctransferstatus(Request $request)
     {
 
@@ -2525,17 +2589,32 @@ class LeadController extends Controller
         $data['auction']  = Auction::join('leads', 'leads.id', 'auctions.lead_id')->whereBetween('ocb_send_date', [$from, $to])->where('ocb', 1)->orderby('ocb_send_date', 'asc')->get();
         return view('admin.auction.ocbtable', $data);
     }
-    public function ocbpannelstaging()
-    {
-        $data['auction']  = Auction::join('leads', 'leads.id', 'auctions.lead_id')->whereDate('ocb_send_date', date('Y-m-d'))->where('ocb', 1)->orderby('ocb_send_date', 'desc')->get();
-        // $data['auction'] = Lead::with(['Auction' => function ($q) {
-        //     return  $q->whereDate('ocb_send_date', date('Y-m-d'))->get();
-        // }, 'Vahan'])->whereHas('auction', function ($query) {
-        //     $query->where('ocb', '1');
-        // })->where('status', 'Auction')->orderby('id', 'desc')->get();
+   public function ocbpannelstaging(Request $request)
+{
+    $query = Auction::join('leads', 'leads.id', '=', 'auctions.lead_id')
+        ->where('auctions.ocb', 1);
 
-        return view('admin.auction.ocbpannelstaging', $data);
+    // ✅ Apply date filter ONLY if date is provided
+    if ($request->filled('date')) {
+        $query->whereDate('auctions.ocb_send_date', $request->date);
     }
+
+    $data['auction'] = $query
+        ->orderByDesc('auctions.ocb_send_date')
+        ->select([
+            'auctions.*',
+            'leads.brand',
+            'leads.model',
+            'leads.unique_id',
+            'leads.engine_type',
+            'leads.colour',
+            'leads.km_driven'
+        ])
+        ->paginate(30);
+
+    return view('admin.auction.ocbpannelstaging', $data);
+}
+
 
 
 
@@ -2881,52 +2960,58 @@ class LeadController extends Controller
         $data['leads'] = Lead::where('status', 'Auction')->orderBy('lead_date', 'desc')->get();
         return view('admin.leads.list', $data);
     }
-    function status(Request $request)
+
+    public function status(Request $request)
     {
+        $baseUserQuery = U::where('id', '!=', getlogindetail('id'))
+            ->where('branch_id', getlogindetail('branch_id'))
+            ->where('is_active', 1);
 
-
-        $qcdatahere = U::where('id', '!=', getlogindetail('id'))
-
+        $qcdatahere = (clone $baseUserQuery)
             ->where('role', 'Car Jockey')
-            ->where('is_active', 1)
-            ->where('branch_id', getlogindetail('branch_id'))
+            ->orderByDesc('id')
+            ->get();
 
-            ->orderBy('id', 'desc')->get()->toarray();
-        $sr = U::where('id', '!=', getlogindetail('id'))
-            ->where('branch_id', getlogindetail('branch_id'))
-            ->where('is_active', 1)
+        $sr = (clone $baseUserQuery)
+            ->whereIn('role', ['Senior Retail Associate', 'Bdm'])
+            ->orderByDesc('id')
+            ->get();
 
-            ->where(function ($query) {
-                $query->where('role', 'Senior Retail Associate')
-                    ->orWhere('role', 'Bdm');
-            })
-            ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
-        $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
+        $data['staff'] = $sr->merge($qcdatahere);
+
+        $data['staff1'] = (clone $baseUserQuery)
             ->where('role', 'Customer Executive')
-            ->where('is_active', 1)
+            ->orderByDesc('id')
+            ->get();
 
-            ->where('branch_id', getlogindetail('branch_id'))
+        $leadQuery = Lead::with(['Assign.user', 'inspectDetail'])
+            ->orderByDesc('lead_date');
 
-            ->orderBy('id', 'desc')->get();
+        switch ($request->status) {
+            case 'inspection':
+                $leadQuery->whereIn('status', ['inspection', 'inspected', 'Auction', 'Inventory']);
+                break;
 
-        if ($request->status == 'all') {
-            $data['leads'] = Lead::with('Assign')->orderBy('lead_date', 'desc')->paginate(20);
+            case 'inspected':
+                $leadQuery->whereIn('status', ['inspected', 'Auction', 'Inventory']);
+                break;
+
+            case 'declined':
+                $leadQuery->where('status', 'declined');
+                break;
+
+            case 'not-action':
+                $leadQuery->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', '');
+                });
+                break;
         }
-        if ($request->status == 'inspection') {
-            $data['leads'] = Lead::with('Assign')->whereIn('status', ['inspection', 'inspected', 'Auction', 'Inventory'])->orderBy('lead_date', 'desc')->paginate(20);
-        }
-        if ($request->status == 'inspected') {
-            $data['leads'] = Lead::with('Assign')->whereIn('status',  ['inspected', 'Auction', 'Inventory'])->orderBy('lead_date', 'desc')->paginate(20);
-        }
-        if ($request->status == 'declined') {
-            $data['leads'] = Lead::with('Assign')->where('status', 'declined')->orderBy('lead_date', 'desc')->paginate(20);
-        }
-        if ($request->status == 'not-action') {
-            $data['leads'] = Lead::with('Assign')->where('status', '')->orderBy('lead_date', 'desc')->paginate(20);
-        }
+
+        $data['leads'] = $leadQuery->paginate(20);
+
         return view('admin.leads.list', $data);
     }
+
 
 
     public function assignetodrm(Request $request)
@@ -4899,41 +4984,51 @@ class LeadController extends Controller
 
     public function webcars(Request $request)
     {
-        if ($request->webcars == 'assured-cars') {
+        $branchId = getlogindetail('branch_id');
 
-            $data['leads'] =  DB::table('leads as l')
+        if ($request->webcars === 'assured-cars') {
+
+            $data['leads'] = DB::table('leads as l')
                 ->join('assign_lead_to_c_j_s as aucjs', 'aucjs.lead_id', '=', 'l.id')
                 ->join('users as u', 'aucjs.cj_id', '=', 'u.id')
                 ->join('inspect_details as dd', 'dd.lead_id', '=', 'l.id')
+                ->where('l.branch_id', $branchId)
                 ->where('l.website_sent_status', 1)
                 ->orderBy('dd.created_at', 'desc')
-                ->select('l.*', 'u.name')
-                ->paginate(25);;
-        }
-        if ($request->webcars == 'direct-from-sellers') {
-            $data['leads'] =   $data['leads'] =  DB::table('leads as l')
+                ->select('l.id', 'l.status', 'l.created_at', 'u.name')
+                ->paginate(25);
+        } elseif ($request->webcars === 'direct-from-sellers') {
+
+            $data['leads'] = DB::table('leads as l')
                 ->join('assign_lead_to_c_j_s as aucjs', 'aucjs.lead_id', '=', 'l.id')
                 ->join('users as u', 'aucjs.cj_id', '=', 'u.id')
                 ->join('inspect_details as dd', 'dd.lead_id', '=', 'l.id')
-                ->where(function ($query) {
-                    return $query->orwhere('l.status', '=', 'inventory')
-                        ->orwhere('l.status', '=', 'Auction')
-                        ->orwhere('l.status', '=', 'In Negotitation')
-                        ->orwhere('l.status', '=', 'inspected')
-                        ->orwhere('l.status', '=', 'Precured')
-                        ->orwhere('l.status', '=', 'sold')->get();
-                })
-                ->where('l.branch_id', getlogindetail('branch_id'))
-
+                ->where('l.branch_id', $branchId)
                 ->where('l.cwebsite_sent_status', 1)
+                ->whereIn('l.status', [
+                    'inventory',
+                    'Auction',
+                    'In Negotitation',
+                    'inspected',
+                    'Precured',
+                    'sold'
+                ])
                 ->orderBy('dd.created_at', 'desc')
-                ->select('l.*', 'u.name')
-                ->paginate(25);;
+                ->select('l.id', 'l.status', 'l.created_at', 'u.name')
+                ->paginate(25);
         }
 
-        $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+        $data['staff'] = Cache::remember("manager_staff_$branchId", 600, function () use ($branchId) {
+            return U::where('role', 'Manager')
+                ->where('branch_id', $branchId)
+                ->where('team_id', '!=', 1)
+                ->select('id', 'name')
+                ->get();
+        });
+
         return view('admin.leads.status.manager_inspection', $data);
     }
+
 
     public function webcarsfeatures(Request $request)
     {

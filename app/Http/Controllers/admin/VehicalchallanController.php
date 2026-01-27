@@ -247,9 +247,6 @@ class VehicalchallanController extends Controller
 
     public function getchallan(Request $request)
     {
-
-
-
         // print_r($request->all);
         // $validate = Validator::make($request->all(), [
         //     'vehicalno' => 'required',

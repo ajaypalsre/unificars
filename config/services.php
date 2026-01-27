@@ -40,4 +40,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'invincible' => [
+        'rc_url' => env('INVINCIBLE_RC_URL'),
+        'secret_key' => env('INVINCIBLE_SECRET_KEY'),
+        'client_id' => env('INVINCIBLE_CLIENT_ID'),
+    ],
+
+
 ];

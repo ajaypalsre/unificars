@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 class Car extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'details',
@@ -26,4 +28,17 @@ class Car extends Model
         'details' => 'array',
         'images'  => 'array',
     ];
+
+     /**
+     * Accessor: return full image URLs
+     */
+    // public function getImagesAttribute($value)
+    // {
+    //     $images = json_decode($value, true) ?? [];
+
+    //     return collect($images)->map(function ($img) {
+    //         return asset('uploads/cars/' . $img);
+    //     })->toArray();
+    // }
+
 }

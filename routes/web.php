@@ -26,6 +26,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\admin\DealerController;
 use App\Http\Controllers\admin\PdfController;
+use App\Http\Controllers\admin\CarController;
 use App\Models\Auction;
 use App\Http\Controllers\front\FrontController;
 use App\Http\Controllers\admin\PrRequestController;
@@ -35,9 +36,12 @@ use App\Models\Lead;
 use App\Models\Assign_lead;
 use App\Http\Controllers\admin\MisController;
 
+
 use App\Http\Controllers\api\DealerController as Dealerenquiry;
 use App\Http\Controllers\admin\BlogsController;
+
 use Illuminate\Support\Facades\Session;
+
 
 
 Route::get('/', [IndexController::class, 'index']);
@@ -54,7 +58,6 @@ Route::get('/admins', [IndexController::class, 'index']);
 Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::post('/customer/updatepassword', [StaffController::class, 'updatepassword']);
-
     // dealers
     Route::resource('dealers', DealerController::class);
     Route::get('dealers-view/{status}', [DealerController::class, 'status']);
@@ -67,7 +70,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('direct-login/{id}', [IndexController::class, 'directLogin']);
 
 
-    Route::get('chats/{id}',[WhatsAppController::class,'getAllConversations']);
+    Route::get('chats/{id}', [WhatsAppController::class, 'getAllConversations']);
 
 
     // search section leads
@@ -83,6 +86,13 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     // Route::post('/inspector/updatepassword', [InspectorController::class, 'updatepassword']);
     Route::post('/filterleads', [LeadController::class, 'filterleads']);
 
+    // Car Listings Routes
+    Route::get('listings', [CarController::class, 'index'])->name('admin.listings.index');
+    Route::post('listings/status/{id}', [CarController::class, 'updateStatus'])->name('admin.listings.updateStatus');
+    Route::post('listings/update-details/{id}', [CarController::class, 'updateDetails'])->name('admin.listings.updateDetails');
+    Route::post('listings/update-status-reason/{id}', [CarController::class, 'updateStatusWithReason'])->name('admin.listings.updateStatusReason');
+
+
     Route::group(['middleware' => 'role'], function () {
 
         ############################ CMS ################################
@@ -96,10 +106,10 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
         Route::resource('status', StatusController::class);
 
 
-          // branches
+        // branches
 
-        
-          Route::resource('branch', BranchController::class);
+
+        Route::resource('branch', BranchController::class);
 
 
 
@@ -113,22 +123,22 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
         // Users
         Route::resource('users', UserController::class);
         // -- ROLE BASE FILTER
-        Route::get('users/department/{role}',  [UserController::class, 'roles']);
-        Route::post('depaertments/alloteam',  [UserController::class, 'allotMemberToSupervisior']);
-        Route::get('users/departments/{teamId}/roles/{role}',  [UserController::class, 'particularTeamMember']);
+        Route::get('users/department/{role}', [UserController::class, 'roles']);
+        Route::post('depaertments/alloteam', [UserController::class, 'allotMemberToSupervisior']);
+        Route::get('users/departments/{teamId}/roles/{role}', [UserController::class, 'particularTeamMember']);
         Route::resource('teams', TeamController::class);
         //  Leads
         Route::get('/users/changepassworddiv/{id}/{table}', [UserController::class, 'changepassworddiv']);
         Route::post('/users/updatepassword', [UserController::class, 'updatepassword']);
     });
-    Route::post('users/assignteam',  [UserController::class, 'assignteam']);
-    Route::get('loginhistory',  [LeadController::class, 'loginhistory']);
-    Route::get('pricerelease/{status}',  [LeadController::class, 'pricerelease']);
+    Route::post('users/assignteam', [UserController::class, 'assignteam']);
+    Route::get('loginhistory', [LeadController::class, 'loginhistory']);
+    Route::get('pricerelease/{status}', [LeadController::class, 'pricerelease']);
 
     Route::resource('leads', LeadController::class);
-    Route::get('pdi', [LeadController::class,'pdi']);
-    Route::get('track-agents',[LeadController::class,'trackagents']);
-    Route::post('getagents',[LeadController::class,'getagents'])->name('getagents');
+    Route::get('pdi', [LeadController::class, 'pdi']);
+    Route::get('track-agents', [LeadController::class, 'trackagents']);
+    Route::post('getagents', [LeadController::class, 'getagents'])->name('getagents');
     // lead status
     Route::get('leads/dashboard/{status}/{date}', [LeadController::class, 'dashboardstatus']);
     Route::get('leads/dashboard/{status}/{date}/{type}', [LeadController::class, 'dashboardstatustype']);
@@ -153,15 +163,15 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('qc-leads', [LeadController::class, 'qcleads']);
     Route::get('lead-status/{status}', [LeadController::class, 'today']);
 
-    Route::get('assignedbyyou/{id}',[LeadController::class, 'assignedbyyou']);
+    Route::get('assignedbyyou/{id}', [LeadController::class, 'assignedbyyou']);
     // qc lead status
     Route::get('qc/lead-status/{status}', [LeadController::class, 'qctoday']);
     Route::get('leads/details/{id}', [LeadController::class, 'details']);
     Route::get('leads/info/{id}/{second}', [LeadController::class, 'detailsinfo']);
     Route::post('inspectedsearchbar', [LeadController::class, 'inspectedsearchbar']);
     Route::post('fromandtoinspectionto', [LeadController::class, 'fromandtoinspectionto']);
-    Route::get('auction/exportfilterdata/{id}',[MisController::class,'exportdealer']);
-    Route::post('auction/exportdata',[MisController::class,'exportdataauction'])->name('export.auction.data');
+    Route::get('auction/exportfilterdata/{id}', [MisController::class, 'exportdealer']);
+    Route::post('auction/exportdata', [MisController::class, 'exportdataauction'])->name('export.auction.data');
 
     // pd status
     Route::get('lead-status/pd/{status}', [LeadController::class, 'today']);
@@ -215,7 +225,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
         Route::post('/delete', [StaffController::class, 'delete']);
         Route::get('/changepassworddiv/{id}/{table}', [StaffController::class, 'changepassworddiv']);
     });
-    Route::get('trackdealer/{id}/{table}',[DealerController::class,'trackdealer']);
+    Route::get('trackdealer/{id}/{table}', [DealerController::class, 'trackdealer']);
 
     Route::get('/websiteleads/{id}/{table}', [LeadController::class, 'sentowebsite']);
 
@@ -232,26 +242,26 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::post('latestnotifiedcustomer', [LeadController::class, 'latestnotifiedcustomer']);
 
 
-    Route::post('requestlocation',[LeadController::class, 'requestlocation']);
-    Route::post('requestfile',[LeadController::class, 'requestfile']);
-    Route::post('requestdocuments',[LeadController::class, 'requestdocuments']);
-    Route::post('requestavailibility',[LeadController::class, 'requestavailibility']);
+    Route::post('requestlocation', [LeadController::class, 'requestlocation']);
+    Route::post('requestfile', [LeadController::class, 'requestfile']);
+    Route::post('requestdocuments', [LeadController::class, 'requestdocuments']);
+    Route::post('requestavailibility', [LeadController::class, 'requestavailibility']);
 
 
 
-     //MIS
+    //MIS
 
 
 
     //  mix pannel integration
-    Route::group(['prefix'=>'mixpanel'],function(){
+    Route::group(['prefix' => 'mixpanel'], function () {
 
         Route::get('/integrate', [IntegrationController::class, 'integrate']);
         Route::get('/event', [MixpanelController::class, 'getEventData']);
         Route::get('/getalldata', [MixpanelController::class, 'fetchMixpanelEventData']);
     });
 
-     
+
     Route::group(['prefix' => '/mis'], function () {
         Route::get('/', [MisController::class, 'index']);
         Route::post('/getraconversation', [MisController::class, 'getraconversation']);
@@ -263,7 +273,6 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
         Route::get('/dealer_reporting', [MisController::class, 'dealer_reporting']);
         Route::post('/sendfilterdata', [MisController::class, 'sendfilterdata']);
         Route::post('/fiterdealers', [MisController::class, 'fiterdealers']);
-
     });
 
 
@@ -277,10 +286,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
 
     Route::group(['prefix' => '/app'], function () {
 
-        Route::get('/users',[AppUserController::class,'index']);
-
-
-
+        Route::get('/users', [AppUserController::class, 'index']);
     });
 
 
@@ -291,17 +297,17 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     // webcars
 
 
-    Route::get('webcars/{webcars}',[LeadController::class, 'webcars']);
-    Route::get('webcars/features/{lead_id}',[LeadController::class, 'webcarsfeatures']);
+    Route::get('webcars/{webcars}', [LeadController::class, 'webcars']);
+    Route::get('webcars/features/{lead_id}', [LeadController::class, 'webcarsfeatures']);
 
 
-    Route::post('submitcomfort',[LeadController::class, 'submitcomfort']);
-    Route::post('submitinterior',[LeadController::class, 'submitinterior']);
-    Route::post('submitexterior',[LeadController::class, 'submitexterior']);
-    Route::post('submitsafety',[LeadController::class, 'submitsafety']);
-    Route::post('submitengineandtransmission',[LeadController::class, 'submitengineandtransmission']);
-    Route::post('submit-dimension',[LeadController::class, 'submitDimension']);
-    Route::post('misinieus',[LeadController::class, 'misinieus']);
+    Route::post('submitcomfort', [LeadController::class, 'submitcomfort']);
+    Route::post('submitinterior', [LeadController::class, 'submitinterior']);
+    Route::post('submitexterior', [LeadController::class, 'submitexterior']);
+    Route::post('submitsafety', [LeadController::class, 'submitsafety']);
+    Route::post('submitengineandtransmission', [LeadController::class, 'submitengineandtransmission']);
+    Route::post('submit-dimension', [LeadController::class, 'submitDimension']);
+    Route::post('misinieus', [LeadController::class, 'misinieus']);
 
 
 
@@ -329,10 +335,10 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::post('blogs/savedata', [BlogsController::class, 'savedata']);
     Route::get('blogs/geteditdetails/{id}', [BlogsController::class, 'geteditdetails']);
     Route::post('blogs/update', [BlogsController::class, 'updateblog']);
-    Route::get('/challans',[LeadController::class,'challans']);
-    Route::get('/get/challaninfo/{id}',[LeadController::class,'challansinfo']);
-    Route::post('challaninfostore',[LeadController::class,'challaninfostore'])->name('settlement.store');
-    
+    Route::get('/challans', [LeadController::class, 'challans']);
+    Route::get('/get/challaninfo/{id}', [LeadController::class, 'challansinfo']);
+    Route::post('challaninfostore', [LeadController::class, 'challaninfostore'])->name('settlement.store');
+
 
 
     // FURTHER ASSIGNED LEADS
@@ -373,7 +379,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::post('assigntora2', [LeadController::class, 'assigntora2']);
     Route::get('leads/vahaan_verify/details/{id}', [LeadController::class, 'verify']);
     Route::get('leads/buy/web-enquiry', [LeadController::class, 'buywebenquiry']);
-    
+
 
 
     Route::get('leads/vahaan_verify/{id}', [LeadController::class, 'verify']);
@@ -398,12 +404,12 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('leads/auction/{lead_id}', [AuctionController::class, 'setauction']);
     Route::get('status/reauction/{lead_id}', [AuctionController::class, 'reauction']);
     // Route::get('21212121212', [AuctionController::class, 'reauction']);
-        // 
-     
+    // 
+
     // drm assign
     Route::post('assigntodrm', [AdvertisementController::class, 'assigntodrm']);
     Route::post('drmstatusupdate', [LeadController::class, 'drmstatusupdate']);
-    
+
     Route::post('leads/anchor-info', [AuctionController::class, 'store']);
     Route::post('leads/set-auction-info', [AuctionController::class, 'auctiondate']);
     Route::post('getlist', [LeadController::class, 'getlist']);
@@ -420,56 +426,53 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::post('uploadgalleryimages', [WebsiteImagesController::class, 'store'])->name('website.store');
 
     // kyc 
-    Route::post('/auction-settlement',[AuctionController::class,'settlementamount']);
+    Route::post('/auction-settlement', [AuctionController::class, 'settlementamount']);
     // admin accounts 
 
-    Route::post('raisedtokenrequest',[AuctionController::class,'raisedtokenrequest']);
+    Route::post('raisedtokenrequest', [AuctionController::class, 'raisedtokenrequest']);
 
 
     Route::get('carsettlement/{id}', [LeadController::class, 'carsettlement']);
     Route::get('realeasecustomerprice/{id}', [LeadController::class, 'realeasecustomerprice']);
 
-     // customer visit
-     Route::post('/customerpriceoffer', [LeadController::class, 'storeCustomerPriceOffer'])->name('customerpriceoffer');
+    // customer visit
+    Route::post('/customerpriceoffer', [LeadController::class, 'storeCustomerPriceOffer'])->name('customerpriceoffer');
 
-     Route::group(['prefix' => '/customer-visits'], function () {
+    Route::group(['prefix' => '/customer-visits'], function () {
         Route::get('/', [CustomerVisit::class, 'index']);
         Route::get('/add', [CustomerVisit::class, 'create']);
         Route::post('/store', [CustomerVisit::class, 'store']);
         Route::get('/edit/{id}', [CustomerVisit::class, 'edit']);
         Route::post('/update/{id}', [CustomerVisit::class, 'update']);
         Route::post('/followups/{id}', [CustomerVisit::class, 'followups']);
-      
     });
 
-    Route::post('raisedlegalcheck',[LeadController::class, 'raisedlegalcheck']);
-    Route::group(['prefix'=>'legal-request'],function(){
+    Route::post('raisedlegalcheck', [LeadController::class, 'raisedlegalcheck']);
+    Route::group(['prefix' => 'legal-request'], function () {
         Route::get('/{status}', [LeadController::class, 'legalrequest']);
-
     });
 
-    Route::group(['prefix'=>'ra-deals'],function(){
+    Route::group(['prefix' => 'ra-deals'], function () {
         Route::get('/{status}', [LeadController::class, 'raDeals']);
-
     });
 
-    Route::get('tracecall/{status}',[LeadController::class,'tracecall']);
+    Route::get('tracecall/{status}', [LeadController::class, 'tracecall']);
     Route::post('/filter-route', [LeadController::class, 'filterData'])->name('filter.route');
 
     // token confirmation token request
-    Route::get('/deals/{status}',[VehicalchallanController::class,'deals']);
-    Route::get('/customer/deals/{status}',[VehicalchallanController::class,'token']);
-    Route::get('/clienttoken/verify/{status}',[VehicalchallanController::class,'verifytoken']);
-    Route::post('/clienttoken/update/status',[VehicalchallanController::class,'verifytokenupdate']);
-    Route::post('clienttoken/deals/update/status',[VehicalchallanController::class,'delasstatus1']);
-    Route::post('clienttoken/upload/token',[VehicalchallanController::class,'clienttokenrelease']);
-    Route::post('clienttoken/upload/receipts',[VehicalchallanController::class,'clienttokenreceipts']);
-    
-    Route::post('clienttokenverify',[VehicalchallanController::class,'clienttokenverify']);
-    Route::get('/yourdeals/{status}',[VehicalchallanController::class,'yourdeals']);
-    Route::get('/deals/verify/{id}',[VehicalchallanController::class,'verify']);
-    Route::post('/deals/update/status',[VehicalchallanController::class,'delasstatus']);
-    Route::post('/uploadremaingbalance',[VehicalchallanController::class,'uploadremaingbalance']);
+    Route::get('/deals/{status}', [VehicalchallanController::class, 'deals']);
+    Route::get('/customer/deals/{status}', [VehicalchallanController::class, 'token']);
+    Route::get('/clienttoken/verify/{status}', [VehicalchallanController::class, 'verifytoken']);
+    Route::post('/clienttoken/update/status', [VehicalchallanController::class, 'verifytokenupdate']);
+    Route::post('clienttoken/deals/update/status', [VehicalchallanController::class, 'delasstatus1']);
+    Route::post('clienttoken/upload/token', [VehicalchallanController::class, 'clienttokenrelease']);
+    Route::post('clienttoken/upload/receipts', [VehicalchallanController::class, 'clienttokenreceipts']);
+
+    Route::post('clienttokenverify', [VehicalchallanController::class, 'clienttokenverify']);
+    Route::get('/yourdeals/{status}', [VehicalchallanController::class, 'yourdeals']);
+    Route::get('/deals/verify/{id}', [VehicalchallanController::class, 'verify']);
+    Route::post('/deals/update/status', [VehicalchallanController::class, 'delasstatus']);
+    Route::post('/uploadremaingbalance', [VehicalchallanController::class, 'uploadremaingbalance']);
 
 
     Route::get('raleads/{slug}', [LeadController::class, 'raleads']);
@@ -525,8 +528,8 @@ Route::post('/admin/submitcarsettlement', [LeadController::class, 'submitcarsett
 
 
 Route::post('admin/showinspectionImages', [InspectionController::class, 'showImage']);
-Route::get("admin/testnotifications",[LeadController::class, 'testnotifications']);
-Route::get("admin/testpusher",[LeadController::class, 'testpusher']);
+Route::get("admin/testnotifications", [LeadController::class, 'testnotifications']);
+Route::get("admin/testpusher", [LeadController::class, 'testpusher']);
 
 Route::post('admin/customer-negotitation', [LeadController::class, 'customernegogiation']);
 Route::post('admin/customer-negotitation2', [LeadController::class, 'customernegogiation2']);
@@ -548,12 +551,15 @@ Route::get('admin/takeimagetoaws', [LeadController::class, 'takeimagetoaws']);
 
 Route::get('/deactiveuser', [BlogsController::class, 'deactive']);
 Route::post('/deactiveuser/check', [BlogsController::class, 'deactivecheck']);
-Route::get('/testingevent',[LeadController::class,'testingevent']);
+Route::get('/testingevent', [LeadController::class, 'testingevent']);
 
 
 
 // Customer routes here
 
-require __DIR__ .'/userapp.php';
+Route::get('admin/leads/assign-view/{id}', [LeadController::class, 'assignView']);
 
 
+
+
+require __DIR__ . '/userapp.php';

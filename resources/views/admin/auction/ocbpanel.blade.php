@@ -3,142 +3,116 @@
 @section('content')
 
 @push('live-auction')
-<script type="text/javascript" src="{{ URL::asset ('admin/js/live-auction.js') }}"></script>
+<script src="{{ asset('admin/js/live-auction.js') }}"></script>
+@endpush
 
-@endpush()
-<!-- start page title -->
-
-<!-- end page title -->
-
+<div class="row mb-3">
+    <div class="col-12 text-center">
+        <h4 class="card-title">OCB List</h4>
+    </div>
+</div>
 
 <div class="row">
 
-    <center>
-        <h4 class="card-title mb-0 flex-grow-1">OCB List</h4>
-    </center>
+    @forelse($auction as $key => $listings)
 
-    <!--end col-->
+    @php
+    $image = $listings->inspectDetail?->images?->first()?->image ?? null;
 
-    @if(!empty($auction) )
-    @foreach($auction as $key=>$listings)
+    if (app()->environment('local')) {
+    // NEVER hit cloud in local
+    $imageUrl = $image
+    ? asset('uploads/inpectedImages/' . basename($image))
+    : asset('images/no-image.png');
+    } else {
+    // Production
+    if ($image && str_contains($image, 'https')) {
+    $imageUrl = $image;
+    } elseif ($image) {
+    $imageUrl = asset('uploads/inpectedImages/' . $image);
+    } else {
+    $imageUrl = asset('images/no-image.png');
+    }
+    }
+    @endphp
 
-    <div class="col-xxl-3 col-lg-4 col-md-6 product-item upto-30">
+
+    <div class="col-xxl-3 col-lg-4 col-md-6">
         <div class="card explore-box card-animate">
             <div class="rounded overflow-hidden p-2">
 
                 <div class="position-relative">
-                    @php
-                    $inspected_image = DB::table('inspect_details')
-                        ->where('lead_id', $listings->id)
-                        ->first('id');
+                    <img src="{{ $imageUrl }}"
+                        style="width:100%;height:400px;object-fit:contain"
+                        loading="lazy">
 
-                    $mainimage = DB::table('inspected_images')
-                        ->where('inspect_detail_id', $inspected_image->id)
-                        ->where('title', 'Front Main')
-                        ->limit(1)
-                        ->get();
-                            @endphp
-
-                                   
-
-
-
-
-
-
-
-                    @if(count($mainimage) >0)
-
-
-                                @if (strpos($mainimage[0]->image, 'https://customer-docs-unifi.s3.amazonaws.com/') !== false) 
-                                        @php 
-
-                                       $url =  str_replace('https://customer-docs-unifi.s3.amazonaws.com/', 'https://d3b8ag7jj1mzle.cloudfront.net/', $mainimage[0]->image);
-
-
-                                        @endphp
-                                    <img src="{{$url}}" alt="" style="width:100%;  object-fit: contain; height:400px;">
-
-                              
-                                @else  
-                                <img src="{{asset('uploads/inpectedImages/'.$mainimage[0]->image)}}" alt="" style="width:100%;  object-fit: contain; height:400px;">
-                               
-                                @endif
-
-
-
-
-
-
-
-                    @else()
-                    <img src="https://img.themesbrand.com/velzon/images/img-1.gif" alt="" style="position: absolute">
-                    @endif()
-
-                    @if(!empty($listings->auction))
-                    @if(!empty($listings->auction[0]->winner))
-                    <img src="{{ asset('images/winner.png') }}" alt="" style="position: absolute; top: 25px; width: 60%; left: 18%;">
-                    @endif
+                    @if(!empty($auctionData?->winner))
+                    <img src="{{ asset('images/winner.png') }}"
+                        style="position:absolute;top:25px;width:60%;left:18%">
                     @endif
                 </div>
 
-                @if(!empty($listings->auction))
-                @if(!empty($listings->auction[0]->id))
+                @if(!empty($auctionData?->closure_amount))
                 <div class="row mt-2">
-                    <div class="col-md-12" style="text-align:center">
-                        <b>Closure Amount:</b> ₹{{ number_format($listings->auction[0]->closure_amount,2) }}/-
+                    <div class="col-12 text-center">
+                        <b>Closure Amount:</b>
+                        ₹{{ number_format($auctionData->closure_amount,2) }}/-
                     </div>
                 </div>
                 @endif
-                @endif
 
             </div>
+
             <div class="card-body">
-                <h6 class="fs-16 mb-3">
-                    <a href="{{url('admin/live-auction/'.strtolower($listings->auction[0]->auction_id  ?? 0))}}">{{$listings->brand ?? ''}} {{$listings->model ?? ''}}</a>
+                <h6 class="fs-16 mb-2">
+                    <a href="{{ url('admin/live-auction/'.strtolower($auctionData->auction_id ?? 0)) }}">
+                        {{ $listings->brand }} {{ $listings->model }}
+                    </a>
                 </h6>
-                <div>
-                    <span class="text-muted float-end">{{$listings->engine_type ?? ''}} {{$listings->colour ?? ''}}</span>
-                    <span class="text-muted">{{$listings->km_driven ?? ''}}</span>
-                    <span class="text-muted">{{$listings->unique_id ?? ''}}</span>
+
+                <div class="text-muted">
+                    <span>{{ $listings->km_driven }}</span><br>
+                    <span>{{ $listings->engine_type }} {{ $listings->colour }}</span><br>
+                    <span>Lead ID: {{ $listings->unique_id }}</span>
                 </div>
             </div>
         </div>
     </div>
 
-    @endforeach()
-    @endif()
+    @empty
+    <div class="col-12 text-center text-muted">
+        No OCB auctions found.
+    </div>
+    @endforelse
 
-    <!--end col-->
 </div>
 
+{{-- Pagination --}}
+<div class="mt-3">
+    {{ $auction->links() }}
+</div>
 
-
+{{-- MODAL (unchanged functionality) --}}
 <div class="modal fade zoomIn" id="openpopup" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-soft-info p-3">
                 <h3>Add Closure Amount for <span id="ocbauction_idname"></span></h3>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="btn-close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form method="POST" id="sendtoocb">
-                    @csrf()
+                    @csrf
                     <input type="hidden" name="auction_id" id="ocbauction_id">
 
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <div class="mb-4">
-                                <label for="formFile" class="form-label">Closure Amount</label>
-                                <input type="text" class="form-control" id="closure_amount" name="closure_amount">
-                            </div>
-                            <div class="error" id="closure_amount_editor"></div>
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label">Closure Amount</label>
+                        <input type="text" class="form-control" name="closure_amount">
                     </div>
 
-                    <div class="d-flex gap-2 justify-content-center mt-4 mb-2">
-                        <button type="button" class="btn w-sm btn-light" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn w-sm btn-success">Send to OCB</button>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-success">Send to OCB</button>
                     </div>
                 </form>
             </div>
@@ -146,61 +120,30 @@
     </div>
 </div>
 
-
-
-
-<!--end row-->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
-<script>
-    @if(!empty($auction))
-    @foreach($auction as $keys => $setintervers)
-    $(document).ready(function() {
-        $(window).load(function() {
-            TimeStamp("{{$keys}}",
-                "{{date('M d,Y',strtotime($setintervers->auction[0]->start_date ?? '')) }} {{$setintervers->auction[0]->start_time ?? ''}}",
-                "{{date('M d,Y',strtotime($setintervers->auction[0]->start_date ?? '')) }} {{$setintervers->auction[0]->end_time ?? ''}}"
-            );
-        });
-    });
-    @endforeach()
-    @endif()
-</script>
-
 <script>
     function changepopupvalue(id, name) {
-        $("#ocbauction_id").val(id);
-        $("#ocbauction_idname").html(name);
+        $('#ocbauction_id').val(id);
+        $('#ocbauction_idname').text(name);
     }
 
-
-
-    $(document).ready(function() {
-        $("#sendtoocb").on('submit', (function(e) {
+    $(function() {
+        $('#sendtoocb').on('submit', function(e) {
             e.preventDefault();
-            err = 0;
-            var formData = new FormData(this);
-            formData.append('action', "enqdet");
 
             $.ajax({
                 url: "{{ url('admin/liveauction/sendtoocb') }}",
                 type: "POST",
-                data: formData,
-                contentType: false,
-                cache: false,
+                data: new FormData(this),
                 processData: false,
-                beforeSend: function() {
-                    $("#editdetailsbtn").attr('disabled', true);
-                },
-                success: function(response) {
-                    if (response.status == true) {
-                        setTimeout(function() {
-                            window.location.reload();
-                        }, 1500)
+                contentType: false,
+                success: function(res) {
+                    if (res.status === true) {
+                        setTimeout(() => location.reload(), 1000);
                     }
                 }
             });
-        }));
+        });
     });
 </script>
 
-@endsection()
+@endsection
