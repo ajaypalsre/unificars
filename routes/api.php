@@ -17,6 +17,8 @@ use App\Http\Controllers\api\CarControllerr;
 use App\Http\Controllers\api\RcVerificationController;
 use App\Http\Controllers\api\ListingReportController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\api\CarLeadController;
+use App\Http\Controllers\api\WalletController;
 
 
 
@@ -41,6 +43,16 @@ Route::get(
     [CustomerController::class, 'apiIndex']
 );
 
+// Car Lead Management APIs
+
+// Public API - Create a car lead
+Route::post('car-leads/create', [CarLeadController::class, 'createCarLead']);
+// Public API - Verify OTP
+Route::post('car-leads/verify-otp', [CarLeadController::class, 'verifyCarLeadOtp']);
+// Public API - Get verified car leads (read-only)
+Route::get('car-leads', [CarLeadController::class, 'publicGetCarLeads']);
+// Admin API - Get all car leads with filters
+Route::get('admin/car-leads', [CarLeadController::class, 'adminGetCarLeads']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/favourites', [WishlistController::class, 'toggle'])
@@ -238,8 +250,13 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/customer/update-profile', [CustomerAuthController::class, 'updateProfile']);
     Route::post('/customer/logout', [CustomerAuthController::class, 'logout']);
     Route::post('/listings/{listing}/report', [ListingReportController::class, 'store']);
-});
 
+    // Wallet System Routes (Add inside the existing Route::middleware('auth:customer')->group)
+    Route::post('/wallet/balance', [WalletController::class, 'getWalletBalance']);
+    Route::post('/wallet/recharge/create-order', [WalletController::class, 'createRechargeOrder']);
+    Route::post('/wallet/recharge/verify-payment', [WalletController::class, 'verifyRechargePayment']);
+    Route::post('/wallet/transactions', [WalletController::class, 'getTransactionHistory']);
+});
 
 
 Route::middleware('auth:sanctum')->get('/member/my-cars', [MemberController::class, 'myCars']);
@@ -252,7 +269,6 @@ Route::get('/cars/{id}', [CarControllerr::class, 'show']);
 
 Route::post('/rc/send-otp', [RcVerificationController::class, 'sendOtp']);
 Route::post('/rc/verify-otp', [RcVerificationController::class, 'verifyOtp']);
-
 
 
 ##################################### END USER APP API ##################################

@@ -37,4 +37,18 @@ class Customer extends Authenticatable
     {
         return $this->hasMany(Car::class);
     }
+
+    // wallet relationships
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class);
+    }
+    public function walletTransactions()
+    {
+        return $this->hasMany(WalletTransaction::class);
+    }
+    public function razorpayOrders()
+    {
+        return $this->hasMany(RazorpayOrder::class);
+    }
 }
