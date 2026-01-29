@@ -130,6 +130,21 @@ class WalletService
             $query->where('status', $filters['status']);
         }
 
-        return $query->paginate($perPage);
+        $transactions = $query->paginate($perPage);
+
+        // Transform transactions to include GST information
+        $transactions->getCollection()->transform(function ($transaction) {
+            $metadata = $transaction->metadata ?? [];
+
+            // Add GST breakdown to transaction object
+            $transaction->gst_amount = $metadata['gst_amount'] ?? 0;
+            $transaction->gst_percentage = $metadata['gst_percentage'] ?? 0;
+            $transaction->total_paid = $metadata['total_paid'] ?? $transaction->amount;
+            $transaction->base_amount = $metadata['base_amount'] ?? $transaction->amount;
+
+            return $transaction;
+        });
+
+        return $transactions;
     }
 }

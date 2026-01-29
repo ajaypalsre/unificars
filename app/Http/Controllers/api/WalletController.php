@@ -65,14 +65,24 @@ class WalletController extends Controller
                 ], 422);
             }
             $customer = $request->user();
-            $amount = $request->input('amount');
-            // Create Razorpay order
-            $orderData = $this->razorpayService->createOrder($amount, $customer->id);
+            $amount = $request->input('amount'); // Base amount user wants to add to wallet
+
+            // Calculate GST (18%)
+            $gstPercentage = 18;
+            $gstAmount = ($amount * $gstPercentage) / 100;
+            $totalAmount = $amount + $gstAmount; // Total amount to charge
+
+            // Create Razorpay order with total amount (including GST)
+            $orderData = $this->razorpayService->createOrder($totalAmount, $customer->id, $amount, $gstAmount);
+
             return response()->json([
                 'success' => true,
                 'data' => [
                     'order_id' => $orderData['razorpay_order']->id,
-                    'amount' => $amount,
+                    'base_amount' => (float) $amount,
+                    'gst_amount' => (float) $gstAmount,
+                    'gst_percentage' => $gstPercentage,
+                    'total_amount' => (float) $totalAmount,
                     'currency' => $orderData['razorpay_order']->currency,
                     'razorpay_key' => config('razorpay.key_id'),
                 ],
@@ -139,8 +149,14 @@ class WalletController extends Controller
             }
             // Mark order as paid
             $order->markAsPaid($paymentId, $signature);
-            // Add credits to wallet (1 rupee = 1 credit)
-            $result = $this->walletService->addCredits($customer->id, $order->amount, [
+
+            // Extract base amount and GST from order metadata
+            $orderMetadata = $order->response_data ?? [];
+            $baseAmount = $orderMetadata['base_amount'] ?? $order->amount;
+            $gstAmount = $orderMetadata['gst_amount'] ?? 0;
+
+            // Add only base amount to wallet (GST is not added to balance)
+            $result = $this->walletService->addCredits($customer->id, $baseAmount, [
                 'description' => 'Wallet recharge via Razorpay',
                 'payment_method' => 'razorpay',
                 'payment_id' => $paymentId,
@@ -148,14 +164,22 @@ class WalletController extends Controller
                 'metadata' => [
                     'razorpay_order_id' => $orderId,
                     'razorpay_payment_id' => $paymentId,
+                    'base_amount' => $baseAmount,
+                    'gst_amount' => $gstAmount,
+                    'gst_percentage' => 18,
+                    'total_paid' => $order->amount,
                 ],
             ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Wallet recharged successfully',
                 'data' => [
                     'transaction_id' => $result['transaction']->id,
-                    'amount_credited' => (float) $order->amount,
+                    'base_amount' => (float) $baseAmount,
+                    'gst_amount' => (float) $gstAmount,
+                    'total_paid' => (float) $order->amount,
+                    'amount_credited' => (float) $baseAmount,
                     'new_balance' => (float) $result['wallet']->balance,
                 ],
             ], 200);
@@ -179,8 +203,8 @@ class WalletController extends Controller
             $customer = $request->user();
 
             // Get query parameters
-            $perPage = $request->input('per_page', 20);
-            $perPage = min($perPage, 100); // Maximum 100 records per page
+            $perPage = $request->input('per_page', 10);
+            $perPage = min($perPage, 10); // Maximum 100 records per page
 
             $filters = [];
             if ($request->has('type')) {

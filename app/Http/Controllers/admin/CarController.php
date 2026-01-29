@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
+use App\Services\NotificationService;
+
 
 
 class CarController extends Controller
@@ -52,42 +54,66 @@ class CarController extends Controller
     }
 
     /**
- * Update car listing details.
- */
-public function updateDetails(Request $request, $id)
-{
-    $request->validate([
-        'details' => 'required|array',
-    ]);
-    $car = Car::findOrFail($id);
-    
-    // Merge existing details with new details
-    $car->details = array_merge($car->details ?? [], $request->details);
-    $car->save();
-    return redirect()->back()->with('success', 'Car details updated successfully.');
-}
-/**
- * Update car listing status with reason.
- */
-public function updateStatusWithReason(Request $request, $id)
-{
-    $request->validate([
-        'status' => 'required|in:pending,approved,rejected',
-        'reason' => 'nullable|string|max:500',
-    ]);
-    $car = Car::findOrFail($id);
-    $car->status = $request->status;
-    
-    // Store reason in details column
-    $details = $car->details ?? [];
-    $details['status_reason'] = $request->reason;
-    $details['status_updated_at'] = now()->toDateTimeString();
-    $details['status_updated_by'] = auth()->user()->name ?? 'Admin';
-    
-    $car->details = $details;
-    $car->save();
-    return redirect()->back()->with('success', 'Car status updated successfully.');
-}
+     * Update car listing details.
+     */
+    public function updateDetails(Request $request, $id)
+    {
+        $request->validate([
+            'details' => 'required|array',
+        ]);
+        $car = Car::findOrFail($id);
+
+        // Merge existing details with new details
+        $car->details = array_merge($car->details ?? [], $request->details);
+        $car->save();
+        return redirect()->back()->with('success', 'Car details updated successfully.');
+    }
+    /**
+     * Update car listing status with reason.
+     */
+    public function updateStatusWithReason(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,approved,rejected',
+            'reason' => 'nullable|string|max:500',
+        ]);
+        $car = Car::findOrFail($id);
+        $car->status = $request->status;
+
+        // Store reason in details column
+        $details = $car->details ?? [];
+        $details['status_reason'] = $request->reason;
+        $details['status_updated_at'] = now()->toDateTimeString();
+        $details['status_updated_by'] = auth()->user()->name ?? 'Admin';
+
+        $car->details = $details;
+        $car->save();
+
+        // 🆕 TRIGGER NOTIFICATIONS
+        $notificationService = app(\App\Services\NotificationService::class);
+        $carName = $car->details['brand'] ?? 'Your car';
+        if (isset($car->details['model'])) {
+            $carName .= ' ' . $car->details['model'];
+        }
+
+        // Send appropriate notification based on status
+        if ($request->status === 'approved') {
+            $notificationService->listingApproved(
+                $car->customer_id,
+                $car->id,
+                $carName
+            );
+        } elseif ($request->status === 'rejected') {
+            $notificationService->listingRejected(
+                $car->customer_id,
+                $car->id,
+                $carName,
+                $request->reason
+            );
+        }
+        // END NOTIFICATION TRIGGERS
+        return redirect()->back()->with('success', 'Car status updated successfully.');
+    }
 
     public function create()
     {
@@ -125,6 +151,25 @@ public function updateStatusWithReason(Request $request, $id)
             'images' => $imageData,
             'status' => 'pending',
         ]);
+
+        // Trigger notification - Get the latest car created by this customer
+        $latestCar = Car::where('customer_id', auth()->id())
+            ->orderBy('id', 'desc')
+            ->first();
+
+        if ($latestCar) {
+            $notificationService = app(NotificationService::class);
+            $carName = $latestCar->details['brand'] ?? 'Your car';
+            if (isset($latestCar->details['model'])) {
+                $carName .= ' ' . $latestCar->details['model'];
+            }
+
+            $notificationService->carListed(
+                auth()->id(),
+                $latestCar->id,
+                $carName
+            );
+        }
 
         return response()->json([
             'message' => 'Car listing submitted successfully'

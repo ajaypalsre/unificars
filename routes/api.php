@@ -19,6 +19,7 @@ use App\Http\Controllers\api\ListingReportController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\api\CarLeadController;
 use App\Http\Controllers\api\WalletController;
+use App\Http\Controllers\api\NotificationController;
 
 
 
@@ -49,8 +50,14 @@ Route::get(
 Route::post('car-leads/create', [CarLeadController::class, 'createCarLead']);
 // Public API - Verify OTP
 Route::post('car-leads/verify-otp', [CarLeadController::class, 'verifyCarLeadOtp']);
-// Public API - Get verified car leads (read-only)
-Route::get('car-leads', [CarLeadController::class, 'publicGetCarLeads']);
+
+Route::middleware('auth:sanctum')->group(function () {
+
+    // Public API - Get verified car leads (read-only)
+    Route::get('car-leads', [CarLeadController::class, 'publicGetCarLeads']);
+
+});
+
 // Admin API - Get all car leads with filters
 Route::get('admin/car-leads', [CarLeadController::class, 'adminGetCarLeads']);
 
@@ -256,6 +263,13 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/wallet/recharge/create-order', [WalletController::class, 'createRechargeOrder']);
     Route::post('/wallet/recharge/verify-payment', [WalletController::class, 'verifyRechargePayment']);
     Route::post('/wallet/transactions', [WalletController::class, 'getTransactionHistory']);
+
+    // Notification Routes
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead']);
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
 });
 
 

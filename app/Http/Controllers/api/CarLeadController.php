@@ -5,8 +5,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Http;
 use App\Models\CarLead;
+use App\Services\NotificationService;
+
 class CarLeadController extends Controller
 {
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
+    {
+        $this->notificationService = $notificationService;
+    }
+
     /**
      * API 1: Create a new car lead (Public API)
      * POST /api/car-leads/create
@@ -47,6 +56,27 @@ class CarLeadController extends Controller
         // Insert car lead
         $inserted = CarLead::create($data);
         if ($inserted) {
+            // Send notification to car owner
+            if ($request->car_id) {
+                $car = \App\Models\Car::find($request->car_id);
+                if ($car && $car->customer_id) {
+                    $carName = $car->name ?? 'a car';
+                    $customerName = $request->name ?? 'Anonymous';
+                    $this->notificationService->create(
+                        $car->customer_id,
+                        \App\Models\Notification::TYPE_CAR_LEAD_CREATED,
+                        'New Car Lead Inquiry!',
+                        "You have a new inquiry from {$customerName} ({$request->mobile}) for {$carName}.",
+                        [
+                            'car_id' => $request->car_id,
+                            'car_name' => $carName,
+                            'customer_name' => $customerName,
+                            'mobile' => $request->mobile
+                        ]
+                    );
+                }
+            }
+
             return response()->json([
                 'code' => 200,
                 'message' => 'Car lead created successfully. OTP sent to your mobile.'
@@ -185,9 +215,12 @@ class CarLeadController extends Controller
         $perPage = min($perPage, 100); // Maximum 100 records per page
         $perPage = max($perPage, 1); // Minimum 1 record per page
 
-        // Only return verified car leads
+        // Only return verified car leads for cars listed by the authenticated user
         $query = CarLead::with('car')
             ->where('is_verify', 1)
+            ->whereHas('car', function ($q) {
+                $q->where('customer_id', auth()->id());
+            })
             ->orderBy('id', 'desc');
 
         // Optional: Filter by car_id

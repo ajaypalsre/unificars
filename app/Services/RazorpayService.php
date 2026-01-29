@@ -15,7 +15,7 @@ class RazorpayService
     /**
      * Create a Razorpay order
      */
-    public function createOrder($amount, $customerId)
+    public function createOrder($amount, $customerId, $baseAmount = null, $gstAmount = null)
     {
         // Generate unique receipt number
         $receipt = 'rcpt_' . time() . '_' . $customerId;
@@ -29,6 +29,14 @@ class RazorpayService
 
         $razorpayOrder = $this->api->order->create($orderData);
 
+        // Prepare response data with GST breakdown
+        $responseData = (array) $razorpayOrder;
+        if ($baseAmount !== null && $gstAmount !== null) {
+            $responseData['base_amount'] = $baseAmount;
+            $responseData['gst_amount'] = $gstAmount;
+            $responseData['gst_percentage'] = 18;
+        }
+
         // Store order in database
         $order = RazorpayOrder::create([
             'customer_id' => $customerId,
@@ -37,7 +45,7 @@ class RazorpayService
             'currency' => $razorpayOrder->currency,
             'status' => 'created',
             'receipt' => $receipt,
-            'response_data' => (array) $razorpayOrder,
+            'response_data' => $responseData,
         ]);
 
         return [
