@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->id();
 
             // Core RC fields
-            $table->string('regNo')->index();          // UP12AB9999
+            $table->string('regNo')->index();         
             $table->string('owner_name')->nullable();
             $table->string('father_name')->nullable();
             $table->string('vehicle_class')->nullable();
