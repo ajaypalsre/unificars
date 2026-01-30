@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Customer;
 use App\Models\CustomerOtp;
 use App\Models\RcData;
+use App\Services\RcDataService;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -37,8 +38,8 @@ class RcVerificationController extends Controller
         $otp = rand(100000, 999999);
 
         CustomerOtp::create([
-            'phone'      => $phone,
-            'otp'        => $otp,
+            'phone' => $phone,
+            'otp' => $otp,
             'expires_at' => now()->addMinutes(5),
         ]);
 
@@ -67,11 +68,11 @@ class RcVerificationController extends Controller
     /**
      * Verify OTP and RC data
      */
-    public function verifyOtp(Request $request)
+    public function verifyOtp(Request $request, RcDataService $rcDataService)
     {
         $request->validate([
             'phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
-            'otp'   => ['required', 'digits:6'],
+            'otp' => ['required', 'digits:6'],
             'regNo' => ['required', 'string'],
         ]);
 
@@ -111,13 +112,13 @@ class RcVerificationController extends Controller
             ], 404);
         }
 
-        // Fetch RC data ONLY using regNo
-        $rcData = RcData::where('regNo', strtoupper($request->regNo))->first();
-
-        if (!$rcData) {
+        // Fetch RC data using service (DB first, API fallback)
+        try {
+            $rcData = $rcDataService->getByRegNo($request->regNo);
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Record not found for given regNo !'
+                'message' => 'Unable to fetch RC data: ' . $e->getMessage()
             ], 404);
         }
 
