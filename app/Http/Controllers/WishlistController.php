@@ -15,7 +15,7 @@ class WishlistController extends Controller
             'car_id' => 'required|exists:cars,id',
         ]);
 
-        $wishlist = Wishlist::where('user_id', auth()->id())
+        $wishlist = Wishlist::where('customer_id', auth()->id())
             ->where('car_id', $request->car_id)
             ->first();
 
@@ -26,7 +26,7 @@ class WishlistController extends Controller
             ]);
         } else {
             Wishlist::create([
-                'user_id' => auth()->id(),
+                'customer_id' => auth()->id(),
                 'car_id' => $request->car_id,
             ]);
 
@@ -52,7 +52,7 @@ class WishlistController extends Controller
 
 
         $wishlists = Wishlist::with(['car.customer'])
-            ->where('user_id', auth()->id())
+            ->where('customer_id', auth()->id())
             ->orderByDesc('id')
             ->paginate($perPage);
 

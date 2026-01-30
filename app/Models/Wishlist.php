@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Wishlist extends Model
 {
-    protected $fillable = ['user_id', 'car_id'];
+    protected $fillable = ['customer_id', 'car_id'];
 
     public function car()
     {
@@ -16,7 +16,7 @@ class Wishlist extends Model
 
     public function customer()
     {
-        return $this->belongsTo(User::class, 'user_id', 'id');
+        return $this->belongsTo(Customer::class);
     }
 
     public function isWishlistedByUser()
@@ -24,7 +24,7 @@ class Wishlist extends Model
         if (!auth()->check())
             return false;
 
-        return Wishlist::where('user_id', auth()->id())
+        return Wishlist::where('customer_id', auth()->id())
             ->where('car_id', $this->id)
             ->exists();
     }
