@@ -34,13 +34,24 @@ class RcDataService
      */
     private function fetchFromInvincible(string $regNo): array
     {
+        // Validate configuration
+        $rcUrl = config('services.invincible.rc_url');
+        $secretKey = config('services.invincible.secret_key');
+        $clientId = config('services.invincible.client_id');
+
+        if (!$rcUrl || !$secretKey || !$clientId) {
+            throw new \Exception(
+                'Invincible API configuration is missing. Please check your .env file and run: php artisan config:clear'
+            );
+        }
+
         $response = Http::timeout(15)
             ->withHeaders([
                 'Content-Type' => 'application/json',
-                'secretKey'    => config('services.invincible.secret_key'),
-                'clientId'     => config('services.invincible.client_id'),
+                'secretKey' => $secretKey,
+                'clientId' => $clientId,
             ])
-            ->post(config('services.invincible.rc_url'), [
+            ->post($rcUrl, [
                 'vehicleNumber' => $regNo
             ]);
 
