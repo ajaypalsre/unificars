@@ -46,5 +46,11 @@ return [
         'client_id' => env('INVINCIBLE_CLIENT_ID'),
     ],
 
+    'msg91' => [
+        'auth_key' => env('MSG91_AUTH_KEY'),
+        'template_id' => env('MSG91_TEMPLATE_ID'),
+        'country_code' => env('MSG91_COUNTRY_CODE', '91'),
+        'api_url' => env('MSG91_API_URL', 'https://api.msg91.com/api/v5/otp'),
+    ],
 
 ];

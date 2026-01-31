@@ -35,6 +35,19 @@ class CarLeadController extends Controller
                 'message' => $validator->errors()->toArray()
             ]);
         }
+
+        // Check if authenticated user is trying to inquire about their own car
+        if ($request->car_id && auth()->check()) {
+            $car = \App\Models\Car::find($request->car_id);
+
+            if ($car && $car->customer_id == auth()->id()) {
+                return response()->json([
+                    'code' => 400,
+                    'message' => 'You cannot make an inquiry on your own listed car.'
+                ]);
+            }
+        }
+
         // Generate OTP
         $rand = rand(111111, 999999);
         // Prepare data
@@ -48,11 +61,19 @@ class CarLeadController extends Controller
             'is_verify' => 0,
             'expires_at' => now()->addMinutes(5),
         ];
-        // Send OTP via MSG91 (using the same logic as dealerenquiry)
+        // Send OTP via MSG91
         $msg = urlencode(
             $rand . ' is the OTP to verify your lead on Unificars. OTP valid for one transaction or 5 mins only. Do not share it with anyone.'
         );
-        Http::get('https://api.msg91.com/api/v5/otp?template_id=63bd1551d6fc05688d0cd0e3&mobile=91' . $request->mobile . '&authkey=386982AXMqYu972F63a0091fP1&otp=' . $rand . '&invisible=34');
+
+        $url = config('services.msg91.api_url')
+            . '?template_id=' . config('services.msg91.template_id')
+            . '&mobile=' . config('services.msg91.country_code') . $request->mobile
+            . '&authkey=' . config('services.msg91.auth_key')
+            . '&otp=' . $rand
+            . '&invisible=34';
+
+        Http::get($url);
         // Insert car lead
         $inserted = CarLead::create($data);
         if ($inserted) {
