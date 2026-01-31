@@ -679,6 +679,11 @@
                             <div class="collapse menu-dropdown" id="listedcars">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item ">
+                                        <a href="{{ url('admin/listings');}}" class="nav-link" data-key="t-horizontal">Listings</a>
+                                    </li>
+                                </ul>
+                                <ul class="nav nav-sm flex-column">
+                                    <li class="nav-item ">
                                         <a href="{{ url('admin/webcars/assured-cars');}}" class="nav-link" data-key="t-horizontal">Assured Cars</a>
                                     </li>
                                 </ul>
