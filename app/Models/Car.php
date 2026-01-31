@@ -24,12 +24,12 @@ class Car extends Model
         return $this->belongsTo(Customer::class);
     }
 
-     protected $casts = [
+    protected $casts = [
         'details' => 'array',
-        'images'  => 'array',
+        'images' => 'array',
     ];
 
-     /**
+    /**
      * Accessor: return full image URLs
      */
     // public function getImagesAttribute($value)
