@@ -22,7 +22,7 @@ class RazorpayService
 
         // Create order via Razorpay API
         $orderData = [
-            'amount' => $amount * 100, // Amount in paise (1 rupee = 100 paise)
+            'amount' => (int) round($amount * 100), // Amount in paise (1 rupee = 100 paise), rounded to integer
             'currency' => config('razorpay.currency', 'INR'),
             'receipt' => $receipt,
         ];
@@ -93,7 +93,7 @@ class RazorpayService
 
             $refundData = [];
             if ($amount) {
-                $refundData['amount'] = $amount * 100; // Amount in paise
+                $refundData['amount'] = (int) round($amount * 100); // Amount in paise, rounded to integer
             }
 
             $refund = $payment->refund($refundData);

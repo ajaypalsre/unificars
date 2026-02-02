@@ -126,7 +126,7 @@ class CarController extends Controller
     {
         $request->validate([
             'images' => 'required|array|min:1|max:15',
-            'images.*' => 'image|mimes:jpeg,jpg,png,gif,webp|max:5120',
+            'images.*' => 'required|image|mimes:jpeg,jpg,png,gif,webp,jfif|max:5120',
             'details' => 'nullable|array',
         ]);
 
@@ -198,7 +198,7 @@ class CarController extends Controller
 
         $request->validate([
             'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:2048',
+            'images.*' => 'image|mimes:jpeg,jpg,png,gif,webp,jfif|max:5120',
             'keep_images' => 'nullable|array',
             'keep_images.*' => 'string',
             'details' => 'nullable|array',
