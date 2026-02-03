@@ -319,6 +319,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link menu-link" href="{{ route('admin.analysis.dashboard') }}">
+                                <i class="ri-line-chart-line"></i> <span data-key="t-analysis">Invincible Analysis</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link menu-link @yield('dashboard')" href="{{ url('admin/missedcalls') }}">
                                 <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Missed Calls</span>
                                 @if(getmissedcalls() > 0)
@@ -725,6 +730,12 @@
 
 
                             </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="{{ url('admin/inspection-requests') }}">
+                                <i class="ri-file-text-line"></i> <span data-key="t-layouts">Inspection Requests</span>
+                            </a>
                         </li>
 
                         <li class="nav-item">

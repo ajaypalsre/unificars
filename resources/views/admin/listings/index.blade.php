@@ -44,6 +44,12 @@
                         </div>
                     @endif
                     <div class="table-responsive">
+                        @php
+                            // Check if any car on the current page is sold to decide whether to show the column
+                            $hasSoldCars = $cars->contains(function ($value, $key) {
+                                return $value->is_sold == 1;
+                            });
+                        @endphp
                         <table class="table table-bordered table-striped align-middle mb-0">
                             <thead>
                                 <tr>
@@ -52,6 +58,9 @@
                                     <th>Customer Info</th>
                                     <th>Condition</th>
                                     <th>Status</th>
+                                    @if($hasSoldCars)
+                                        <th>Sale Status</th>
+                                    @endif
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -89,18 +98,30 @@
                                                 <br><small class="text-muted">{{ $car->details['status_reason'] }}</small>
                                             @endif
                                         </td>
+                                        @if($hasSoldCars)
+                                            <td>
+                                                @if($car->is_sold)
+                                                    <span class="text-success fw-bold">SOLD</span>
+                                                    <br>
+                                                    <small
+                                                        class="text-muted">{{ $car->sold_at ? $car->sold_at->format('d M Y') : '' }}</small>
+                                                @else
+                                                    <span class="text-muted">-</span>
+                                                @endif
+                                            </td>
+                                        @endif
                                         <td>
                                             <div class="d-flex gap-2">
                                                 <!-- Edit Button -->
-                                                <button type="button" class="btn btn-sm btn-soft-info"
+                                                <button type="button" class="btn btn-sm btn-soft-info" title="Edit"
                                                     onclick="openEditModal({{ $car->id }}, {{ json_encode($car->details) }})">
-                                                    <i class="ri-pencil-line"></i> Edit
+                                                    <i class="ri-pencil-line"></i>
                                                 </button>
 
                                                 <!-- Delete Button -->
-                                                <button type="button" class="btn btn-sm btn-soft-danger"
+                                                <button type="button" class="btn btn-sm btn-soft-danger" title="Delete"
                                                     onclick="deleteCar({{ $car->id }})">
-                                                    <i class="ri-delete-bin-line"></i> Delete
+                                                    <i class="ri-delete-bin-line"></i>
                                                 </button>
 
                                                 <!-- Status Dropdown -->
@@ -119,7 +140,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center">No car listings found.</td>
+                                        <td colspan="{{ $hasSoldCars ? 7 : 6 }}" class="text-center">No car listings found.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -214,19 +235,19 @@
                                 </h6>
                                 <div class="row g-3">
                                     <!-- <div class="col-md-4">
-                                                <label class="form-label">RC Number</label>
-                                                <input type="text" name="details[rcNumber]" id="edit_rcNumber" class="form-control">
-                                                </div> -->
+                                                            <label class="form-label">RC Number</label>
+                                                            <input type="text" name="details[rcNumber]" id="edit_rcNumber" class="form-control">
+                                                            </div> -->
                                     <div class="col-md-4">
                                         <label class="form-label">Registration Number <span
                                                 class="badge bg-secondary-subtle text-secondary">Govt</span></label>
                                         <input type="text" id="edit_regNo" class="form-control bg-light" readonly>
                                     </div>
                                     <!-- <div class="col-md-4">
-                                                <label class="form-label">Vehicle Number <span
-                                                class="badge bg-secondary-subtle text-secondary">Govt</span></label>
-                                                <input type="text" id="edit_vehicleNumber" class="form-control bg-light" readonly>
-                                                </div> -->
+                                                            <label class="form-label">Vehicle Number <span
+                                                            class="badge bg-secondary-subtle text-secondary">Govt</span></label>
+                                                            <input type="text" id="edit_vehicleNumber" class="form-control bg-light" readonly>
+                                                            </div> -->
                                     <div class="col-md-6">
                                         <label class="form-label">Manufacturer <span
                                                 class="badge bg-secondary-subtle text-secondary">Govt</span></label>

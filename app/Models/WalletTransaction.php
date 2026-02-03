@@ -18,12 +18,20 @@ class WalletTransaction extends Model
         'status',
         'metadata',
         'description',
+        'api_endpoint',
+        'method',
+        'ip_address',
+        'user_agent',
+        'server_info',
+        'browser_info',
     ];
     protected $casts = [
         'amount' => 'decimal:2',
         'balance_before' => 'decimal:2',
         'balance_after' => 'decimal:2',
         'metadata' => 'array',
+        'server_info' => 'array',
+        'browser_info' => 'array',
     ];
     // Relationships
     public function wallet()

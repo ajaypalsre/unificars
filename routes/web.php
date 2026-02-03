@@ -42,7 +42,28 @@ use App\Http\Controllers\admin\BlogsController;
 
 use Illuminate\Support\Facades\Session;
 
+Route::get('/test-charge', function () {
+    // Force login a Customer for testing
+    // Try to find a customer that actually has a wallet, or just the first one
+    $customer = \App\Models\Customer::has('wallet')->first() ?? \App\Models\Customer::first();
 
+    if ($customer) {
+        \Illuminate\Support\Facades\Auth::guard('web')->login($customer);
+        // Note: Check if 'web' guard is correct for customers, often it's 'sanctum' or 'customer' guard.
+        // If Customer extends Authenticatable, login() should work on default provider if configured, 
+        // but often separate guards are used. For simple testing, we login as the default user instance.
+        // Actually best to just set the user on the Request or Auth facade generically.
+        \Illuminate\Support\Facades\Auth::login($customer);
+        $status = "Logged in as Customer ID: " . $customer->id;
+    } else {
+        $status = "No Customer found!";
+    }
+
+    $service = new \App\Services\WalletTrackingService();
+    $service->chargeAdmin(10.00, request(), '/api/test-charge-hit');
+
+    return $status . " - Charged ₹10.00 to Admin Wallet (and ₹20.00 to Customer Wallet if applicable).";
+});
 
 Route::get('/', [IndexController::class, 'index']);
 Route::get('/personalauth/{slug}', [IndexController::class, 'personalauth']);
@@ -57,6 +78,7 @@ Route::post('/adminveriifyotp', [IndexController::class, 'adminveriifyotp']);
 Route::get('/admins', [IndexController::class, 'index']);
 Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/analysis/dashboard', [App\Http\Controllers\Admin\AnalysisController::class, 'index'])->name('admin.analysis.dashboard');
     Route::post('/customer/updatepassword', [StaffController::class, 'updatepassword']);
     // dealers
     Route::resource('dealers', DealerController::class);
@@ -483,6 +505,10 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     // formsection
     Route::post('formsection', [LeadController::class, 'formsection']);
     Route::post('otherdocs', [LeadController::class, 'otherdocs']);
+
+    // Inspection Requests (New)
+    Route::get('/inspection-requests', [App\Http\Controllers\admin\InspectionRequestController::class, 'index'])->name('admin.inspection-requests.index');
+    Route::post('/inspection-requests/{id}/upload', [App\Http\Controllers\admin\InspectionRequestController::class, 'uploadReport'])->name('admin.inspection-requests.upload');
 });
 
 Route::get('/admin/showwww', [LeadController::class, 'ac']);

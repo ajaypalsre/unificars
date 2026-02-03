@@ -61,6 +61,10 @@ Route::middleware('auth:sanctum')->group(function () {
 // Admin API - Get all car leads with filters
 Route::get('admin/car-leads', [CarLeadController::class, 'adminGetCarLeads']);
 
+// Admin API - Inspection Requests
+Route::get('admin/inspection-requests', [App\Http\Controllers\api\InspectionRequestController::class, 'index']);
+Route::post('admin/inspection-requests/{id}/upload', [App\Http\Controllers\api\InspectionRequestController::class, 'uploadReport']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/favourites', [WishlistController::class, 'toggle'])
         ->name('favourites');
@@ -268,6 +272,11 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead']);
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
+
+    // Inspection Request Route
+    Route::post('/inspection-request', [App\Http\Controllers\api\InspectionRequestController::class, 'store']);
+    Route::get('/inspection-requests', [App\Http\Controllers\api\InspectionRequestController::class, 'userIndex']);
+    Route::get('/inspection-requests/{id}', [App\Http\Controllers\api\InspectionRequestController::class, 'show']);
 });
 
 
