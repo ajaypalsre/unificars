@@ -177,9 +177,6 @@ Route::post('delear/transactions', [ApiController::class, 'gettransactions']);
 Route::post('delear/withdrawelrequest', [ApiController::class, 'withdrawel']);
 Route::post('delear/fetch-withdrawelrequest', [ApiController::class, 'fetechwithdrawel']);
 Route::post('delear/usermybids', [ApiController::class, 'usermybids']);
-
-
-
 ################## wallet api end ###########
 
 
@@ -254,6 +251,7 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/cars', [CarController::class, 'store']);
     Route::put('/cars/{id}', [CarController::class, 'update']);
     Route::delete('/cars/{car}', [CarController::class, 'destroy']);
+    Route::post('/cars/{id}/mark-sold', [CarController::class, 'markAsSold']);
     Route::post('/customer/update-profile', [CustomerAuthController::class, 'updateProfile']);
     Route::post('/customer/logout', [CustomerAuthController::class, 'logout']);
     Route::post('/listings/{listing}/report', [ListingReportController::class, 'store']);

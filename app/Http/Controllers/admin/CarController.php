@@ -89,7 +89,7 @@ class CarController extends Controller
         $car->details = $details;
         $car->save();
 
-        // 🆕 TRIGGER NOTIFICATIONS
+        // TRIGGER NOTIFICATIONS
         $notificationService = app(\App\Services\NotificationService::class);
         $carName = $car->details['brand'] ?? 'Your car';
         if (isset($car->details['model'])) {
@@ -124,6 +124,9 @@ class CarController extends Controller
 
     public function store(Request $request)
     {
+        // Increase execution time limit for handling multiple large image uploads
+        set_time_limit(300); // 5 minutes
+
         $request->validate([
             'images' => 'required|array|min:1|max:15',
             'images.*' => 'required|image|mimes:jpeg,jpg,png,gif,webp,jfif|max:5120',
@@ -132,6 +135,7 @@ class CarController extends Controller
 
         $imageData = [];
 
+        // Upload images to S3
         foreach ($request->file('images') as $file) {
             $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
 
@@ -145,34 +149,38 @@ class CarController extends Controller
             $imageData[] = $path;
         }
 
-        Car::create([
+        // Create car and get the instance directly (no need for additional query)
+        $car = Car::create([
             'customer_id' => auth()->id(),
             'details' => $request->details ?? [],
             'images' => $imageData,
             'status' => 'pending',
         ]);
 
-        // Trigger notification - Get the latest car created by this customer
-        $latestCar = Car::where('customer_id', auth()->id())
-            ->orderBy('id', 'desc')
-            ->first();
-
-        if ($latestCar) {
+        // Trigger notification using the created car instance
+        try {
             $notificationService = app(NotificationService::class);
-            $carName = $latestCar->details['brand'] ?? 'Your car';
-            if (isset($latestCar->details['model'])) {
-                $carName .= ' ' . $latestCar->details['model'];
+            $carName = $car->details['brand'] ?? 'Your car';
+            if (isset($car->details['model'])) {
+                $carName .= ' ' . $car->details['model'];
             }
 
             $notificationService->carListed(
                 auth()->id(),
-                $latestCar->id,
+                $car->id,
                 $carName
             );
+        } catch (\Exception $e) {
+            // Log notification errors but don't fail the request
+            Log::warning('Failed to send car listing notification', [
+                'car_id' => $car->id,
+                'error' => $e->getMessage()
+            ]);
         }
 
         return response()->json([
-            'message' => 'Car listing submitted successfully'
+            'message' => 'Car listing submitted successfully',
+            'car_id' => $car->id
         ], 201);
     }
 
@@ -276,6 +284,40 @@ class CarController extends Controller
         return response()->json([
             'message' => 'Car listing restored'
         ]);
+    }
+
+    /**
+     * Mark a car as sold.
+     * Only the car owner can mark their car as sold.
+     */
+    public function markAsSold($id)
+    {
+        $car = Car::findOrFail($id);
+
+        // Authorization: Ensure the car belongs to the authenticated user
+        if ($car->customer_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Unauthorized. You can only mark your own cars as sold.'
+            ], 403);
+        }
+
+        // Check if already sold
+        if ($car->isSold()) {
+            return response()->json([
+                'message' => 'Car is already marked as sold.'
+            ], 400);
+        }
+
+        // Mark as sold
+        $car->sold_at = now();
+        $car->is_sold = 1;
+        $car->save();
+
+        return response()->json([
+            'message' => 'Car marked as sold successfully.',
+            'sold_at' => $car->sold_at->toDateTimeString(),
+            'is_sold' => $car->is_sold
+        ], 200);
     }
 
 }

@@ -72,9 +72,7 @@
                                             <small>{{ $car->customer->city ?? '' }}</small>
                                         </td>
                                         <td>
-                                            <p class="mb-1">KM: {{ $car->details['user_data']['kmDriven'] ?? '0' }}</p>
-                                            <small class="text-muted">History:
-                                                {{ $car->details['user_data']['accidentHistory'] ?? 'N/A' }}</small>
+                                            <p class="mb-0">KM: {{ $car->details['user_data']['kmDriven'] ?? '0' }}</p>
                                         </td>
                                         <td>
                                             @if($car->status == 'approved')
@@ -97,6 +95,12 @@
                                                 <button type="button" class="btn btn-sm btn-soft-info"
                                                     onclick="openEditModal({{ $car->id }}, {{ json_encode($car->details) }})">
                                                     <i class="ri-pencil-line"></i> Edit
+                                                </button>
+
+                                                <!-- Delete Button -->
+                                                <button type="button" class="btn btn-sm btn-soft-danger"
+                                                    onclick="deleteCar({{ $car->id }})">
+                                                    <i class="ri-delete-bin-line"></i> Delete
                                                 </button>
 
                                                 <!-- Status Dropdown -->
@@ -210,19 +214,19 @@
                                 </h6>
                                 <div class="row g-3">
                                     <!-- <div class="col-md-4">
-                                        <label class="form-label">RC Number</label>
-                                        <input type="text" name="details[rcNumber]" id="edit_rcNumber" class="form-control">
-                                        </div> -->
+                                                <label class="form-label">RC Number</label>
+                                                <input type="text" name="details[rcNumber]" id="edit_rcNumber" class="form-control">
+                                                </div> -->
                                     <div class="col-md-4">
                                         <label class="form-label">Registration Number <span
                                                 class="badge bg-secondary-subtle text-secondary">Govt</span></label>
                                         <input type="text" id="edit_regNo" class="form-control bg-light" readonly>
                                     </div>
                                     <!-- <div class="col-md-4">
-                                        <label class="form-label">Vehicle Number <span
-                                        class="badge bg-secondary-subtle text-secondary">Govt</span></label>
-                                        <input type="text" id="edit_vehicleNumber" class="form-control bg-light" readonly>
-                                        </div> -->
+                                                <label class="form-label">Vehicle Number <span
+                                                class="badge bg-secondary-subtle text-secondary">Govt</span></label>
+                                                <input type="text" id="edit_vehicleNumber" class="form-control bg-light" readonly>
+                                                </div> -->
                                     <div class="col-md-6">
                                         <label class="form-label">Manufacturer <span
                                                 class="badge bg-secondary-subtle text-secondary">Govt</span></label>
@@ -609,17 +613,7 @@
                                         <input type="number" name="details[kmDriven]" id="edit_kmDriven"
                                             class="form-control" placeholder="e.g., 15000">
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Accident History <span
-                                                class="badge bg-success-subtle text-success">Editable</span></label>
-                                        <select name="details[accidentHistory]" id="edit_accidentHistory"
-                                            class="form-select">
-                                            <option value="">Select</option>
-                                            <option value="No">No</option>
-                                            <option value="Minor">Minor</option>
-                                            <option value="Major">Major</option>
-                                        </select>
-                                    </div>
+
                                     <div class="col-md-6">
                                         <label class="form-label">Expected Price (₹) <span
                                                 class="badge bg-success-subtle text-success">Editable</span></label>
@@ -702,7 +696,21 @@
             // Helper function to safely set value
             function setValue(fieldId, value) {
                 const field = document.getElementById(fieldId);
-                if (field) {
+                if (!field) return;
+
+                // Handle select dropdowns - case insensitive matching
+                if (field.tagName === 'SELECT') {
+                    const options = Array.from(field.options);
+                    const matchedOption = options.find(opt =>
+                        opt.value.toLowerCase() === (value || '').toLowerCase()
+                    );
+                    if (matchedOption) {
+                        field.value = matchedOption.value;
+                    } else {
+                        field.value = '';
+                    }
+                } else {
+                    // Handle input and textarea
                     field.value = value || '';
                 }
             }
@@ -784,10 +792,13 @@
 
             // TAB 8: Condition & Pricing (from user_data + top-level price)
             setValue('edit_kmDriven', userData.kmDriven);
-            setValue('edit_accidentHistory', userData.accidentHistory);
+
+
+
+
             setValue('edit_expectedPrice', userData.expectedPrice);
             setValue('edit_price', details.price);
-            setValue('edit_conditionNotes', userData.conditionNotes);
+            setValue('edit_conditionNotes', details.conditionNotes || userData.conditionNotes);
 
             // Show modal
             const modal = new bootstrap.Modal(document.getElementById('editModal'));
@@ -830,6 +841,31 @@
             const modal = new bootstrap.Modal(document.getElementById('statusModal'));
             modal.show();
         }
+        // Delete Car Function
+        function deleteCar(carId) {
+            if (confirm('Are you sure you want to delete this car listing? This action cannot be undone.')) {
+                fetch(`/admin/listings/${carId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            alert(data.message);
+                            window.location.reload();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Failed to delete the car listing. Please try again.');
+                    });
+            }
+        }
+
         // Reset forms when modals are closed
         document.getElementById('editModal').addEventListener('hidden.bs.modal', function () {
             document.getElementById('editForm').reset();

@@ -91,6 +91,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::post('listings/status/{id}', [CarController::class, 'updateStatus'])->name('admin.listings.updateStatus');
     Route::post('listings/update-details/{id}', [CarController::class, 'updateDetails'])->name('admin.listings.updateDetails');
     Route::post('listings/update-status-reason/{id}', [CarController::class, 'updateStatusWithReason'])->name('admin.listings.updateStatusReason');
+    Route::delete('listings/{car}', [CarController::class, 'destroy'])->name('admin.listings.destroy');
 
 
     Route::group(['middleware' => 'role'], function () {

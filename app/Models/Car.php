@@ -16,6 +16,8 @@ class Car extends Model
         'images',
         'status',
         'customer_id',
+        'sold_at',
+        'is_sold',
     ];
 
     // Relationship
@@ -27,18 +29,20 @@ class Car extends Model
     protected $casts = [
         'details' => 'array',
         'images' => 'array',
+        'sold_at' => 'datetime',
+        'is_sold' => 'boolean',
     ];
 
+    public function isSold(): bool
+    {
+        return $this->is_sold;
+    }
     /**
-     * Accessor: return full image URLs
+     * Scope to filter only available (not sold) cars
      */
-    // public function getImagesAttribute($value)
-    // {
-    //     $images = json_decode($value, true) ?? [];
-
-    //     return collect($images)->map(function ($img) {
-    //         return asset('uploads/cars/' . $img);
-    //     })->toArray();
-    // }
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_sold', 0);
+    }
 
 }
