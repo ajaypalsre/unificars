@@ -20,6 +20,7 @@ use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\api\CarLeadController;
 use App\Http\Controllers\api\WalletController;
 use App\Http\Controllers\api\NotificationController;
+use App\Http\Controllers\api\SurePassController;
 
 
 
@@ -250,8 +251,9 @@ Route::middleware('auth:sanctum')->get('/customer/profile', function (Request $r
 });
 
 
-// member routes
+//xxxxxxxxxxxxxxxxxx customer routes  xxxxxxxxxxxxxxxxxx
 Route::middleware('auth:customer')->group(function () {
+
     Route::post('/cars', [CarController::class, 'store']);
     Route::put('/cars/{id}', [CarController::class, 'update']);
     Route::delete('/cars/{car}', [CarController::class, 'destroy']);
@@ -277,7 +279,9 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/inspection-request', [App\Http\Controllers\api\InspectionRequestController::class, 'store']);
     Route::get('/inspection-requests', [App\Http\Controllers\api\InspectionRequestController::class, 'userIndex']);
     Route::get('/inspection-requests/{id}', [App\Http\Controllers\api\InspectionRequestController::class, 'show']);
+
 });
+//xxxxxxxxxxxxxxxxxx customer routes  xxxxxxxxxxxxxxxxxx
 
 
 Route::middleware('auth:sanctum')->get('/member/my-cars', [MemberController::class, 'myCars']);
@@ -293,3 +297,11 @@ Route::post('/rc/verify-otp', [RcVerificationController::class, 'verifyOtp']);
 
 
 ##################################### END USER APP API ##################################
+Route::middleware(['auth:customer'])->prefix('surepass')->group(function () {
+    Route::post('service-history', [SurePassController::class, 'serviceHistory']);
+    Route::post('bank-verification', [SurePassController::class, 'bankVerification']);
+    Route::post('rc-full', [SurePassController::class, 'rcFull']);
+    Route::post('pan', [SurePassController::class, 'pan']);
+    Route::post('ocr-aadhaar', [SurePassController::class, 'ocrAadhaar']);
+    Route::post('challan', [SurePassController::class, 'challan']);
+});

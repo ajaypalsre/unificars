@@ -6,7 +6,7 @@
     <div class="row">
         <div class="col-12">
             <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 class="mb-sm-0">Invincible Analysis Dashboard</h4>
+                <h4 class="mb-sm-0">Analysis Dashboard</h4>
                 <div class="page-title-right">
                     <ol class="breadcrumb m-0">
                         <li class="breadcrumb-item"><a href="{{ url('admin/dashboard') }}">Dashboard</a></li>
@@ -24,7 +24,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Invincible Balance</p>
+                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Surepass Balance</p>
                         </div>
                         <div class="flex-shrink-0">
                             <div class="badge bg-soft-primary text-primary fs-11">
@@ -63,7 +63,8 @@
                             <h4 class="fs-22 fw-semibold ff-secondary mb-4">₹ <span class="counter-value"
                                     data-target="{{ $totalUserBalance }}">{{ number_format($totalUserBalance, 2) }}</span>
                             </h4>
-                            <a href="#" class="text-decoration-underline text-muted">Across all users</a>
+                            <a href="{{ route('admin.analysis.customers') }}"
+                                class="text-decoration-underline text-muted">View All Customers</a>
                         </div>
                         <div class="avatar-sm flex-shrink-0">
                             <span class="avatar-title bg-soft-success rounded fs-3">

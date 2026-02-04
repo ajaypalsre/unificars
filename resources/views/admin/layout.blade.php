@@ -161,13 +161,6 @@
                                                         @endphp
 
 
-
-
-
-
-
-
-
                                                         <b> <a href="{{url('admin/live-auction/' .Str::slug($leadinfo22->auction_id))}}" class="">
 
                                                             </a>
@@ -320,7 +313,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="{{ route('admin.analysis.dashboard') }}">
-                                <i class="ri-line-chart-line"></i> <span data-key="t-analysis">Invincible Analysis</span>
+                                <i class="ri-line-chart-line"></i> <span data-key="t-analysis">Surepass Analysis</span>
                             </a>
                         </li>
                         <li class="nav-item">

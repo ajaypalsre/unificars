@@ -24,11 +24,12 @@ class CarLeadController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'nullable|string|max:255',
-            'email' => 'required|email|max:255',
+            'make_your_offer' => 'required|integer',
             'mobile' => 'required|digits:10',
             'state' => 'nullable|string|max:255',
             'car_id' => 'nullable|exists:cars,id',
         ]);
+
         if ($validator->fails()) {
             return response()->json([
                 'code' => 401,
@@ -53,7 +54,7 @@ class CarLeadController extends Controller
         // Prepare data
         $data = [
             'name' => $request->name,
-            'email' => $request->email,
+            'make_your_offer' => $request->make_your_offer,
             'mobile' => $request->mobile,
             'state' => $request->state,
             'car_id' => $request->car_id,
@@ -175,7 +176,7 @@ class CarLeadController extends Controller
      * - page: Page number (default: 1)
      * - is_verify: Filter by verification status (0 or 1)
      * - mobile: Search by mobile number
-     * - email: Search by email
+     * - make_your_offer: Search by offer amount
      */
     public function adminGetCarLeads(Request $request)
     {
@@ -197,9 +198,9 @@ class CarLeadController extends Controller
             $query->where('mobile', 'like', '%' . $request->mobile . '%');
         }
 
-        // Optional: Search by email
-        if ($request->has('email')) {
-            $query->where('email', 'like', '%' . $request->email . '%');
+        // Optional: Search by make_your_offer
+        if ($request->has('make_your_offer')) {
+            $query->where('make_your_offer', $request->make_your_offer);
         }
 
         // Paginate results

@@ -79,6 +79,8 @@ Route::get('/admins', [IndexController::class, 'index']);
 Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/analysis/dashboard', [App\Http\Controllers\Admin\AnalysisController::class, 'index'])->name('admin.analysis.dashboard');
+    Route::get('/analysis/customers', [App\Http\Controllers\Admin\AnalysisController::class, 'customers'])->name('admin.analysis.customers');
+    Route::get('/analysis/customers/{id}', [App\Http\Controllers\Admin\AnalysisController::class, 'customerDetail'])->name('admin.analysis.customer_detail');
     Route::post('/customer/updatepassword', [StaffController::class, 'updatepassword']);
     // dealers
     Route::resource('dealers', DealerController::class);

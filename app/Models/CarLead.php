@@ -8,7 +8,7 @@ class CarLead extends Model
     protected $table = 'car_leads';
     protected $fillable = [
         'name',
-        'email',
+        'make_your_offer',
         'mobile',
         'state',
         'car_id',

@@ -53,4 +53,9 @@ return [
         'api_url' => env('MSG91_API_URL', 'https://api.msg91.com/api/v5/otp'),
     ],
 
+    'surepass' => [
+        'base_url' => env('SUREPASS_BASE_URL'),
+        'token' => env('SUREPASS_API_TOKEN'),
+    ],
+
 ];

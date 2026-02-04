@@ -50,4 +50,51 @@ class AnalysisController extends Controller
             'dailyUsage'
         ));
     }
+    public function customers()
+    {
+        // Fetch all customers who have a wallet, ordered by balance
+        $customers = \App\Models\Customer::with('wallet')
+            ->whereHas('wallet')
+            ->get()
+            ->sortByDesc(function ($customer) {
+                return $customer->wallet->balance ?? 0;
+            });
+
+        return view('admin.analysis.customers', compact('customers'));
+    }
+
+    public function customerDetail($id)
+    {
+        $customer = \App\Models\Customer::with('wallet')->findOrFail($id);
+
+        // Fetch transaction history
+        $transactions = $customer->wallet->transactions()
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // 1. Daily Spend Chart Data (Last 30 Days)
+        $dailySpend = $customer->wallet->transactions()
+            ->where('amount', '>', 0)
+            ->whereIn('transaction_type', ['debit', 'api_cost']) // Adjust based on your types
+            ->select(
+                DB::raw('DATE(created_at) as date'),
+                DB::raw('SUM(amount) as total')
+            )
+            ->groupBy('date')
+            ->orderBy('date', 'asc')
+            ->limit(30)
+            ->get();
+
+        // 2. Credit vs Debit (Overall)
+        // We can do this via aggregation on transactions
+        $totalCredit = $customer->wallet->transactions()
+            ->whereIn('transaction_type', ['recharge', 'credit', 'deposit'])
+            ->sum('amount');
+
+        $totalDebit = $customer->wallet->transactions()
+            ->whereIn('transaction_type', ['api_cost', 'debit']) // Add other debit types if any
+            ->sum('amount');
+
+        return view('admin.analysis.customer_detail', compact('customer', 'transactions', 'dailySpend', 'totalCredit', 'totalDebit'));
+    }
 }
