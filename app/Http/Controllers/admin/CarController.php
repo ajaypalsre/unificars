@@ -35,6 +35,20 @@ class CarController extends Controller
                 });
         }
         $cars = $query->latest()->paginate(20);
+
+        // Convert S3 image paths to objects with Path and URL
+        $cars->getCollection()->transform(function ($car) {
+            if ($car->images && is_array($car->images)) {
+                $car->images = collect($car->images)->map(function ($img) {
+                    return [
+                        'path' => $img,
+                        'url' => Storage::disk('s3')->temporaryUrl($img, now()->addMinutes(60))
+                    ];
+                })->toArray();
+            }
+            return $car;
+        });
+
         return view('admin.listings.index', compact('cars'));
     }
     /**
@@ -59,13 +73,47 @@ class CarController extends Controller
     public function updateDetails(Request $request, $id)
     {
         $request->validate([
-            'details' => 'required|array',
+            'details' => 'nullable|array',
+            'images' => 'nullable|array',
+            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:5120', // Extended max size to 5MB
+            'keep_images' => 'nullable|array',
         ]);
         $car = Car::findOrFail($id);
 
         // Merge existing details with new details
-        $car->details = array_merge($car->details ?? [], $request->details);
+        if ($request->has('details')) {
+            $car->details = array_merge($car->details ?? [], $request->details);
+        }
+
+        // Handle Images
+        $existingImages = $car->images ?? [];
+        if (is_string($existingImages))
+            $existingImages = json_decode($existingImages, true) ?? [];
+
+        // Items to keep (paths)
+        $keepImages = $request->keep_images ?? [];
+
+        // 1. Delete images that are NOT in keepImages
+        // existingImages is simple array of paths ["cars/1.jpg", "cars/2.jpg"]
+        // keepImages is array of paths ["cars/1.jpg"]
+        $imagesToDelete = array_diff($existingImages, $keepImages);
+        foreach ($imagesToDelete as $imgToDelete) {
+            Storage::disk('s3')->delete($imgToDelete);
+        }
+
+        // 2. Upload new images
+        $finalImages = $keepImages;
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $path = Storage::disk('s3')->putFileAs('cars', $file, $filename);
+                $finalImages[] = $path;
+            }
+        }
+
+        $car->images = array_values($finalImages); // Re-index array
         $car->save();
+
         return redirect()->back()->with('success', 'Car details updated successfully.');
     }
     /**
