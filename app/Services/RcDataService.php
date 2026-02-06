@@ -22,59 +22,46 @@ class RcDataService
             return $rc;
         }
 
-        // 2️ Fetch from Invincible API
-        $apiResponse = $this->fetchFromInvincible($regNo);
+        // 2️ Fetch from SurePass API (formerly Invincible)
+        $apiResponse = $this->fetchFromSurePass($regNo);
 
         // 3️ Store & return
         return $this->storeFromApiResponse($apiResponse);
     }
 
     /**
-     * Call Invincible RC V6 API
+     * Call SurePass RC API and transform to Invincible format
      */
-    private function fetchFromInvincible(string $regNo): array
+    private function fetchFromSurePass(string $regNo): array
     {
-        // Validate configuration
-        $rcUrl = config('services.invincible.rc_url');
-        $secretKey = config('services.invincible.secret_key');
-        $clientId = config('services.invincible.client_id');
+        $surePassService = app(\App\Services\SurePassService::class);
+        $payload = [
+            'id_number' => $regNo,
+            'enrich' => true
+        ];
 
-        if (!$rcUrl || !$secretKey || !$clientId) {
-            throw new \Exception(
-                'Invincible API configuration is missing. Please check your .env file and run: php artisan config:clear'
-            );
-        }
-
-        $response = Http::timeout(15)
-            ->withHeaders([
-                'Content-Type' => 'application/json',
-                'secretKey' => $secretKey,
-                'clientId' => $clientId,
-            ])
-            ->post($rcUrl, [
-                'vehicleNumber' => $regNo
-            ]);
-
-        if (!$response->successful()) {
-            Log::error('Invincible RC API failed', [
+        try {
+            $surePassResponse = $surePassService->sendRequest('rc/rc-v2', $payload);
+        } catch (\Exception $e) {
+            Log::error('SurePass RC API failed', [
                 'regNo' => $regNo,
-                'response' => $response->body()
+                'error' => $e->getMessage()
             ]);
-
             throw new \Exception('RC service unavailable');
         }
 
-        $json = $response->json();
+        // Transform response using Adapter pattern
+        $transformed = \App\Services\Transformers\RcTransformer::toInvincibleFormat($surePassResponse);
 
         if (
-            !isset($json['code']) ||
-            $json['code'] !== 200 ||
-            empty($json['result']['data'])
+            !isset($transformed['code']) ||
+            $transformed['code'] !== 200 ||
+            empty($transformed['result']['data'])
         ) {
             throw new \Exception('Invalid RC data received');
         }
 
-        return $json;
+        return $transformed;
     }
 
     /**

@@ -670,29 +670,58 @@
 
 
                         @endif()
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="#listedcars" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
-                                <i class=" ri-earth-line"></i> <span data-key="t-layouts">Website Cars</span>
-                            </a>
-                            <div class="collapse menu-dropdown" id="listedcars">
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item ">
-                                        <a href="{{ url('admin/listings');}}" class="nav-link" data-key="t-horizontal">Listings</a>
-                                    </li>
-                                </ul>
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item ">
-                                        <a href="{{ url('admin/webcars/assured-cars');}}" class="nav-link" data-key="t-horizontal">Assured Cars</a>
-                                    </li>
-                                </ul>
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item ">
-                                        <a href="{{ url('admin/webcars/direct-from-sellers');}}" class="nav-link" data-key="t-horizontal">Direct From Seller</a>
-                                    </li>
-                                </ul>
+                       <li class="nav-item">
+    <a class="nav-link menu-link" href="#listedcars" data-bs-toggle="collapse"
+        role="button" aria-expanded="false" aria-controls="listedcars">
+        <i class="ri-earth-line"></i>
+        <span data-key="t-layouts">Website Cars</span>
+    </a>
 
-                            </div>
-                        </li>
+    <div class="collapse menu-dropdown" id="listedcars">
+        <ul class="nav nav-sm flex-column">
+
+            <!-- Cars -->
+            <li class="nav-item">
+                <a href="{{ url('admin/listings') }}" class="nav-link">
+                    Listings
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ url('admin/webcars/assured-cars') }}" class="nav-link">
+                    Assured Cars
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ url('admin/webcars/direct-from-sellers') }}" class="nav-link">
+                    Direct From Seller
+                </a>
+            </li>
+
+            <!-- Users -->
+            <li class="nav-item">
+                <a href="{{ url('admin/website-users/all') }}" class="nav-link users-all">
+                    All Users
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ url('admin/website-users/listing') }}" class="nav-link users-car-listing">
+                    Car Listing Users
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ url('admin/website-users/inquiry') }}" class="nav-link users-inquiry">
+                    Inquiry Users
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</li>
+
 
 
                         <li class="nav-item">

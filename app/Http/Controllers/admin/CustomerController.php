@@ -15,10 +15,22 @@ class CustomerController extends Controller
 {
     //
 
-    public static function index()
+    public function allUsers()
     {
-        $data['customer'] = Common::list('users');
-        return view('admin.customer.add', $data);
+        $customers = Customer::orderBy('id', 'desc')->get();
+        return view('admin.web_users.all', compact('customers'));
+    }
+
+    public function carListingUsers()
+    {
+        $customers = Customer::has('cars')->with('cars')->orderBy('id', 'desc')->get();
+        return view('admin.web_users.listing', compact('customers'));
+    }
+
+    public function inquiryUsers()
+    {
+        $leads = \App\Models\CarLead::with('car')->orderBy('id', 'desc')->get();
+        return view('admin.web_users.inquiry', compact('leads'));
     }
 
     public function apiIndex(Request $request)
@@ -30,7 +42,6 @@ class CustomerController extends Controller
             'data' => $customers
         ], 200);
     }
-
 
     public static function updatepassword(Request $request)
     {

@@ -173,7 +173,7 @@ class CarController extends Controller
     public function store(Request $request)
     {
         // Increase execution time limit for handling multiple large image uploads
-        set_time_limit(300); // 5 minutes
+        set_time_limit(300); 
 
         $request->validate([
             'images' => 'required|array|min:1|max:15',

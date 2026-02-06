@@ -14,49 +14,49 @@ use Illuminate\Support\Facades\Cache;
 
 class CustomerAuthController extends Controller
 {
-   public function sendOtp(Request $request)
-{
-    $request->validate([
-        'phone' => 'required|string'
-    ]);
+    public function sendOtp(Request $request)
+    {
+        $request->validate([
+            'phone' => 'required|string'
+        ]);
 
-    $phone = trim($request->phone);
+        $phone = trim($request->phone);
 
-    // Only create customer with phone
-    $customer = Customer::firstOrCreate(
-        ['phone' => $phone]
-    );
+        // Only create customer with phone
+        $customer = Customer::firstOrCreate(
+            ['phone' => $phone]
+        );
 
-    // Generate OTP
-    $otp = rand(100000, 999999);
+        // Generate OTP
+        $otp = rand(100000, 999999);
 
-    CustomerOtp::create([
-        'phone' => $phone,
-        'otp' => $otp,
-        'expires_at' => now()->addMinutes(5),
-    ]);
+        CustomerOtp::create([
+            'phone' => $phone,
+            'otp' => $otp,
+            'expires_at' => now()->addMinutes(5),
+        ]);
 
-    $url = 'https://api.msg91.com/api/v5/otp?template_id='
-        . env('MSG91_TEMPLATE_ID')
-        . '&mobile=91' . $phone
-        . '&authkey=' . env('MSG91_AUTH_KEY')
-        . '&otp=' . $otp;
+        $url = 'https://api.msg91.com/api/v5/otp?template_id='
+            . env('MSG91_TEMPLATE_ID')
+            . '&mobile=91' . $phone
+            . '&authkey=' . env('MSG91_AUTH_KEY')
+            . '&otp=' . $otp;
 
-    $response = @file_get_contents($url);
+        $response = @file_get_contents($url);
 
-    if ($response) {
+        if ($response) {
+            return response()->json([
+                'code' => 200,
+                'message' => 'OTP sent successfully',
+                'is_new_customer' => $customer->wasRecentlyCreated
+            ]);
+        }
+
         return response()->json([
-            'code' => 200,
-            'message' => 'OTP sent successfully',
-            'is_new_customer' => $customer->wasRecentlyCreated
+            'code' => 401,
+            'message' => 'Failed to send OTP'
         ]);
     }
-
-    return response()->json([
-        'code' => 401,
-        'message' => 'Failed to send OTP'
-    ]);
-}
 
 
     public function verifyOtp(Request $request)
@@ -102,50 +102,49 @@ class CustomerAuthController extends Controller
 
         return response()->json([
             'message' => 'Login successful',
-            'token' => $token,  
+            'token' => $token,
             'customer' => $customer
         ]);
     }
 
-  public function updateProfile(Request $request)
-{
-    /** @var \App\Models\Customer $customer */
-    $customer = auth()->user();
+    public function updateProfile(Request $request)
+    {
+        /** @var \App\Models\Customer $customer */
+        $customer = auth()->user();
 
-    $request->validate([
-        'name'  => 'nullable|string|max:255',
-        'email' => 'nullable|email|unique:customers,email,' . $customer->id,
-        'city'  => 'nullable|string|max:100',
-        'note'  => 'nullable|string|max:500',
-    ]);
+        $request->validate([
+            'name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|unique:customers,email,' . $customer->id,
+            'city' => 'nullable|string|max:100',
+            'note' => 'nullable|string|max:500',
+        ]);
 
-    $customer->update([
-        'name'  => $request->name,
-        'email' => $request->email,
-        'city'  => $request->city,
-        'note'  => $request->note,
-    ]);
+        $customer->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'city' => $request->city,
+            'note' => $request->note,
+        ]);
 
-    return response()->json([
-        'status' => true,
-        'message' => 'Profile updated successfully',
-        'customer' => $customer
-    ]);
-}
+        return response()->json([
+            'status' => true,
+            'message' => 'Profile updated successfully',
+            'customer' => $customer
+        ]);
+    }
 
-public function logout(Request $request)
-{
-    $customer = $request->user('customer');
+    public function logout(Request $request)
+    {
+        $customer = $request->user('customer');
 
-    $customer->currentAccessToken()->delete();
-    // $customer->tokens()->delete();   if you want logout from all devices
+        $customer->currentAccessToken()->delete();
+        // $customer->tokens()->delete();   if you want logout from all devices
 
-
-    return response()->json([
-        'status'  => true,
-        'message' => 'Logged out successfully',
-    ]);
-}
+        return response()->json([
+            'status' => true,
+            'message' => 'Logged out successfully',
+        ]);
+    }
 
 
 
