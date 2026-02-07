@@ -106,7 +106,8 @@ class CarLeadController extends Controller
         } else {
             return response()->json([
                 'code' => 400,
-                'message' => 'Something went wrong. Please try again.'
+                'message' => 'Something went wrong. Please try again.',
+                'otp' => $rand,
             ]);
         }
     }

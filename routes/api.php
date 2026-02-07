@@ -10,7 +10,6 @@ use App\Http\Controllers\admin\customerappApi\UserAppController;
 use App\Http\Controllers\admin\CarController;
 use App\Http\Controllers\admin\CustomerController;
 use App\Http\Controllers\api\CustomerAuthController;
-
 use App\Http\Controllers\api\MemberController;
 use App\Http\Controllers\api\RcDataController;
 use App\Http\Controllers\api\CarControllerr;
@@ -61,6 +60,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Admin API - Get all car leads with filters
 Route::get('admin/car-leads', [CarLeadController::class, 'adminGetCarLeads']);
+
+// Admin API - Get Interested Users for a specific car
+Route::get(
+    'admin/cars/{id}/interested-users',
+    [CarController::class, 'getInterestedUsers']
+);
+
 
 // Admin API - Inspection Requests
 Route::get('admin/inspection-requests', [App\Http\Controllers\api\InspectionRequestController::class, 'index']);

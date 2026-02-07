@@ -36,15 +36,17 @@ class CustomerAuthController extends Controller
             'expires_at' => now()->addMinutes(5),
         ]);
 
-        $url = 'https://api.msg91.com/api/v5/otp?template_id='
-            . env('MSG91_TEMPLATE_ID')
-            . '&mobile=91' . $phone
-            . '&authkey=' . env('MSG91_AUTH_KEY')
-            . '&otp=' . $otp;
+        // Send OTP via MSG91
+        $url = config('services.msg91.api_url')
+            . '?template_id=' . config('services.msg91.template_id')
+            . '&mobile=' . config('services.msg91.country_code') . $phone
+            . '&authkey=' . config('services.msg91.auth_key')
+            . '&otp=' . $otp
+            . '&invisible=34';
 
-        $response = @file_get_contents($url);
+        $response = \Illuminate\Support\Facades\Http::get($url);
 
-        if ($response) {
+        if ($response->successful()) {
             return response()->json([
                 'code' => 200,
                 'otp' => $otp,

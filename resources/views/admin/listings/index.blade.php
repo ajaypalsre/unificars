@@ -116,7 +116,7 @@
                                             <div class="d-flex gap-2">
                                                 <!-- Edit Button -->
                                                 <button type="button" class="btn btn-sm btn-soft-info" title="Edit"
-                                                    onclick='openEditModal({{ $car->id }}, @json(array_merge($car->details ?? [], ["images" => $car->images ?? []])), "{{ $car->customer->phone ?? "" }}")'>
+                                                    onclick='openEditModal({{ $car->id }}, @json(array_merge($car->details ?? [], ["images" => $car->images ?? []]), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), "{{ $car->customer->phone ?? "" }}")'>
                                                     <i class="ri-pencil-line"></i>
                                                 </button>
 
@@ -125,6 +125,14 @@
                                                     onclick="deleteCar({{ $car->id }})">
                                                     <i class="ri-delete-bin-line"></i>
                                                 </button>
+
+                                                <!-- Interested Users Button -->
+                                                <button type="button" class="btn btn-sm btn-soft-primary"
+                                                    title="View Interested Users"
+                                                    onclick="openInterestedUsersModal({{ $car->id }})">
+                                                    <i class="ri-group-line"></i>
+                                                </button>
+
 
                                                 <!-- Status Dropdown -->
                                                 <select class="form-select form-select-sm" style="width: 120px;"
@@ -187,11 +195,11 @@
                             </li>
 
                             <!-- <li class="nav-item" role="presentation">
-                                                                            <button class="nav-link" id="registration-tab" data-bs-toggle="tab"
-                                                                            data-bs-target="#registration" type="button">
-                                                                            <i class="ri-file-list-3-line"></i> <span class="d-none d-md-inline">Registration</span>
-                                                                            </button>
-                                                                            </li> -->
+                                                                                                            <button class="nav-link" id="registration-tab" data-bs-toggle="tab"
+                                                                                                            data-bs-target="#registration" type="button">
+                                                                                                            <i class="ri-file-list-3-line"></i> <span class="d-none d-md-inline">Registration</span>
+                                                                                                            </button>
+                                                                                                            </li> -->
 
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link d-flex align-items-center justify-content-center gap-2"
@@ -253,9 +261,9 @@
                                 </h6>
                                 <div class="row g-3">
                                     <!-- <div class="col-md-4">
-                                                                                    <label class="form-label">RC Number</label>
-                                                                                    <input type="text" name="details[rcNumber]" id="edit_rcNumber" class="form-control">
-                                                                                    </div> -->
+                                                                                                                    <label class="form-label">RC Number</label>
+                                                                                                                    <input type="text" name="details[rcNumber]" id="edit_rcNumber" class="form-control">
+                                                                                                                    </div> -->
                                     <div class="col-md-4">
                                         <label class="form-label">Registration Number</label>
                                         <input type="text" name="details[regNo]" id="edit_regNo"
@@ -707,604 +715,730 @@
             </div>
         </div>
     </div>
+
+    <!-- Interested Users Modal -->
+    <div class="modal fade" id="interestedUsersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Interested Users</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped" id="interestedUsersTable">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Date</th>
+                                    <th>Offer Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="interestedUsersTableBody">
+                                <!-- Data will be populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="noUsersMessage" class="text-center p-3 text-muted" style="display:none;">
+                        No interested users found for this car.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <script>
         // Edit Modal Functions
-                function openEditModal(carId, details, customerPhone) {
-                    const form = document.getElementById('editForm');
-                    form.action = '{{ url("admin/listings/update-details") }}/' + carId;
-
-                    // Reset "edited" states
-                    document.querySelectorAll('.is-edited').forEach(el => el.classList.remove('is-edited', 'border-warning'));
-                    document.querySelectorAll('.edited-badge').forEach(el => el.remove());
-
-                    // Helper function to safely set value
-
-                                        function setValue(fieldId, value, isEdited = false) {
-                                            const field = document.getElementById(fieldId);
-                                            if (!field) return;
-
-                                            if (field.tagName === 'SELECT') {
-                                                const options = Array.from(field.options);
-                                                const matchedOption = options.find(opt =>
-                                                    opt.value.toLowerCase() === (value || '').toString().toLowerCase()
-                                                );
-                                                field.value = matchedOption ? matchedOption.value : '';
-                                            } else {
-                                                field.value = value || '';
-                                            }
-
-                                            if (isEdited) {
-                                                field.classList.add('is-edited', 'border-warning');
-                                                // Add badge if not exists
-                                                const label = field.previousElementSibling;
-                                                if (label && label.classList.contains('form-label')) {
-                                                     if (!label.querySelector('.edited-badge')) {
-                                                         const badge = document.createElement('span');
-                                                         badge.className = 'badge bg-warning text-dark ms-2 edited-badge';
-                                                         badge.innerText = 'Edited';
-                                                         label.appendChild(badge);
-                                                     }
-                                                }
-                                            }
-                                        }
-
-                                        // Extract nested data
-                                        const rcData = details.rc_data || details;
-                                        const userData = details.user_data || {};
-
-                                        // Smart Setter: Checks top-level details for override (edit)
-                                        function setValueSmart(fieldId, key, nestedObj, fallbackValue = null) {
-                                            let val;
-                                            let isEdited = false;
-
-                                            // Determine Original Value
-                                            let originalRaw = fallbackValue !== null ? fallbackValue : (nestedObj ? nestedObj[key] : '');
-                                            let originalVal = (originalRaw === null || originalRaw === undefined) ? '' : String(originalRaw).trim();
-
-                                            // Check if present in top-level details (override)
-                                            if (details && details.hasOwnProperty(key) && details[key] !== null) {
-                                                val = details[key];
-
-                                                let newRaw = val;
-                                                let newVal = (newRaw === null || newRaw === undefined) ? '' : String(newRaw).trim();
-
-                                                // Compare: Mark as edited ONLY if distinct from original (case-insensitive for robustness)
-                                                if (newVal.toLowerCase() !== originalVal.toLowerCase()) {
-                                                    isEdited = true;
-                                                }
-                                            } else {
-                                                val = originalRaw;
-                                                isEdited = false;
-                                            }
-                                            setValue(fieldId, val, isEdited);
-                                        }
-
-                                        // TAB 1: Basic Vehicle Info (from rc_data)
-                                        setValueSmart('edit_rcNumber', 'rcNumber', rcData);
-                                        setValueSmart('edit_regNo', 'regNo', rcData);
-                                        setValueSmart('edit_vehicleNumber', 'vehicleNumber', rcData);
-                                        setValueSmart('edit_manufacturer', 'vehicleManufacturerName', rcData);
-                                        setValueSmart('edit_model', 'model', rcData);
-                                        setValueSmart('edit_chassisNumber', 'chassis', rcData);
-                                        setValueSmart('edit_engineNumber', 'engine', rcData);
-                                        setValueSmart('edit_color', 'vehicleColour', rcData);
-                                        setValueSmart('edit_vehicleClass', 'class', rcData);
-                                        setValueSmart('edit_bodyType', 'bodyType', rcData);
-
-                                        // TAB 2: Registration & Status (from rc_data)
-                                        setValueSmart('edit_manufacturingDate', 'vehicleManufacturingMonthYear', rcData);
-                                        setValueSmart('edit_registrationDate', 'regDate', rcData);
-                                        setValueSmart('edit_rcExpiryDate', 'rcExpiryDate', rcData);
-                                        setValueSmart('edit_statusAsOn', 'statusAsOn', rcData);
-                                        setValueSmart('edit_registrationAuthority', 'regAuthority', rcData);
-                                        setValueSmart('edit_rcStatus', 'status', rcData);
-                                        setValueSmart('edit_vehicleCategory', 'vehicleCategory', rcData);
-                                        setValueSmart('edit_ownerCount', 'ownerCount', rcData);
-
-                                        // TAB 3: Owner Details (from rc_data + top-level city)
-                                        setValueSmart('edit_owner', 'owner', rcData);
-                                        setValueSmart('edit_ownerFatherName', 'ownerFatherName', rcData);
-
-                                        // Mobile Priority: details.mobileNumber > customerPhone > rcData.mobileNumber
-                                        let mobileFallback = customerPhone || (rcData ? rcData.mobileNumber : '');
-                                        setValueSmart('edit_mobileNumber', 'mobileNumber', rcData, mobileFallback);
-
-                                        setValueSmart('edit_presentAddress', 'presentAddress', rcData);
-                                        setValueSmart('edit_permanentAddress', 'permanentAddress', rcData);
-                                        setValueSmart('edit_city', 'city', details); 
-
-                                        // TAB 4: Insurance & Tax (from rc_data)
-                                        setValueSmart('edit_vehicleInsuranceCompanyName', 'vehicleInsuranceCompanyName', rcData);
-                                        setValueSmart('edit_vehicleInsuranceUpto', 'vehicleInsuranceUpto', rcData);
-                                        setValueSmart('edit_vehicleInsurancePolicyNumber', 'vehicleInsurancePolicyNumber', rcData);
-                                        setValueSmart('edit_puccNumber', 'puccNumber', rcData);
-                                        setValueSmart('edit_puccUpto', 'puccUpto', rcData);
-                                        setValueSmart('edit_vehicleTaxUpto', 'vehicleTaxUpto', rcData);
-
-                                        // TAB 5: Technical Specifications (from rc_data)
-                                        setValueSmart('edit_fuelType', 'type', rcData);
-                                        setValueSmart('edit_normsType', 'normsType', rcData);
-                                        setValueSmart('edit_vehicleCubicCapacity', 'vehicleCubicCapacity', rcData);
-                                        setValueSmart('edit_vehicleCylindersNo', 'vehicleCylindersNo', rcData);
-                                        setValueSmart('edit_vehicleSeatCapacity', 'vehicleSeatCapacity', rcData);
-                                        setValueSmart('edit_vehicleSleeperCapacity', 'vehicleSleeperCapacity', rcData);
-                                        setValueSmart('edit_vehicleStandingCapacity', 'vehicleStandingCapacity', rcData);
-                                        setValueSmart('edit_grossVehicleWeight', 'grossVehicleWeight', rcData);
-                                        setValueSmart('edit_unladenWeight', 'unladenWeight', rcData);
-                                        setValueSmart('edit_wheelbase', 'wheelbase', rcData);
-                                        setValueSmart('edit_rcStandardCap', 'rcStandardCap', rcData);
-
-                                        // TAB 6: Permits & Compliance (from rc_data)
-                                        setValueSmart('edit_permitNumber', 'permitNumber', rcData);
-                                        setValueSmart('edit_permitType', 'permitType', rcData);
-                                        setValueSmart('edit_permitIssueDate', 'permitIssueDate', rcData);
-                                        setValueSmart('edit_permitValidFrom', 'permitValidFrom', rcData);
-                                        setValueSmart('edit_permitValidUpto', 'permitValidUpto', rcData);
-                                        setValueSmart('edit_nationalPermitNumber', 'nationalPermitNumber', rcData);
-                                        setValueSmart('edit_nationalPermitIssuedBy', 'nationalPermitIssuedBy', rcData);
-                                        setValueSmart('edit_nationalPermitUpto', 'nationalPermitUpto', rcData);
-                                        setValueSmart('edit_nonUseStatus', 'nonUseStatus', rcData);
-                                        setValueSmart('edit_nonUseFrom', 'nonUseFrom', rcData);
-                                        setValueSmart('edit_nonUseTo', 'nonUseTo', rcData);
-                                        setValueSmart('edit_isCommercial', 'isCommercial', rcData);
-                                        setValueSmart('edit_blacklistStatus', 'blacklistStatus', rcData);
-
-                                        // TAB 7: Finance & NOC (from rc_data)
-                                        setValueSmart('edit_rcFinancer', 'rcFinancer', rcData);
-                                        setValueSmart('edit_financed', 'financed', rcData);
-                                        setValueSmart('edit_nocDetails', 'nocDetails', rcData);
-
-                                        // TAB 8: Condition & Pricing (from user_data + top-level price)
-                                        setValueSmart('edit_kmDriven', 'kmDriven', userData);
-                                        setValueSmart('edit_expectedPrice', 'expectedPrice', userData);
-                                        setValue('edit_price', details.price); // top level
-                                        setValueSmart('edit_conditionNotes', 'conditionNotes', userData);
-
-                                        // TAB 9: Images
-                                        const imagesContainer = document.getElementById('currentImagesContainer');
-                                        if (imagesContainer) {
-                                            imagesContainer.innerHTML = '';
-
-                                            if (details.images && details.images.length > 0) {
-                                                details.images.forEach((img, index) => {
-                                                    // img is object {path: "...", url: "tempUrl"}
-                                                    const col = document.createElement('div');
-                                                    col.className = 'col-md-3 col-sm-6 existing-image';
-                                                    col.innerHTML = `
-                                                                                                <div class="card h-100 border position-relative">
-                                                                                                    <img src="${img.url}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="Car Image" id="preview_img_${index}">
-                                                                                                    <div class="card-body p-2 text-center bg-light">
-                                                                                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                                            <div class="form-check form-check-inline m-0">
-                                                                                                                <input class="form-check-input" type="checkbox" name="keep_images[]"
-                                                                                                                    value="${img.path}" id="img_keep_${index}" checked>
-                                                                                                                <label class="form-check-label text-success fw-bold" for="img_keep_${index}" id="label_keep_${index}">
-                                                                                                                    Keep
-                                                                                                                </label>
-                                                                                                            </div>
-                                                                                                            <div class="d-flex gap-1">
-                                                                                                                <button type="button" class="btn btn-sm btn-outline-warning" 
-                                                                                                                    onclick="openImageEditor('preview_img_${index}', '${index}')" title="Edit (Snip/Crop)">
-                                                                                                                    <i class="ri-pencil-line"></i>
-                                                                                                                </button>
-                                                                                                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('replace_input_${index}').click()" title="Replace">
-                                                                                                                    <i class="ri-refresh-line"></i>
-                                                                                                                </button>
-                                                                                                            </div>
-                                                                                                        </div>
-                                                                                                        <input type="file" name="images[]" id="replace_input_${index}" class="d-none" 
-                                                                                                            accept="image/jpeg,image/png,image/gif" 
-                                                                                                            onchange="handleImageReplace(this, '${index}')">
-                                                                                                        <span class="badge bg-warning text-dark d-none" id="replaced_badge_${index}">Replaced</span>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            `;
-                                                    imagesContainer.appendChild(col);
-                                                });
-                                            } else {
-                                                imagesContainer.innerHTML = '<div class="col-12 text-center text-muted p-3 bg-light rounded no-images-placeholder">No images available</div>';
-                                            }
-                                        }
-
-                                        // Clear new images input
-                                        const newImagesInput = document.getElementById('newImages');
-                                        if (newImagesInput) newImagesInput.value = '';
-                                        // No separate preview container to clear anymore
-
-                                        // Show modal
-                                        const modal = new bootstrap.Modal(document.getElementById('editModal'));
-                                        modal.show();
-                                    }
-
-                                    // Handle individual image replacement
-                                    function handleImageReplace(input, index) {
-                                        if (input.files && input.files[0]) {
-                                            const reader = new FileReader();
-                                            reader.onload = function (e) {
-                                                // Update preview
-                                                document.getElementById(`preview_img_${index}`).src = e.target.result;
-
-                                                // Uncheck "Keep" (so old one is deleted)
-                                                const keepCheckbox = document.getElementById(`img_keep_${index}`);
-                                                keepCheckbox.checked = false;
-                                                keepCheckbox.style.display = 'none'; // Hide it
-
-                                                document.getElementById(`label_keep_${index}`).style.display = 'none';
-
-                                                // Show "Replaced" badge
-                                                document.getElementById(`replaced_badge_${index}`).classList.remove('d-none');
-                                            }
-                                            reader.readAsDataURL(input.files[0]);
-                                        }
-                                    }
-
-                                    // Preview newly selected images - merged into main grid
-                                    document.getElementById('newImages')?.addEventListener('change', function (e) {
-                                        const container = document.getElementById('currentImagesContainer');
-
-                                        // Remove existing "New" previews
-                                        const newPreviews = container.querySelectorAll('.new-image-preview');
-                                        newPreviews.forEach(el => el.remove());
-
-                                        // Remove "No images available" placeholder if it exists
-                                        const placeholder = container.querySelector('.no-images-placeholder');
-                                        if (placeholder) {
-                                            placeholder.remove();
-                                        }
-
-                                        if (this.files && this.files.length > 0) {
-                                            Array.from(this.files).forEach((file, index) => {
-                                                const reader = new FileReader();
-                                                reader.onload = function (e) {
-                                                    const col = document.createElement('div');
-                                                    col.className = 'col-md-3 col-sm-6 new-image-preview';
-                                                    col.innerHTML = `
-                                                                                                <div class="card h-100 border border-success">
-                                                                                                    <img src="${e.target.result}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="New Image">
-                                                                                                    <div class="card-body p-1 text-center bg-success-subtle">
-                                                                                                        <small class="text-success fw-bold">New</small>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            `;
-                                                    container.appendChild(col);
-                                                }
-                                                reader.readAsDataURL(file);
-                                            });
-                                        } else {
-                                            // If container became empty (and no existing images), show placeholder
-                                            if (container.children.length === 0) {
-                                                container.innerHTML = '<div class="col-12 text-center text-muted p-3 bg-light rounded no-images-placeholder">No images available</div>';
-                                            }
-                                        }
-                                    });
-                                    // Status Change Modal Functions
-                                    function openStatusModal(carId, newStatus, currentStatus) {
-                                        if (!newStatus) return;
-
-                                        // Reset the dropdown
-                                        event.target.value = '';
-
-                                        // Set form action
-                                        const form = document.getElementById('statusForm');
-                                        form.action = '{{ url("admin/listings/update-status-reason") }}/' + carId;
-
-                                        // Set status value
-                                        document.getElementById('status_value').value = newStatus;
-
-                                        // Update status text
-                                        const statusTexts = {
-                                            'pending': 'Pending',
-                                            'approved': 'Approved',
-                                            'rejected': 'Rejected'
-                                        };
-                                        document.getElementById('newStatusText').textContent = statusTexts[newStatus];
-
-                                        // Change alert color based on status
-                                        const alertBox = document.getElementById('statusChangeInfo');
-                                        alertBox.className = 'alert';
-                                        if (newStatus === 'approved') {
-                                            alertBox.classList.add('alert-success');
-                                        } else if (newStatus === 'rejected') {
-                                            alertBox.classList.add('alert-danger');
-                                        } else {
-                                            alertBox.classList.add('alert-warning');
-                                        }
-
-                                        // Show modal
-                                        const modal = new bootstrap.Modal(document.getElementById('statusModal'));
-                                        modal.show();
-                                    }
-                                    // Delete Car Function
-                                    function deleteCar(carId) {
-                                        if (confirm('Are you sure you want to delete this car listing? This action cannot be undone.')) {
-                                            fetch(`/admin/listings/${carId}`, {
-                                                method: 'DELETE',
-                                                headers: {
-                                                    'Content-Type': 'application/json',
-                                                    'Accept': 'application/json',
-                                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                                }
-                                            })
-                                                .then(response => response.json())
-                                                .then(data => {
-                                                    if (data.message) {
-                                                        alert(data.message);
-                                                        window.location.reload();
-                                                    }
-                                                })
-                                                .catch(error => {
-                                                    console.error('Error:', error);
-                                                    alert('Failed to delete the car listing. Please try again.');
-                                                });
-                                        }
-                                    }
-
-                                    // Reset forms when modals are closed
-                                    document.getElementById('editModal').addEventListener('hidden.bs.modal', function () {
-                                        document.getElementById('editForm').reset();
-                                    });
-                                    document.getElementById('statusModal').addEventListener('hidden.bs.modal', function () {
-                                        document.getElementById('statusForm').reset();
-                                    });
-                                </script>
-
-                                <!-- Cropper.js Script -->
-                                <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-
-                                <!-- Image Editor Modal -->
-                                <div class="modal fade" id="imageEditorModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-                                    <div class="modal-dialog modal-xl">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">Image Editor (Snipping Mode)</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body text-center bg-dark p-0 position-relative" style="height: 70vh; overflow: hidden;">
-                                                <div class="d-flex justify-content-center align-items-center h-100" id="editorContainer">
-                                                    <!-- Image for Cropping -->
-                                                    <img id="editorImage" src="" style="max-height: 100%; max-width: 100%; display: none;">
-                                                    <!-- Canvas for Blurring -->
-                                                    <canvas id="editorCanvas" style="max-height: 100%; max-width: 100%; cursor: crosshair;"></canvas>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer justify-content-between bg-light">
-                                                <div class="d-flex gap-2">
-                                                    <div class="btn-group" role="group">
-                                                        <input type="radio" class="btn-check" name="editorMode" id="modeBlur" autocomplete="off" checked
-                                                            onchange="setEditorMode('blur')">
-                                                        <label class="btn btn-outline-warning" for="modeBlur"><i class="ri-drop-line"></i> Blur
-                                                            (Snip)</label>
-
-                                                        <input type="radio" class="btn-check" name="editorMode" id="modeCrop" autocomplete="off"
-                                                            onchange="setEditorMode('crop')">
-                                                        <label class="btn btn-outline-success" for="modeCrop"><i class="ri-crop-line"></i> Crop</label>
-                                                    </div>
-                                                    <div class="input-group input-group-sm align-items-center" style="width: 130px;">
-                                                        <span class="input-group-text">W</span>
-                                                        <input type="number" id="editorResizeW" class="form-control" placeholder="Width">
-                                                    </div>
-                                                </div>
-                                                <div class="d-flex gap-2">
-                                                    <button type="button" class="btn btn-secondary" onclick="resetEditor()">Reset</button>
-                                                    <button type="button" class="btn btn-primary" onclick="saveEditor()">Save Changes</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <script>
-                                    let editorState = {
-                                        targetIndex: null,
-                                        originalSrc: null,
-                                        cropper: null,
-                                        mode: 'blur',
-                                        canvas: null,
-                                        ctx: null,
-                                        image: null,
-                                        isDrawing: false,
-                                        startX: 0,
-                                        startY: 0
-                                    };
-
-                                    function openImageEditor(imgElementId, index) {
-                                        const imgElement = document.getElementById(imgElementId);
-                                        if (!imgElement) return;
-
-                                        editorState.targetIndex = index;
-                                        editorState.originalSrc = imgElement.src;
-
-                                        // Initialize Elements
-                                        editorState.canvas = document.getElementById('editorCanvas');
-                                        editorState.ctx = editorState.canvas.getContext('2d');
-                                        editorState.image = document.getElementById('editorImage');
-
-                                        // Load Image onto Canvas
-                                        const img = new Image();
-                                        img.crossOrigin = "Anonymous";
-                                        img.onload = function () {
-                                            // Set Canvas Dimensions
-                                            editorState.canvas.width = img.width;
-                                            editorState.canvas.height = img.height;
-                                            editorState.ctx.drawImage(img, 0, 0);
-
-                                            // Set Editor Image Source (for Cropper)
-                                            editorState.image.src = editorState.originalSrc;
-
-                                            // Set Initial Width
-                                            document.getElementById('editorResizeW').value = img.width;
-
-                                            const modal = new bootstrap.Modal(document.getElementById('imageEditorModal'));
-                                            modal.show();
-
-                                            // Default to Blur Mode
-                                            document.getElementById('modeBlur').checked = true;
-                                            setEditorMode('blur');
-                                        };
-                                        img.src = editorState.originalSrc;
-                                    }
-
-                                    function setEditorMode(mode) {
-                                        editorState.mode = mode;
-                                        const container = document.getElementById('editorContainer');
-
-                                        if (mode === 'crop') {
-                                            editorState.canvas.style.display = 'none';
-                                            editorState.image.style.display = 'block';
-
-                                            // Sync Image from Canvas (in case it was blurred)
-                                            editorState.image.src = editorState.canvas.toDataURL();
-
-                                            if (editorState.cropper) editorState.cropper.destroy();
-                                            editorState.cropper = new Cropper(editorState.image, {
-                                                viewMode: 1,
-                                                autoCropArea: 0.8,
-                                            });
-                                        } else {
-                                            // Blur Mode
-                                            if (editorState.cropper) {
-                                                // Sync Canvas from Cropper (if it was cropped)
-                                                const croppedCanvas = editorState.cropper.getCroppedCanvas();
-                                                editorState.canvas.width = croppedCanvas.width;
-                                                editorState.canvas.height = croppedCanvas.height;
-                                                editorState.ctx.drawImage(croppedCanvas, 0, 0);
-
-                                                editorState.cropper.destroy();
-                                                editorState.cropper = null;
-                                            }
-
-                                            editorState.image.style.display = 'none';
-                                            editorState.canvas.style.display = 'block';
-                                        }
-                                    }
-
-                                    // Blur Logic (Snipping)
-                                    const canvas = document.getElementById('editorCanvas');
-                                    canvas.addEventListener('mousedown', (e) => {
-                                        if (editorState.mode !== 'blur') return;
-                                        const rect = canvas.getBoundingClientRect();
-                                        const scaleX = canvas.width / rect.width;
-                                        const scaleY = canvas.height / rect.height;
-                                        editorState.startX = (e.clientX - rect.left) * scaleX;
-                                        editorState.startY = (e.clientY - rect.top) * scaleY;
-                                        editorState.isDrawing = true;
-                                    });
-
-                                    canvas.addEventListener('mousemove', (e) => {
-                                        if (!editorState.isDrawing || editorState.mode !== 'blur') return;
-                                        // Optional: Draw visualization rectangle (requires overlay canvas or redraw)
-                                    });
-
-                                    canvas.addEventListener('mouseup', (e) => {
-                                        if (!editorState.isDrawing || editorState.mode !== 'blur') return;
-                                        const rect = canvas.getBoundingClientRect();
-                                        const scaleX = canvas.width / rect.width;
-                                        const scaleY = canvas.height / rect.height;
-                                        const endX = (e.clientX - rect.left) * scaleX;
-                                        const endY = (e.clientY - rect.top) * scaleY;
-
-                                        const w = endX - editorState.startX;
-                                        const h = endY - editorState.startY;
-
-                                        // Apply Blur
-                                        editorState.ctx.filter = 'blur(15px)';
-                                        editorState.ctx.drawImage(editorState.canvas,
-                                            editorState.startX, editorState.startY, w, h,
-                                            editorState.startX, editorState.startY, w, h
-                                        );
-                                        editorState.ctx.filter = 'none'; // Reset
-                                        editorState.isDrawing = false;
-                                    });
-
-                                    function resetEditor() {
-                                        if (confirm('Discard changes and reset image?')) {
-                                            const img = new Image();
-                                            img.onload = function () {
-                                                editorState.canvas.width = img.width;
-                                                editorState.canvas.height = img.height;
-                                                editorState.ctx.drawImage(img, 0, 0);
-                                                if (editorState.mode === 'crop') {
-                                                    setEditorMode('crop'); // Re-init
-                                                }
-                                            };
-                                            img.src = editorState.originalSrc;
-                                        }
-                                    }
-
-                                    function saveEditor() {
-                                        let finalCanvas;
-
-                                        if (editorState.mode === 'crop' && editorState.cropper) {
-                                            finalCanvas = editorState.cropper.getCroppedCanvas();
-                                        } else {
-                                            finalCanvas = editorState.canvas;
-                                        }
-
-                                        // Handle Resize Request
-                                        const targetW = parseInt(document.getElementById('editorResizeW').value);
-                                        if (targetW && targetW !== finalCanvas.width) {
-                                            const tempCanvas = document.createElement('canvas');
-                                            const scale = targetW / finalCanvas.width;
-                                            tempCanvas.width = targetW;
-                                            tempCanvas.height = finalCanvas.height * scale;
-                                            tempCanvas.getContext('2d').drawImage(finalCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
-                                            finalCanvas = tempCanvas;
-                                        }
-
-                                        // Convert to Blob and Save
-                                        finalCanvas.toBlob((blob) => {
-                                            // Use DataTransfer to simulate file input
-                                            const file = new File([blob], "edited_image.jpg", { type: "image/jpeg" });
-                                            const container = new DataTransfer();
-                                            container.items.add(file);
-
-                                            // Find and trigger the hidden replace input
-                                            const replaceInput = document.getElementById('replace_input_' + editorState.targetIndex);
-                                            if (replaceInput) {
-                                                replaceInput.files = container.files;
-                                                // Manually trigger the handler
-                                                handleImageReplace(replaceInput, editorState.targetIndex);
-
-                                                // Close Modal
-                                                bootstrap.Modal.getInstance(document.getElementById('imageEditorModal')).hide();
-                                            }
-                                        }, 'image/jpeg', 0.9);
-                                    }
-                                    // Global listener for input changes in the Edit Modal
-                                    const editModalEl = document.getElementById('editModal');
-                                    if (editModalEl) {
-                                        editModalEl.addEventListener('input', function (e) {
-                                            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
-                                                e.target.classList.add('is-edited', 'border-warning');
-
-                                                // Optional: Add edited badge if not present
-                                                const label = e.target.previousElementSibling;
-                                                if (label && label.classList.contains('form-label')) {
-                                                    if (!label.querySelector('.edited-badge')) {
-                                                        const badge = document.createElement('span');
-                                                        badge.className = 'badge bg-warning-subtle text-warning ms-1 edited-badge';
-                                                        badge.innerText = 'Edited';
-                                                        label.appendChild(badge);
-                                                    }
-                                                }
-                                            }
-                                        });
-                                        // Handle select specifically for change events
-                                        editModalEl.addEventListener('change', function (e) {
-                                            if (e.target.tagName === 'SELECT') {
-                                                // Logic is handled by 'input' event for modern browsers, but safety check:
-                                                e.target.classList.add('is-edited', 'border-warning');
-                                                const label = e.target.previousElementSibling;
-                                                if (label && label.classList.contains('form-label')) {
-                                                    if (!label.querySelector('.edited-badge')) {
-                                                        const badge = document.createElement('span');
-                                                        badge.className = 'badge bg-warning-subtle text-warning ms-1 edited-badge';
-                                                        badge.innerText = 'Edited';
-                                                        label.appendChild(badge);
-                                                    }
-                                                }
-                                            }
-                                        });
-                                    }
-                                </script>
+        function openEditModal(carId, details, customerPhone) {
+            const form = document.getElementById('editForm');
+            form.action = '{{ url("admin/listings/update-details") }}/' + carId;
+
+            // Reset "edited" states
+            document.querySelectorAll('.is-edited').forEach(el => el.classList.remove('is-edited', 'border-warning'));
+            document.querySelectorAll('.edited-badge').forEach(el => el.remove());
+
+            // Helper function to safely set value
+
+            function setValue(fieldId, value, isEdited = false) {
+                const field = document.getElementById(fieldId);
+                if (!field) return;
+
+                if (field.tagName === 'SELECT') {
+                    const options = Array.from(field.options);
+                    const matchedOption = options.find(opt =>
+                        opt.value.toLowerCase() === (value || '').toString().toLowerCase()
+                    );
+                    field.value = matchedOption ? matchedOption.value : '';
+                } else {
+                    field.value = value || '';
+                }
+
+                if (isEdited) {
+                    field.classList.add('is-edited', 'border-warning');
+                    // Add badge if not exists
+                    const label = field.previousElementSibling;
+                    if (label && label.classList.contains('form-label')) {
+                        if (!label.querySelector('.edited-badge')) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge bg-warning text-dark ms-2 edited-badge';
+                            badge.innerText = 'Edited';
+                            label.appendChild(badge);
+                        }
+                    }
+                }
+            }
+
+            // Extract nested data
+            const rcData = details.rc_data || details;
+            const userData = details.user_data || {};
+
+            // Smart Setter: Checks top-level details for override (edit)
+            function setValueSmart(fieldId, key, nestedObj, fallbackValue = null) {
+                let val;
+                let isEdited = false;
+
+                // Determine Original Value
+                let originalRaw = fallbackValue !== null ? fallbackValue : (nestedObj ? nestedObj[key] : '');
+                let originalVal = (originalRaw === null || originalRaw === undefined) ? '' : String(originalRaw).trim();
+
+                // Check if present in top-level details (override)
+                if (details && details.hasOwnProperty(key) && details[key] !== null) {
+                    val = details[key];
+
+                    let newRaw = val;
+                    let newVal = (newRaw === null || newRaw === undefined) ? '' : String(newRaw).trim();
+
+                    // Compare: Mark as edited ONLY if distinct from original (case-insensitive for robustness)
+                    if (newVal.toLowerCase() !== originalVal.toLowerCase()) {
+                        isEdited = true;
+                    }
+                } else {
+                    val = originalRaw;
+                    isEdited = false;
+                }
+                setValue(fieldId, val, isEdited);
+            }
+
+            // TAB 1: Basic Vehicle Info (from rc_data)
+            setValueSmart('edit_rcNumber', 'rcNumber', rcData);
+            setValueSmart('edit_regNo', 'regNo', rcData);
+            setValueSmart('edit_vehicleNumber', 'vehicleNumber', rcData);
+            setValueSmart('edit_manufacturer', 'vehicleManufacturerName', rcData);
+            setValueSmart('edit_model', 'model', rcData);
+            setValueSmart('edit_chassisNumber', 'chassis', rcData);
+            setValueSmart('edit_engineNumber', 'engine', rcData);
+            setValueSmart('edit_color', 'vehicleColour', rcData);
+            setValueSmart('edit_vehicleClass', 'class', rcData);
+            setValueSmart('edit_bodyType', 'bodyType', rcData);
+
+            // TAB 2: Registration & Status (from rc_data)
+            setValueSmart('edit_manufacturingDate', 'vehicleManufacturingMonthYear', rcData);
+            setValueSmart('edit_registrationDate', 'regDate', rcData);
+            setValueSmart('edit_rcExpiryDate', 'rcExpiryDate', rcData);
+            setValueSmart('edit_statusAsOn', 'statusAsOn', rcData);
+            setValueSmart('edit_registrationAuthority', 'regAuthority', rcData);
+            setValueSmart('edit_rcStatus', 'status', rcData);
+            setValueSmart('edit_vehicleCategory', 'vehicleCategory', rcData);
+            setValueSmart('edit_ownerCount', 'ownerCount', rcData);
+
+            // TAB 3: Owner Details (from rc_data + top-level city)
+            setValueSmart('edit_owner', 'owner', rcData);
+            setValueSmart('edit_ownerFatherName', 'ownerFatherName', rcData);
+
+            // Mobile Priority: details.mobileNumber > customerPhone > rcData.mobileNumber
+            let mobileFallback = customerPhone || (rcData ? rcData.mobileNumber : '');
+            setValueSmart('edit_mobileNumber', 'mobileNumber', rcData, mobileFallback);
+
+            setValueSmart('edit_presentAddress', 'presentAddress', rcData);
+            setValueSmart('edit_permanentAddress', 'permanentAddress', rcData);
+            setValueSmart('edit_city', 'city', details);
+
+            // TAB 4: Insurance & Tax (from rc_data)
+            setValueSmart('edit_vehicleInsuranceCompanyName', 'vehicleInsuranceCompanyName', rcData);
+            setValueSmart('edit_vehicleInsuranceUpto', 'vehicleInsuranceUpto', rcData);
+            setValueSmart('edit_vehicleInsurancePolicyNumber', 'vehicleInsurancePolicyNumber', rcData);
+            setValueSmart('edit_puccNumber', 'puccNumber', rcData);
+            setValueSmart('edit_puccUpto', 'puccUpto', rcData);
+            setValueSmart('edit_vehicleTaxUpto', 'vehicleTaxUpto', rcData);
+
+            // TAB 5: Technical Specifications (from rc_data)
+            setValueSmart('edit_fuelType', 'type', rcData);
+            setValueSmart('edit_normsType', 'normsType', rcData);
+            setValueSmart('edit_vehicleCubicCapacity', 'vehicleCubicCapacity', rcData);
+            setValueSmart('edit_vehicleCylindersNo', 'vehicleCylindersNo', rcData);
+            setValueSmart('edit_vehicleSeatCapacity', 'vehicleSeatCapacity', rcData);
+            setValueSmart('edit_vehicleSleeperCapacity', 'vehicleSleeperCapacity', rcData);
+            setValueSmart('edit_vehicleStandingCapacity', 'vehicleStandingCapacity', rcData);
+            setValueSmart('edit_grossVehicleWeight', 'grossVehicleWeight', rcData);
+            setValueSmart('edit_unladenWeight', 'unladenWeight', rcData);
+            setValueSmart('edit_wheelbase', 'wheelbase', rcData);
+            setValueSmart('edit_rcStandardCap', 'rcStandardCap', rcData);
+
+            // TAB 6: Permits & Compliance (from rc_data)
+            setValueSmart('edit_permitNumber', 'permitNumber', rcData);
+            setValueSmart('edit_permitType', 'permitType', rcData);
+            setValueSmart('edit_permitIssueDate', 'permitIssueDate', rcData);
+            setValueSmart('edit_permitValidFrom', 'permitValidFrom', rcData);
+            setValueSmart('edit_permitValidUpto', 'permitValidUpto', rcData);
+            setValueSmart('edit_nationalPermitNumber', 'nationalPermitNumber', rcData);
+            setValueSmart('edit_nationalPermitIssuedBy', 'nationalPermitIssuedBy', rcData);
+            setValueSmart('edit_nationalPermitUpto', 'nationalPermitUpto', rcData);
+            setValueSmart('edit_nonUseStatus', 'nonUseStatus', rcData);
+            setValueSmart('edit_nonUseFrom', 'nonUseFrom', rcData);
+            setValueSmart('edit_nonUseTo', 'nonUseTo', rcData);
+            setValueSmart('edit_isCommercial', 'isCommercial', rcData);
+            setValueSmart('edit_blacklistStatus', 'blacklistStatus', rcData);
+
+            // TAB 7: Finance & NOC (from rc_data)
+            setValueSmart('edit_rcFinancer', 'rcFinancer', rcData);
+            setValueSmart('edit_financed', 'financed', rcData);
+            setValueSmart('edit_nocDetails', 'nocDetails', rcData);
+
+            // TAB 8: Condition & Pricing (from user_data + top-level price)
+            setValueSmart('edit_kmDriven', 'kmDriven', userData);
+            setValueSmart('edit_expectedPrice', 'expectedPrice', userData);
+            setValue('edit_price', details.price); // top level
+            setValueSmart('edit_conditionNotes', 'conditionNotes', userData);
+
+            // TAB 9: Images
+            const imagesContainer = document.getElementById('currentImagesContainer');
+            if (imagesContainer) {
+                imagesContainer.innerHTML = '';
+
+                // Get the specific cover image path from details
+                const coverImagePath = details.cover_image || '';
+
+                if (details.images && details.images.length > 0) {
+                    details.images.forEach((img, index) => {
+                        // img is object {path: "...", url: "tempUrl"}
+
+                        // Check if this image is the cover image
+                        const isCover = img.path === coverImagePath;
+                        const checkedAttr = isCover ? 'checked' : '';
+                        const borderClass = isCover ? 'border-primary border-3' : 'border';
+
+                        const col = document.createElement('div');
+                        col.className = 'col-md-3 col-sm-6 existing-image';
+                        col.innerHTML = `
+                                                                                                                                <div class="card h-100 ${borderClass} position-relative">
+                                                                                                                                    ${isCover ? '<span class="position-absolute top-0 start-0 badge bg-primary m-1">Cover</span>' : ''}
+                                                                                                                                    <img src="${img.url}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="Car Image" id="preview_img_${index}">
+                                                                                                                                    <div class="card-body p-2 text-center bg-light">
+
+                                                                                                                                        <!-- NEW: Radio Button -->
+                                                                                                                                        <div class="form-check mb-2 text-start">
+                                                                                                                                            <input class="form-check-input" type="radio" name="cover_image" 
+                                                                                                                                                id="cover_radio_${index}" value="${img.path}" ${checkedAttr}
+                                                                                                                                                onchange="highlightCoverImage(this)">
+                                                                                                                                            <label class="form-check-label small" for="cover_radio_${index}">
+                                                                                                                                                Set as Cover
+                                                                                                                                            </label>
+                                                                                                                                        </div>
+
+                                                                                                                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                                                                            <div class="form-check form-check-inline m-0">
+                                                                                                                                                <input class="form-check-input" type="checkbox" name="keep_images[]"
+                                                                                                                                                    value="${img.path}" id="img_keep_${index}" checked>
+                                                                                                                                                <label class="form-check-label text-success fw-bold" for="img_keep_${index}" id="label_keep_${index}">
+                                                                                                                                                    Keep
+                                                                                                                                                </label>
+                                                                                                                                            </div>
+                                                                                                                                            <div class="d-flex gap-1">
+                                                                                                                                                <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                                                                                                                    onclick="openImageEditor('preview_img_${index}', '${index}')" title="Edit (Snip/Crop)">
+                                                                                                                                                    <i class="ri-pencil-line"></i>
+                                                                                                                                                </button>
+                                                                                                                                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('replace_input_${index}').click()" title="Replace">
+                                                                                                                                                    <i class="ri-refresh-line"></i>
+                                                                                                                                                </button>
+                                                                                                                                            </div>
+                                                                                                                                        </div>
+                                                                                                                                        <input type="file" name="images[]" id="replace_input_${index}" class="d-none" 
+                                                                                                                                            accept="image/jpeg,image/png,image/gif" 
+                                                                                                                                            onchange="handleImageReplace(this, '${index}')">
+                                                                                                                                        <span class="badge bg-warning text-dark d-none" id="replaced_badge_${index}">Replaced</span>
+                                                                                                                                    </div>
+                                                                                                                                </div>
+                                                                                                                            `;
+                        imagesContainer.appendChild(col);
+                    });
+                }
+                else {
+                    imagesContainer.innerHTML = '<div class="col-12 text-center text-muted p-3 bg-light rounded no-images-placeholder">No images available</div>';
+                }
+            }
+
+            // Clear new images input
+            const newImagesInput = document.getElementById('newImages');
+            if (newImagesInput) newImagesInput.value = '';
+            // No separate preview container to clear anymore
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('editModal'));
+            modal.show();
+        }
+
+        // Handle individual image replacement
+        function handleImageReplace(input, index) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    // Update preview
+                    document.getElementById(`preview_img_${index}`).src = e.target.result;
+
+                    // Uncheck "Keep" (so old one is deleted)
+                    const keepCheckbox = document.getElementById(`img_keep_${index}`);
+                    keepCheckbox.checked = false;
+                    keepCheckbox.style.display = 'none'; // Hide it
+
+                    document.getElementById(`label_keep_${index}`).style.display = 'none';
+
+                    // Show "Replaced" badge
+                    document.getElementById(`replaced_badge_${index}`).classList.remove('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Preview newly selected images - merged into main grid
+        document.getElementById('newImages')?.addEventListener('change', function (e) {
+            const container = document.getElementById('currentImagesContainer');
+
+            // Remove existing "New" previews
+            const newPreviews = container.querySelectorAll('.new-image-preview');
+            newPreviews.forEach(el => el.remove());
+
+            // Remove "No images available" placeholder if it exists
+            const placeholder = container.querySelector('.no-images-placeholder');
+            if (placeholder) {
+                placeholder.remove();
+            }
+
+            if (this.files && this.files.length > 0) {
+                Array.from(this.files).forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-3 col-sm-6 new-image-preview';
+                        col.innerHTML = `
+                                                                                                                                <div class="card h-100 border border-success">
+                                                                                                                                    <img src="${e.target.result}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="New Image">
+                                                                                                                                    <div class="card-body p-1 text-center bg-success-subtle">
+                                                                                                                                        <small class="text-success fw-bold">New</small>
+                                                                                                                                    </div>
+                                                                                                                                </div>
+                                                                                                                            `;
+                        container.appendChild(col);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                // If container became empty (and no existing images), show placeholder
+                if (container.children.length === 0) {
+                    container.innerHTML = '<div class="col-12 text-center text-muted p-3 bg-light rounded no-images-placeholder">No images available</div>';
+                }
+            }
+        });
+        // Status Change Modal Functions
+        function openStatusModal(carId, newStatus, currentStatus) {
+            if (!newStatus) return;
+
+            // Reset the dropdown
+            event.target.value = '';
+
+            // Set form action
+            const form = document.getElementById('statusForm');
+            form.action = '{{ url("admin/listings/update-status-reason") }}/' + carId;
+
+            // Set status value
+            document.getElementById('status_value').value = newStatus;
+
+            // Update status text
+            const statusTexts = {
+                'pending': 'Pending',
+                'approved': 'Approved',
+                'rejected': 'Rejected'
+            };
+            document.getElementById('newStatusText').textContent = statusTexts[newStatus];
+
+            // Change alert color based on status
+            const alertBox = document.getElementById('statusChangeInfo');
+            alertBox.className = 'alert';
+            if (newStatus === 'approved') {
+                alertBox.classList.add('alert-success');
+            } else if (newStatus === 'rejected') {
+                alertBox.classList.add('alert-danger');
+            } else {
+                alertBox.classList.add('alert-warning');
+            }
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('statusModal'));
+            modal.show();
+        }
+        // Delete Car Function
+        function deleteCar(carId) {
+            if (confirm('Are you sure you want to delete this car listing? This action cannot be undone.')) {
+                fetch(`/admin/listings/${carId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            alert(data.message);
+                            window.location.reload();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Failed to delete the car listing. Please try again.');
+                    });
+            }
+        }
+
+        // Reset forms when modals are closed
+        document.getElementById('editModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('editForm').reset();
+        });
+        document.getElementById('statusModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('statusForm').reset();
+        });
+    </script>
+
+    <!-- Cropper.js Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <!-- Image Editor Modal -->
+    <div class="modal fade" id="imageEditorModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Image Editor (Snipping Mode)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center bg-dark p-0 position-relative" style="height: 70vh; overflow: hidden;">
+                    <div class="d-flex justify-content-center align-items-center h-100" id="editorContainer">
+                        <!-- Image for Cropping -->
+                        <img id="editorImage" src="" style="max-height: 100%; max-width: 100%; display: none;">
+                        <!-- Canvas for Blurring -->
+                        <canvas id="editorCanvas" style="max-height: 100%; max-width: 100%; cursor: crosshair;"></canvas>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between bg-light">
+                    <div class="d-flex gap-2">
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" name="editorMode" id="modeBlur" autocomplete="off" checked
+                                onchange="setEditorMode('blur')">
+                            <label class="btn btn-outline-warning" for="modeBlur"><i class="ri-drop-line"></i> Blur
+                                (Snip)</label>
+
+                            <input type="radio" class="btn-check" name="editorMode" id="modeCrop" autocomplete="off"
+                                onchange="setEditorMode('crop')">
+                            <label class="btn btn-outline-success" for="modeCrop"><i class="ri-crop-line"></i> Crop</label>
+                        </div>
+                        <div class="input-group input-group-sm align-items-center" style="width: 130px;">
+                            <span class="input-group-text">W</span>
+                            <input type="number" id="editorResizeW" class="form-control" placeholder="Width">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary" onclick="resetEditor()">Reset</button>
+                        <button type="button" class="btn btn-primary" onclick="saveEditor()">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editorState = {
+            targetIndex: null,
+            originalSrc: null,
+            cropper: null,
+            mode: 'blur',
+            canvas: null,
+            ctx: null,
+            image: null,
+            isDrawing: false,
+            startX: 0,
+            startY: 0
+        };
+
+        function openImageEditor(imgElementId, index) {
+            const imgElement = document.getElementById(imgElementId);
+            if (!imgElement) return;
+
+            editorState.targetIndex = index;
+            editorState.originalSrc = imgElement.src;
+
+            // Initialize Elements
+            editorState.canvas = document.getElementById('editorCanvas');
+            editorState.ctx = editorState.canvas.getContext('2d');
+            editorState.image = document.getElementById('editorImage');
+
+            // Load Image onto Canvas
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = function () {
+                // Set Canvas Dimensions
+                editorState.canvas.width = img.width;
+                editorState.canvas.height = img.height;
+                editorState.ctx.drawImage(img, 0, 0);
+
+                // Set Editor Image Source (for Cropper)
+                editorState.image.src = editorState.originalSrc;
+
+                // Set Initial Width
+                document.getElementById('editorResizeW').value = img.width;
+
+                const modal = new bootstrap.Modal(document.getElementById('imageEditorModal'));
+                modal.show();
+
+                // Default to Blur Mode
+                document.getElementById('modeBlur').checked = true;
+                setEditorMode('blur');
+            };
+            img.src = editorState.originalSrc;
+        }
+
+        function setEditorMode(mode) {
+            editorState.mode = mode;
+            const container = document.getElementById('editorContainer');
+
+            if (mode === 'crop') {
+                editorState.canvas.style.display = 'none';
+                editorState.image.style.display = 'block';
+
+                // Sync Image from Canvas (in case it was blurred)
+                editorState.image.src = editorState.canvas.toDataURL();
+
+                if (editorState.cropper) editorState.cropper.destroy();
+                editorState.cropper = new Cropper(editorState.image, {
+                    viewMode: 1,
+                    autoCropArea: 0.8,
+                });
+            } else {
+                // Blur Mode
+                if (editorState.cropper) {
+                    // Sync Canvas from Cropper (if it was cropped)
+                    const croppedCanvas = editorState.cropper.getCroppedCanvas();
+                    editorState.canvas.width = croppedCanvas.width;
+                    editorState.canvas.height = croppedCanvas.height;
+                    editorState.ctx.drawImage(croppedCanvas, 0, 0);
+
+                    editorState.cropper.destroy();
+                    editorState.cropper = null;
+                }
+
+                editorState.image.style.display = 'none';
+                editorState.canvas.style.display = 'block';
+            }
+        }
+
+        // Blur Logic (Snipping)
+        const canvas = document.getElementById('editorCanvas');
+        canvas.addEventListener('mousedown', (e) => {
+            if (editorState.mode !== 'blur') return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            editorState.startX = (e.clientX - rect.left) * scaleX;
+            editorState.startY = (e.clientY - rect.top) * scaleY;
+            editorState.isDrawing = true;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!editorState.isDrawing || editorState.mode !== 'blur') return;
+            // Optional: Draw visualization rectangle (requires overlay canvas or redraw)
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (!editorState.isDrawing || editorState.mode !== 'blur') return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const endX = (e.clientX - rect.left) * scaleX;
+            const endY = (e.clientY - rect.top) * scaleY;
+
+            const w = endX - editorState.startX;
+            const h = endY - editorState.startY;
+
+            // Apply Blur
+            editorState.ctx.filter = 'blur(15px)';
+            editorState.ctx.drawImage(editorState.canvas,
+                editorState.startX, editorState.startY, w, h,
+                editorState.startX, editorState.startY, w, h
+            );
+            editorState.ctx.filter = 'none'; // Reset
+            editorState.isDrawing = false;
+        });
+
+        function resetEditor() {
+            if (confirm('Discard changes and reset image?')) {
+                const img = new Image();
+                img.onload = function () {
+                    editorState.canvas.width = img.width;
+                    editorState.canvas.height = img.height;
+                    editorState.ctx.drawImage(img, 0, 0);
+                    if (editorState.mode === 'crop') {
+                        setEditorMode('crop'); // Re-init
+                    }
+                };
+                img.src = editorState.originalSrc;
+            }
+        }
+
+        function saveEditor() {
+            let finalCanvas;
+
+            if (editorState.mode === 'crop' && editorState.cropper) {
+                finalCanvas = editorState.cropper.getCroppedCanvas();
+            } else {
+                finalCanvas = editorState.canvas;
+            }
+
+            // Handle Resize Request
+            const targetW = parseInt(document.getElementById('editorResizeW').value);
+            if (targetW && targetW !== finalCanvas.width) {
+                const tempCanvas = document.createElement('canvas');
+                const scale = targetW / finalCanvas.width;
+                tempCanvas.width = targetW;
+                tempCanvas.height = finalCanvas.height * scale;
+                tempCanvas.getContext('2d').drawImage(finalCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+                finalCanvas = tempCanvas;
+            }
+
+            // Convert to Blob and Save
+            finalCanvas.toBlob((blob) => {
+                // Use DataTransfer to simulate file input
+                const file = new File([blob], "edited_image.jpg", { type: "image/jpeg" });
+                const container = new DataTransfer();
+                container.items.add(file);
+
+                // Find and trigger the hidden replace input
+                const replaceInput = document.getElementById('replace_input_' + editorState.targetIndex);
+                if (replaceInput) {
+                    replaceInput.files = container.files;
+                    // Manually trigger the handler
+                    handleImageReplace(replaceInput, editorState.targetIndex);
+
+                    // Close Modal
+                    bootstrap.Modal.getInstance(document.getElementById('imageEditorModal')).hide();
+                }
+            }, 'image/jpeg', 0.9);
+        }
+        // Global listener for input changes in the Edit Modal
+        const editModalEl = document.getElementById('editModal');
+        if (editModalEl) {
+            editModalEl.addEventListener('input', function (e) {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+                    e.target.classList.add('is-edited', 'border-warning');
+
+                    // Optional: Add edited badge if not present
+                    const label = e.target.previousElementSibling;
+                    if (label && label.classList.contains('form-label')) {
+                        if (!label.querySelector('.edited-badge')) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge bg-warning-subtle text-warning ms-1 edited-badge';
+                            badge.innerText = 'Edited';
+                            label.appendChild(badge);
+                        }
+                    }
+                }
+            });
+            // Handle select specifically for change events
+            editModalEl.addEventListener('change', function (e) {
+                if (e.target.tagName === 'SELECT') {
+                    // Logic is handled by 'input' event for modern browsers, but safety check:
+                    e.target.classList.add('is-edited', 'border-warning');
+                    const label = e.target.previousElementSibling;
+                    if (label && label.classList.contains('form-label')) {
+                        if (!label.querySelector('.edited-badge')) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge bg-warning-subtle text-warning ms-1 edited-badge';
+                            badge.innerText = 'Edited';
+                            label.appendChild(badge);
+                        }
+                    }
+                }
+            });
+        }
+
+        function highlightCoverImage(radioInput) {
+            // Remove highlight from all cards
+            document.querySelectorAll('.existing-image .card').forEach(card => {
+                card.classList.remove('border-primary', 'border-3');
+                card.classList.add('border');
+
+                // Remove badge if exists
+                const badge = card.querySelector('.badge.bg-primary');
+                if (badge && badge.innerText === 'Cover') badge.remove();
+            });
+
+            // Add highlight to selected card
+            const card = radioInput.closest('.card');
+            if (card) {
+                card.classList.remove('border');
+                card.classList.add('border-primary', 'border-3');
+
+                // Add badge
+                if (!card.querySelector('.badge.bg-primary')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'position-absolute top-0 start-0 badge bg-primary m-1';
+                    badge.innerText = 'Cover';
+                    card.prepend(badge);
+                }
+            }
+        }
+
+        function openInterestedUsersModal(carId) {
+            const modalElement = document.getElementById('interestedUsersModal');
+            const modal = new bootstrap.Modal(modalElement);
+            const tableBody = document.getElementById('interestedUsersTableBody');
+
+            // Show loading state
+            tableBody.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
+
+            modal.show();
+
+            // Fetch Data from API - No Auth Header Needed
+            fetch(`/api/admin/cars/${carId}/interested-users`)
+                .then(response => response.json())
+                .then(res => {
+                    tableBody.innerHTML = ''; // Clear loading
+
+                    if (res.data && res.data.length > 0) {
+                        res.data.forEach(user => {
+                            const badgeClass = user.type === 'Wishlist' ? 'bg-info' : 'bg-success';
+                            const row = `
+                                <tr>
+                                    <td><span class="badge ${badgeClass}">${user.type}</span></td>
+                                    <td>${user.name}</td>
+                                    <td>${user.contact}</td>
+                                    <td>${user.date}</td>
+                                    <td>${user.offer}</td>
+                                </tr>
+                            `;
+                            tableBody.insertAdjacentHTML('beforeend', row);
+                        });
+                    } else {
+                        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No interested users found.</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching interested users:', error);
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Failed to load data.</td></tr>';
+                });
+        }
+
+
+    </script>
 @endsection

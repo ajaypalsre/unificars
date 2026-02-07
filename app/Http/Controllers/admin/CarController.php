@@ -74,8 +74,9 @@ class CarController extends Controller
     {
         $request->validate([
             'details' => 'nullable|array',
+            'cover_image' => 'nullable|string',
             'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:5120', // Extended max size to 5MB
+            'images.*' => 'image|mimes:jpeg,jpg,png,gif|max:5120',
             'keep_images' => 'nullable|array',
         ]);
         $car = Car::findOrFail($id);
@@ -111,7 +112,14 @@ class CarController extends Controller
             }
         }
 
-        $car->images = array_values($finalImages); // Re-index array
+        $car->images = array_values($finalImages);
+        // Update cover image if provided
+        if ($request->has('cover_image')) {
+            $details = $car->details ?? [];
+            $details['cover_image'] = $request->cover_image;
+            $car->details = $details;
+        }
+
         $car->save();
 
         return redirect()->back()->with('success', 'Car details updated successfully.');
@@ -173,7 +181,7 @@ class CarController extends Controller
     public function store(Request $request)
     {
         // Increase execution time limit for handling multiple large image uploads
-        set_time_limit(300); 
+        set_time_limit(300);
 
         $request->validate([
             'images' => 'required|array|min:1|max:15',
@@ -367,5 +375,48 @@ class CarController extends Controller
             'is_sold' => $car->is_sold
         ], 200);
     }
+
+        /**
+     * Get users interested in a specific car (Wishlist + Leads).
+     */
+    public function getInterestedUsers($id)
+    {
+        // 1. Fetch Wishlists (Users who favorited the car)
+        $wishlists = \App\Models\Wishlist::with('customer')
+            ->where('car_id', $id)
+            ->get()
+            ->map(function ($wishlist) {
+                return [
+                    'type' => 'Wishlist',
+                    'name' => $wishlist->customer->name ?? 'N/A', // Using customer relationship
+                    'contact' => $wishlist->customer->phone ?? 'N/A',
+                    'date' => $wishlist->created_at->format('d M Y, h:i A'),
+                    'offer' => '-',
+                ];
+            });
+
+        // 2. Fetch Car Leads (Users who inquired about the car)
+        $leads = \App\Models\CarLead::where('car_id', $id)
+            ->get()
+            ->map(function ($lead) {
+                return [
+                    'type' => 'Inquiry Lead',
+                    'name' => $lead->name ?? 'N/A',
+                    'contact' => $lead->mobile ?? 'N/A',
+                    'date' => $lead->created_at->format('d M Y, h:i A'),
+                    'offer' => '₹' . number_format($lead->make_your_offer ?? 0),
+                ];
+            });
+
+        // 3. Merge and Sort (Newest first)
+        $data = $wishlists->merge($leads)->sortByDesc('date')->values();
+
+        return response()->json([
+            'code' => 200,
+            'message' => 'Interested users retrieved successfully',
+            'data' => $data
+        ]);
+    }
+
 
 }

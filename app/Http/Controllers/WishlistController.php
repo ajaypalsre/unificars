@@ -91,6 +91,26 @@ class WishlistController extends Controller
                 );
             });
 
+            // Fetch Cover Image
+            $coverImage = isset($car->details['cover_image']) ? $car->details['cover_image'] : null;
+            $coverImageUrl = null;
+
+            if ($coverImage) {
+                $coverImage = trim(urldecode($coverImage));
+                if (!str_starts_with($coverImage, 'cars/')) {
+                    $coverImage = 'cars/' . basename($coverImage);
+                }
+                $coverImageUrl = Storage::disk('s3')->temporaryUrl(
+                    $coverImage,
+                    now()->addMinutes(2),
+                    [
+                        'ResponseContentDisposition' => 'inline',
+                        'Cache-Control' => 'no-store'
+                    ]
+                );
+            }
+            $car->cover_image = $coverImageUrl;
+
 
             return [
                 'wishlist_id' => $wishlist->id,
@@ -157,6 +177,26 @@ class WishlistController extends Controller
                     ]
                 );
             });
+
+            // Fetch Cover Image
+            $coverImage = isset($car->details['cover_image']) ? $car->details['cover_image'] : null;
+            $coverImageUrl = null;
+
+            if ($coverImage) {
+                $coverImage = trim(urldecode($coverImage));
+                if (!str_starts_with($coverImage, 'cars/')) {
+                    $coverImage = 'cars/' . basename($coverImage);
+                }
+                $coverImageUrl = Storage::disk('s3')->temporaryUrl(
+                    $coverImage,
+                    now()->addMinutes(2),
+                    [
+                        'ResponseContentDisposition' => 'inline',
+                        'Cache-Control' => 'no-store'
+                    ]
+                );
+            }
+            $car->cover_image = $coverImageUrl;
 
             return [
                 'wishlist_id' => $wishlist->id,
