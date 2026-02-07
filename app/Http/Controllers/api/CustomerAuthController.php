@@ -47,6 +47,7 @@ class CustomerAuthController extends Controller
         if ($response) {
             return response()->json([
                 'code' => 200,
+                'otp' => $otp,
                 'message' => 'OTP sent successfully',
                 'is_new_customer' => $customer->wasRecentlyCreated
             ]);

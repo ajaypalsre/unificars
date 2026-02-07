@@ -54,6 +54,7 @@ class RcVerificationController extends Controller
         if ($response) {
             return response()->json([
                 'status' => true,
+                'otp' => $otp,
                 'message' => 'OTP sent successfully',
                 'is_new_customer' => $customer->wasRecentlyCreated
             ]);
