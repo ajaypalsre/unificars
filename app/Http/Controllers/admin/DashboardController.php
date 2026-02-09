@@ -22,7 +22,7 @@ class DashboardController extends Controller
 {
     use DataTrait;
     // index function
-    public  function index()
+    public function index()
     {
 
         $data['teamsroles'] = $this->getRolesCount();
@@ -36,26 +36,26 @@ class DashboardController extends Controller
             ->distinct('lead_id')
             ->count('lead_id');
 
-        if(in_array(getlogindetail('role'),['Manager','Customer Associate','Customer Executive' ,'Retail Associate','Drm'])){
-                $missedCount =0;
-                $userphone =  DB::table('users')->where('id',getlogindetail('id'))->first();
-                $userPhoneNumber  =  $userphone->phone;
-                $missedcalls= DB::table('messed_calls')->whereDate('created_at',now())->get();
-                if(!empty($missedcalls)){
-                    foreach($missedcalls as $listing){
-                        $decodedJson = json_decode($listing->json_data);
-                        if(isset($decodedJson->missed_agent)){
-                        if($decodedJson->missed_agent[0]->number =='91'.$userPhoneNumber){
+        if (in_array(getlogindetail('role'), ['Manager', 'Customer Associate', 'Customer Executive', 'Retail Associate', 'Drm'])) {
+            $missedCount = 0;
+            $userphone = DB::table('users')->where('id', getlogindetail('id'))->first();
+            $userPhoneNumber = $userphone->phone;
+            $missedcalls = DB::table('messed_calls')->whereDate('created_at', now())->get();
+            if (!empty($missedcalls)) {
+                foreach ($missedcalls as $listing) {
+                    $decodedJson = json_decode($listing->json_data);
+                    if (isset($decodedJson->missed_agent)) {
+                        if ($decodedJson->missed_agent[0]->number == '91' . $userPhoneNumber) {
                             $missedCount++;
                         }
                     }
-                    }
                 }
+            }
 
-                $data['missedcalls'] =$missedCount;
+            $data['missedcalls'] = $missedCount;
 
-        }else{
-            $data['missedcalls']  = DB::table('messed_calls')->whereDate('created_at',now())->count();
+        } else {
+            $data['missedcalls'] = DB::table('messed_calls')->whereDate('created_at', now())->count();
 
         }
 
@@ -76,9 +76,9 @@ class DashboardController extends Controller
         $data['pdrealseddate'] = DB::table('vahaan_details')->join('leads', 'leads.id', 'vahaan_details.lead_id')->where('leads.branch_id', getlogindetail('branch_id'))->whereDate('pdrealseddate', now())->select('id')->count();
         $data['leads'] = $this->getCount1(new Lead);
         $data['declinedLeads'] = $this->getCount1(new Lead, 'status', 'declined');
-        $getinspectedCount  = DB::table('inspect_details')->count();
+        $getinspectedCount = DB::table('inspect_details')->count();
         $inspectionCount = DB::table('leads')->where('status', 'inspection')->count();
-        $data['inspectionleads']  = $getinspectedCount + $inspectionCount;
+        $data['inspectionleads'] = $getinspectedCount + $inspectionCount;
         $this->getCount1(new Lead, 'status', 'inspection');
         $data['inspectedleads'] = $getinspectedCount;
         $data['sellleads'] = DB::table('leads')->whereDate('created_at', now())->where('request_for', 'Sell')->count();
@@ -115,13 +115,13 @@ class DashboardController extends Controller
         $data['allcustomerdeals'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify', '!=', '0')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
 
 
-        $data['releasedtokenrequest'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify',  '1')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
-        $data['releasedtoken'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify',  '2')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
+        $data['releasedtokenrequest'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify', '1')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
+        $data['releasedtoken'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify', '2')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
 
-        $data['requestforremainingamounclients'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify',  '3')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
+        $data['requestforremainingamounclients'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify', '3')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
 
 
-        $data['releasedclientpayment'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify',  '4')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
+        $data['releasedclientpayment'] = DB::table('vehiclechallan')->join('users', 'vehiclechallan.token_raised_by', '=', 'users.id')->join('leads', 'leads.id', 'vehiclechallan.lead_id')->where('vehiclechallan.notify', '4')->select('vehiclechallan.*', 'leads.unique_id', 'users.name')->count();
 
 
 
@@ -133,6 +133,103 @@ class DashboardController extends Controller
 
 
 
+
+    public function carStats(Request $request)
+    {
+        $query = Car::query();
+
+        // Search functionality
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('details->regNo', 'LIKE', "%{$search}%")
+                    ->orWhere('details->rc_data->regNo', 'LIKE', "%{$search}%")
+                    ->orWhere('details->model', 'LIKE', "%{$search}%")
+                    ->orWhere('details->rc_data->model', 'LIKE', "%{$search}%")
+                    ->orWhere('details->rc_data->vehicleManufacturerName', 'LIKE', "%{$search}%")
+                    ->orWhereHas('customer', function ($cq) use ($search) {
+                        $cq->where('name', 'LIKE', "%{$search}%")
+                            ->orWhere('phone', 'LIKE', "%{$search}%");
+                    });
+            });
+        }
+
+        // Date Filter
+        if ($request->has('start_date') && !empty($request->start_date)) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+        if ($request->has('end_date') && !empty($request->end_date)) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        // Stats based on the (possibly filtered) query
+        $total_cars = (clone $query)->count();
+        $sold_cars = (clone $query)->where('is_sold', 1)->count();
+        $active_cars = (clone $query)->where('status', 'approved')->where(function ($q) {
+            $q->where('is_sold', 0)->orWhereNull('is_sold');
+        })->count();
+        $pending_cars = (clone $query)->where('status', 'pending')->where(function ($q) {
+            $q->where('is_sold', 0)->orWhereNull('is_sold');
+        })->count();
+        $rejected_cars = (clone $query)->where('status', 'rejected')->where(function ($q) {
+            $q->where('is_sold', 0)->orWhereNull('is_sold');
+        })->count();
+
+        // Independent Global Stats
+        $total_leads = \App\Models\CarLead::count();
+        $total_wishlists = \App\Models\Wishlist::count();
+
+        // Customer Stats (Global)
+        $recurring_customers = \App\Models\Customer::has('cars', '>', 1)->count();
+        $loyal_customers = \App\Models\Customer::withCount('cars')->orderByDesc('cars_count')->take(5)->get();
+
+        // Monthly Sales Data (Filtered)
+        $monthlySales = (clone $query)->where('is_sold', 1)
+            ->whereNotNull('sold_at')
+            ->selectRaw('MONTH(sold_at) as month, COUNT(*) as count')
+            ->whereYear('sold_at', date('Y'))
+            ->groupBy('month')
+            ->orderBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        $months = [];
+        $salesCounts = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $months[] = date('M', mktime(0, 0, 0, $i, 1));
+            $salesCounts[] = $monthlySales[$i] ?? 0;
+        }
+
+        // Recent Cars (Filtered) with Pagination
+        $recent_cars = (clone $query)->with('customer')->orderByDesc('created_at')->paginate(10);
+
+        // Transform images for recent cars (S3 URLs)
+        $recent_cars->getCollection()->transform(function ($car) {
+            if ($car->images && is_array($car->images)) {
+                $car->images = collect($car->images)->map(function ($img) {
+                    // Check if $img is already an array/object or just a string path
+                    $path = is_array($img) ? ($img['path'] ?? $img) : $img;
+                    return \Illuminate\Support\Facades\Storage::disk('s3')->temporaryUrl($path, now()->addMinutes(60));
+                })->toArray();
+            }
+            return $car;
+        });
+
+        return view('admin.car_stats', compact(
+            'total_cars',
+            'sold_cars',
+            'total_leads',
+            'total_wishlists',
+            'active_cars',
+            'pending_cars',
+            'rejected_cars',
+            'recurring_customers',
+            'loyal_customers',
+            'months',
+            'salesCounts',
+            'recent_cars'
+        ));
+    }
 
     public static function change_password()
     {
@@ -182,22 +279,22 @@ class DashboardController extends Controller
     }
 
 
-//     public function adminIndex()
+    //     public function adminIndex()
 // {
 //     $cars = Car::with('customer')
 //         ->orderByDesc('id')
 //         ->get()
 //         ->map(function ($car) {
 
-//             $car->images = collect($car->images ?? [])->map(function ($img) {
+    //             $car->images = collect($car->images ?? [])->map(function ($img) {
 
-//                 $img = trim(urldecode($img));
+    //                 $img = trim(urldecode($img));
 
-//                 if (!str_starts_with($img, 'cars/')) {
+    //                 if (!str_starts_with($img, 'cars/')) {
 //                     $img = 'cars/' . basename($img);
 //                 }
 
-//                 return Storage::disk('s3')->temporaryUrl(
+    //                 return Storage::disk('s3')->temporaryUrl(
 //                     $img,
 //                     now()->addMinutes(2),
 //                     [
@@ -207,15 +304,15 @@ class DashboardController extends Controller
 //                 );
 //             });
 
-//             return $car;
+    //             return $car;
 //         });
 
-//     // same as API response fields
+    //     // same as API response fields
 //     $success = true;
 //     $count   = $cars->count();
 //     $cardata    = $cars;
 
-//     // ✅ Send everything to Blade
+    //     // ✅ Send everything to Blade
 //     return view('admin.dashboard', compact('success', 'count', 'cardata'));
 // }
 

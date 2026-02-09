@@ -79,6 +79,7 @@ Route::post('/adminveriifyotp', [IndexController::class, 'adminveriifyotp']);
 Route::get('/admins', [IndexController::class, 'index']);
 Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/car-stats', [DashboardController::class, 'carStats'])->name('admin.car_stats');
     Route::get('/analysis/dashboard', [AnalysisController::class, 'index'])->name('admin.analysis.dashboard');
     Route::get('/analysis/customers', [AnalysisController::class, 'customers'])->name('admin.analysis.customers');
     Route::get('/analysis/customers/{id}', [AnalysisController::class, 'customerDetail'])->name('admin.analysis.customer_detail');

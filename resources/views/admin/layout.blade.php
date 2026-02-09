@@ -144,7 +144,7 @@
 
 
                                 </ul>
-                                @if( getlogindetail('role')=='Drm' || getlogindetail('role')=='admin' || getlogindetail('role')=='Subadmin'||getlogindetail('role')=='Retail Associates' || getlogindetail('role')=='Drm Manager'  ||getlogindetail('role')=='Manager' )
+                                @if( getlogindetail('role')=='Drm' || getlogindetail('role')=='admin' || getlogindetail('role')=='Subadmin'||getlogindetail('role')=='Retail Associates' || getlogindetail('role')=='Drm Manager' ||getlogindetail('role')=='Manager' )
 
                                 <div class="tab-content" id="notificationItemsTabContent">
                                     <div class="tab-pane fade show active py-2 ps-2" id="all-noti-tab" role="tabpanel">
@@ -320,15 +320,15 @@
                             <a class="nav-link menu-link @yield('dashboard')" href="{{ url('admin/missedcalls') }}">
                                 <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Missed Calls</span>
                                 @if(getmissedcalls() > 0)
-                                            <span class="badge badge-pill bg-danger">{{ getmissedcalls() }}</span>
-                                            @endif
+                                <span class="badge badge-pill bg-danger">{{ getmissedcalls() }}</span>
+                                @endif
                             </a>
                         </li>
                         @switch(getlogindetail('role'))
                         @case('admin')
                         @case('Senior Manager')
                         @case('subadmin')
-                      
+
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#users" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands" @yield('dashboard')>
                                 <i class="ri-layout-3-line"></i> <span data-key="t-layouts">MIS</span>
@@ -340,7 +340,7 @@
                                     </li>
                                 </ul>
 
-                                 <ul class="nav nav-sm flex-column">
+                                <ul class="nav nav-sm flex-column">
                                     <li class="nav-item ">
                                         <a href="{{ url('admin/mis');}}" class="nav-link @yield('roles')" data-key="t-horizontal">Employee Reporting Structure</a>
                                     </li>
@@ -382,13 +382,13 @@
                                     </li>
                                 </ul>
 
-                                 <ul class="nav nav-sm flex-column">
+                                <ul class="nav nav-sm flex-column">
                                     <li class="nav-item ">
                                         <a href="{{ url('admin/tracecall/drm');}}" class="nav-link @yield('roles')" data-key="t-horizontal">DRM</a>
                                     </li>
                                 </ul>
-                               
-                               
+
+
 
                             </div>
                         </li>
@@ -450,7 +450,7 @@
                                         <a href="{{ url('admin/app/users');}}" class="nav-link @yield('roles')" data-key="t-horizontal">All App Users</a>
                                     </li>
                                 </ul>
-                                
+
                             </div>
                         </li>
                         @endif()
@@ -670,57 +670,68 @@
 
 
                         @endif()
-                       <li class="nav-item">
-    <a class="nav-link menu-link" href="#listedcars" data-bs-toggle="collapse"
-        role="button" aria-expanded="false" aria-controls="listedcars">
-        <i class="ri-earth-line"></i>
-        <span data-key="t-layouts">Website Cars</span>
-    </a>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="#listedcars" data-bs-toggle="collapse"
+                                role="button" aria-expanded="false" aria-controls="listedcars">
+                                <i class="ri-earth-line"></i>
+                                <span data-key="t-layouts">Website Cars</span>
+                            </a>
 
-    <div class="collapse menu-dropdown" id="listedcars">
-        <ul class="nav nav-sm flex-column">
+                            <div class="collapse menu-dropdown" id="listedcars">
+                                <ul class="nav nav-sm flex-column">
 
-            <!-- Cars -->
-            <li class="nav-item">
-                <a href="{{ url('admin/listings') }}" class="nav-link">
-                    Listings
-                </a>
-            </li>
+                                    <!-- Cars -->
+                                    <li class="nav-item">
+                                        <a href="{{ route('admin.car_stats') }}" class="nav-link">
+                                            Stats
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ url('admin/listings') }}" class="nav-link">
+                                            Listings
+                                        </a>
+                                    </li>
 
-            <li class="nav-item">
-                <a href="{{ url('admin/webcars/assured-cars') }}" class="nav-link">
-                    Assured Cars
-                </a>
-            </li>
+                                    <li class="nav-item">
+                                        <a href="{{ url('admin/webcars/assured-cars') }}" class="nav-link">
+                                            Assured Cars
+                                        </a>
+                                    </li>
 
-            <li class="nav-item">
-                <a href="{{ url('admin/webcars/direct-from-sellers') }}" class="nav-link">
-                    Direct From Seller
-                </a>
-            </li>
+                                    <li class="nav-item">
+                                        <a href="{{ url('admin/webcars/direct-from-sellers') }}" class="nav-link">
+                                            Direct From Seller
+                                        </a>
+                                    </li>
 
-            <!-- Users -->
-            <li class="nav-item">
-                <a href="{{ url('admin/website-users/all') }}" class="nav-link users-all">
-                    All Users
-                </a>
-            </li>
+                                    <!-- Users -->
+                                    <li class="nav-item">
+                                        <a href="{{ url('admin/website-users/all') }}" class="nav-link users-all">
+                                            All Users
+                                        </a>
+                                    </li>
 
-            <li class="nav-item">
-                <a href="{{ url('admin/website-users/listing') }}" class="nav-link users-car-listing">
-                    Car Listing Users
-                </a>
-            </li>
+                                    <li class="nav-item">
+                                        <a href="{{ url('admin/website-users/listing') }}" class="nav-link users-car-listing">
+                                            Car Listing Users
+                                        </a>
+                                    </li>
 
-            <li class="nav-item">
-                <a href="{{ url('admin/website-users/inquiry') }}" class="nav-link users-inquiry">
-                    Inquiry Users
-                </a>
-            </li>
+                                    <li class="nav-item">
+                                        <a href="{{ url('admin/website-users/inquiry') }}" class="nav-link users-inquiry">
+                                            Inquiry Users
+                                        </a>
+                                    </li>
 
-        </ul>
-    </div>
-</li>
+                                    <li class="nav-item">
+                                        <a class="nav-link menu-link" href="{{ url('admin/inspection-requests') }}">
+                                            <span data-key="t-layouts">Inspection Requests</span>
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </li>
 
 
 
@@ -754,11 +765,11 @@
                             </div>
                         </li>
 
-                        <li class="nav-item">
+                        <!-- <li class="nav-item">
                             <a class="nav-link menu-link" href="{{ url('admin/inspection-requests') }}">
                                 <i class="ri-file-text-line"></i> <span data-key="t-layouts">Inspection Requests</span>
                             </a>
-                        </li>
+                        </li> -->
 
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#dealslist" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
@@ -1274,7 +1285,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#inspection" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
                                 <i class="ri-layout-3-line"></i> <span data-key="t-layouts">Inspection</span>
@@ -1560,35 +1571,35 @@
 
 
                         <li class="nav-item">
-                <a class="nav-link menu-link" href="#legalcheckforra" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
-                    <i class="ri-layout-3-line"></i> <span data-key="t-layouts">Legal Check</span>
-                </a>
-                <div class="menu-dropdown" id="legalcheckforra">
-                    <ul class="nav nav-sm flex-column">
+                            <a class="nav-link menu-link" href="#legalcheckforra" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
+                                <i class="ri-layout-3-line"></i> <span data-key="t-layouts">Legal Check</span>
+                            </a>
+                            <div class="menu-dropdown" id="legalcheckforra">
+                                <ul class="nav nav-sm flex-column">
 
-                        <li class="nav-item">
-                            <a href="{{url('admin/legal-request/all')}}" class="nav-link" data-key="t-horizontal">Your Request</a>
+                                    <li class="nav-item">
+                                        <a href="{{url('admin/legal-request/all')}}" class="nav-link" data-key="t-horizontal">Your Request</a>
+                                    </li>
+
+                                </ul>
+                            </div>
                         </li>
 
-                    </ul>
-                </div>
-            </li>
-
-
-            <li class="nav-item">
-                <a class="nav-link menu-link" href="#radeals" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
-                    <i class="ri-hand-coin-line"></i> <span data-key="t-layouts">Your Deals</span>
-                </a>
-                <div class="menu-dropdown" id="radeals">
-                    <ul class="nav nav-sm flex-column">
 
                         <li class="nav-item">
-                            <a href="{{url('admin/ra-deals/all')}}" class="nav-link" data-key="t-horizontal">Your Deals</a>
-                        </li>
+                            <a class="nav-link menu-link" href="#radeals" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
+                                <i class="ri-hand-coin-line"></i> <span data-key="t-layouts">Your Deals</span>
+                            </a>
+                            <div class="menu-dropdown" id="radeals">
+                                <ul class="nav nav-sm flex-column">
 
-                    </ul>
-                </div>
-            </li>
+                                    <li class="nav-item">
+                                        <a href="{{url('admin/ra-deals/all')}}" class="nav-link" data-key="t-horizontal">Your Deals</a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </li>
 
 
 
@@ -2603,99 +2614,99 @@
     @case('Digital Maketer')
     @if(getlogindetail('role') =='Digital Maketer')
 
-    
+
 
     <li class="nav-item">
-                            <a class="nav-link menu-link )" href="#leadsection" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
-                                <i class=" ri-car-washing-line"></i> <span data-key="t-layouts">Leads</span>
-                            </a>
-                            <div class="collapse menu-dropdown  {{ request()->is('admin/leads*') ? 'show' : '' }}" id="leadsection">
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item">
-                                        <a href="{{url('admin/leads')}}" class="nav-link {{ request()->is('admin/leads') ? 'active' : '' }}" data-key="t-horizontal">All Leads </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{url('admin/leads/create')}}" class="nav-link {{ request()->is('admin/leads/create') ? 'active' : '' }}" data-key="t-horizontal">Add Lead</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{url('admin/pdi')}}" class="nav-link {{ request()->is('admin/leads') ? 'active' : '' }}" data-key="t-horizontal">PDI </a>
-                                    </li>
+        <a class="nav-link menu-link )" href="#leadsection" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
+            <i class=" ri-car-washing-line"></i> <span data-key="t-layouts">Leads</span>
+        </a>
+        <div class="collapse menu-dropdown  {{ request()->is('admin/leads*') ? 'show' : '' }}" id="leadsection">
+            <ul class="nav nav-sm flex-column">
+                <li class="nav-item">
+                    <a href="{{url('admin/leads')}}" class="nav-link {{ request()->is('admin/leads') ? 'active' : '' }}" data-key="t-horizontal">All Leads </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{url('admin/leads/create')}}" class="nav-link {{ request()->is('admin/leads/create') ? 'active' : '' }}" data-key="t-horizontal">Add Lead</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{url('admin/pdi')}}" class="nav-link {{ request()->is('admin/leads') ? 'active' : '' }}" data-key="t-horizontal">PDI </a>
+                </li>
 
-                                    <li class="nav-item">
-                                        <!-- <a href="{{url('admin/leads/status/buy')}}" class="nav-link {{ request()->is('admin/leads/status/buy') ? 'active' : '' }}" data-key="t-horizontal"> Buy Leads</a> -->
-
-
-                                        <a href="#buyleadssidebar" class="nav-link {{ request()->is('admin/leads/status/buy/*') ? 'active' : '' }}" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="buyleadssidebar" data-key="t-apexcharts">
-                                            Buy Leads
-                                        </a>
-                                        <div class="collapse menu-dropdown" id="buyleadssidebar">
-                                            <ul class="nav nav-sm flex-column">
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy')}}" class="nav-link" data-key="t-line"> All
-                                                    </a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy/web-enquiry')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/web-enquiry') ? 'active' : '' }}" class="nav-link" data-key="t-area"> Web Enquiry
-                                                    </a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy/just-dial')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/just-dial') ? 'active' : '' }}" data-key="t-horizontal">Just Dial</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy/facebook')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/facebook') ? 'active' : '' }}" data-key="t-horizontal">Facebook</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy/other')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/other') ? 'active' : '' }}" data-key="t-horizontal">Other</a>
-                                                </li>
+                <li class="nav-item">
+                    <!-- <a href="{{url('admin/leads/status/buy')}}" class="nav-link {{ request()->is('admin/leads/status/buy') ? 'active' : '' }}" data-key="t-horizontal"> Buy Leads</a> -->
 
 
-
-                                            </ul>
-                                        </div>
-
-                                    </li>
-
-                                    <li class="nav-item">
-                                        <!-- <a href="{{url('admin/leads/status/buy')}}" class="nav-link {{ request()->is('admin/leads/status/buy') ? 'active' : '' }}" data-key="t-horizontal"> Buy Leads</a> -->
-
-
-                                        <a href="#sellleadssidebar" class="nav-link {{ request()->is('admin/leads/status/sell/*') ? 'active' : '' }}" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sellleadssidebar" data-key="t-apexcharts">
-                                            Sell Leads
-                                        </a>
-                                        <div class="collapse menu-dropdown" id="sellleadssidebar">
-                                            <ul class="nav nav-sm flex-column">
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/buy')}}" class="nav-link" data-key="t-line"> All
-                                                    </a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/sell/web-enquiry')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/web-enquiry') ? 'active' : '' }}" class="nav-link" data-key="t-area"> Web Enquiry
-                                                    </a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/sell/just-dial')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/just-dial') ? 'active' : '' }}" data-key="t-horizontal">Just Dial</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/sell/facebook')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/facebook') ? 'active' : '' }}" data-key="t-horizontal">Facebook</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a href="{{url('admin/leads/status/sell/other')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/other') ? 'active' : '' }}" data-key="t-horizontal">Other</a>
-                                                </li>
+                    <a href="#buyleadssidebar" class="nav-link {{ request()->is('admin/leads/status/buy/*') ? 'active' : '' }}" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="buyleadssidebar" data-key="t-apexcharts">
+                        Buy Leads
+                    </a>
+                    <div class="collapse menu-dropdown" id="buyleadssidebar">
+                        <ul class="nav nav-sm flex-column">
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/buy')}}" class="nav-link" data-key="t-line"> All
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/buy/web-enquiry')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/web-enquiry') ? 'active' : '' }}" class="nav-link" data-key="t-area"> Web Enquiry
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/buy/just-dial')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/just-dial') ? 'active' : '' }}" data-key="t-horizontal">Just Dial</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/buy/facebook')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/facebook') ? 'active' : '' }}" data-key="t-horizontal">Facebook</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/buy/other')}}" class="nav-link  {{ request()->is('admin/leads/status/buy/other') ? 'active' : '' }}" data-key="t-horizontal">Other</a>
+                            </li>
 
 
 
-                                            </ul>
-                                        </div>
+                        </ul>
+                    </div>
 
-                                    </li>
-                                    <!-- <li class="nav-item">
+                </li>
+
+                <li class="nav-item">
+                    <!-- <a href="{{url('admin/leads/status/buy')}}" class="nav-link {{ request()->is('admin/leads/status/buy') ? 'active' : '' }}" data-key="t-horizontal"> Buy Leads</a> -->
+
+
+                    <a href="#sellleadssidebar" class="nav-link {{ request()->is('admin/leads/status/sell/*') ? 'active' : '' }}" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sellleadssidebar" data-key="t-apexcharts">
+                        Sell Leads
+                    </a>
+                    <div class="collapse menu-dropdown" id="sellleadssidebar">
+                        <ul class="nav nav-sm flex-column">
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/buy')}}" class="nav-link" data-key="t-line"> All
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/sell/web-enquiry')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/web-enquiry') ? 'active' : '' }}" class="nav-link" data-key="t-area"> Web Enquiry
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/sell/just-dial')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/just-dial') ? 'active' : '' }}" data-key="t-horizontal">Just Dial</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/sell/facebook')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/facebook') ? 'active' : '' }}" data-key="t-horizontal">Facebook</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{url('admin/leads/status/sell/other')}}" class="nav-link  {{ request()->is('admin/leads/status/sell/other') ? 'active' : '' }}" data-key="t-horizontal">Other</a>
+                            </li>
+
+
+
+                        </ul>
+                    </div>
+
+                </li>
+                <!-- <li class="nav-item">
                                         <a href="{{url('admin/leads/status/sell')}}" class="nav-link  {{ request()->is('admin/leads/status/sell') ? 'active' : '' }}" data-key="t-horizontal">Sell Leads</a>
                                     </li> -->
 
 
-                                </ul>
-                            </div>
-                        </li>
+            </ul>
+        </div>
+    </li>
     <li class="nav-item">
         <a class="nav-link menu-link @yield('dashboard')" href="{{ url('admin/blogs');}}">
             <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Blogs</span>
@@ -2948,13 +2959,13 @@
 
     @break
     @case('Customer Executive')
-    
+
     <li class="nav-item">
         <a class="nav-link menu-link @yield('leads')" href="{{ url('admin/leads');}}">
             <i class="ri-honour-line"></i> <span data-key="t-registration">Leads</span>
         </a>
     </li>
-    
+
     @if(getlogindetail('name') == 'Sonia')
     <li class="nav-item">
         <a class="nav-link menu-link" href="#dealers" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="brands">
@@ -3344,8 +3355,6 @@
                 console.error('Invalid data structure received:', data);
             }
         });
-
-
 
 
         @endif()

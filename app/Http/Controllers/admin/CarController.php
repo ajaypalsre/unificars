@@ -310,7 +310,7 @@ class CarController extends Controller
             $car->delete();
 
             return response()->json([
-                'message' => 'Car listing soft deleted'
+                'message' => 'Car deleted successfully'
             ]);
         } catch (QueryException $e) {
             Log::error($e->getMessage());
@@ -376,7 +376,7 @@ class CarController extends Controller
         ], 200);
     }
 
-        /**
+    /**
      * Get users interested in a specific car (Wishlist + Leads).
      */
     public function getInterestedUsers($id)
