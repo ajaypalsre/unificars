@@ -13,7 +13,6 @@ use App\Models\InspectedImage;
 use Illuminate\Support\Facades\Storage;
 use App\Services\WhatsAppService;
 
-
 use Illuminate\Support\Facades\Notification;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LeadValidated;
@@ -60,12 +59,60 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use App\Models\VehicalchallanModel;
 
+use App\Models\Car;
+use App\Models\CarLead;
+use App\Models\Customer;
+
+
 
 class LeadController extends Controller
 {
     use DataTrait;
 
     protected $whatsAppService;
+
+    public function leadAnalytics(Request $request)
+{
+    // 1. Overview Counts
+    $totalListings = Car::count();
+    $totalEnquiries = CarLead::count();
+    // 2. Listings Analysis (Top Customers who listed cars)
+    // Group by customer_id and count cars
+    $listingStats = Car::select('customer_id', DB::raw('count(*) as total_cars'))
+        ->with('customer') // Eager load customer
+        ->whereNotNull('customer_id')
+        ->groupBy('customer_id')
+        ->orderByDesc('total_cars')
+        ->limit(20) // Top 20
+        ->get();
+    // 3. Enquiry Analysis (Top Enquirers)
+    // Group by mobile number (since CarLead might not have customer_id linked directly in all systems)
+    $enquiryStats = CarLead::select('mobile', 'name', DB::raw('count(*) as total_enquiries'))
+        ->groupBy('mobile', 'name')
+        ->orderByDesc('total_enquiries')
+        ->limit(20) // Top 20
+        ->get();
+    // 4. Graph Data - Listings (Last 30 Days)
+    $listingsGraphData = Car::select(DB::raw('DATE(created_at) as date'), DB::raw('count(*) as count'))
+        ->where('created_at', '>=', now()->subDays(30))
+        ->groupBy('date')
+        ->orderBy('date')
+        ->get();
+    // 5. Graph Data - Enquiries (Last 30 Days)
+    $enquiriesGraphData = CarLead::select(DB::raw('DATE(created_at) as date'), DB::raw('count(*) as count'))
+        ->where('created_at', '>=', now()->subDays(30))
+        ->groupBy('date')
+        ->orderBy('date')
+        ->get();
+    return view('admin.leads.analytics', compact(
+        'totalListings',
+        'totalEnquiries',
+        'listingStats',
+        'enquiryStats',
+        'listingsGraphData',
+        'enquiriesGraphData'
+    ));
+}
 
 
     public function challans(Request $request)

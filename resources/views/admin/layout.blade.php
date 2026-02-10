@@ -680,6 +680,13 @@
                             <div class="collapse menu-dropdown" id="listedcars">
                                 <ul class="nav nav-sm flex-column">
 
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ route('admin.lead_analytics') }}">
+                                            <i class="ri-bar-chart-groupped-line"></i> <span data-key="t-lead-analytics">Lead Analytics</span>
+                                        </a>
+                                    </li>
+
+
                                     <!-- Cars -->
                                     <li class="nav-item">
                                         <a href="{{ route('admin.car_stats') }}" class="nav-link">

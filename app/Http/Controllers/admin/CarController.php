@@ -83,7 +83,66 @@ class CarController extends Controller
 
         // Merge existing details with new details
         if ($request->has('details')) {
-            $car->details = array_merge($car->details ?? [], $request->details);
+            $inputDetails = $request->details;
+            $currentDetails = $car->details ?? [];
+
+            // Using array_replace_recursive to preserve nested structure (rc_data, user_data)
+            // and merge new values from request
+            $mergedDetails = array_replace_recursive($currentDetails, $inputDetails);
+
+            // Clean up duplicates and track edited fields
+            $editedFields = $currentDetails['edited_fields'] ?? [];
+
+            // Helper function to check and track changes
+            $trackChanges = function ($inputData, $currentData, $prefix = '') use (&$editedFields) {
+                if (!is_array($inputData))
+                    return;
+
+                foreach ($inputData as $key => $newValue) {
+                    $currentValue = $currentData[$key] ?? null;
+                    // Strict comparison might be too strict for form inputs, loose comparison preferred
+                    // Normalize to strings for comparison to avoid type mismatches (e.g. integer vs string)
+                    $strNew = is_null($newValue) ? '' : (string) $newValue;
+                    $strCurrent = is_null($currentValue) ? '' : (string) $currentValue;
+
+                    if ($strNew !== $strCurrent) {
+                        // We track the leaf key name. 
+                        // If multiple sections use the same key (unlikely in this schema but possible), 
+                        // capturing the key name is enough for the frontend `setValueSmart` which keys off the property name.
+                        // If we needed section specificity, we'd store "rc_data.regNo". 
+                        // But setValueSmart currently checks `if (details.edited_fields.includes(key))` where key is "regNo".
+                        if (!in_array($key, $editedFields)) {
+                            $editedFields[] = $key;
+                        }
+                    }
+                }
+            };
+
+            if (isset($inputDetails['rc_data'])) {
+                $trackChanges($inputDetails['rc_data'], $currentDetails['rc_data'] ?? [], 'rc_data');
+                // Remove duplicate root keys
+                foreach (array_keys($inputDetails['rc_data']) as $key) {
+                    if (array_key_exists($key, $mergedDetails)) {
+                        unset($mergedDetails[$key]);
+                    }
+                }
+            }
+            if (isset($inputDetails['user_data'])) {
+                $trackChanges($inputDetails['user_data'], $currentDetails['user_data'] ?? [], 'user_data');
+                // Remove duplicate root keys
+                foreach (array_keys($inputDetails['user_data']) as $key) {
+                    if (array_key_exists($key, $mergedDetails)) {
+                        unset($mergedDetails[$key]);
+                    }
+                }
+            }
+
+            // Handle root level simple fields if any involved in future
+            $rootKeys = array_diff_key($inputDetails, ['rc_data' => 1, 'user_data' => 1]);
+            $trackChanges($rootKeys, $currentDetails, 'root');
+
+            $mergedDetails['edited_fields'] = $editedFields;
+            $car->details = $mergedDetails;
         }
 
         // Handle Images

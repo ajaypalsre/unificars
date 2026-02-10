@@ -518,6 +518,8 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
     // Inspection Requests (New)
     Route::get('/inspection-requests', [App\Http\Controllers\admin\InspectionRequestController::class, 'index'])->name('admin.inspection-requests.index');
     Route::post('/inspection-requests/{id}/upload', [App\Http\Controllers\admin\InspectionRequestController::class, 'uploadReport'])->name('admin.inspection-requests.upload');
+    // Add this new route
+    Route::get('/lead-analytics', [LeadController::class, 'leadAnalytics'])->name('admin.lead_analytics');
 });
 
 Route::get('/admin/showwww', [LeadController::class, 'ac']);

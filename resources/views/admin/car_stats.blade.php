@@ -213,7 +213,7 @@
         </div>
 
         <!-- Total Leads -->
-        <div class="col-xl-4 col-md-6">
+        <!-- <div class="col-xl-4 col-md-6">
             <div class="card card-animate">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
@@ -235,7 +235,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- Total Wishlists -->
         <div class="col-xl-4 col-md-6">
