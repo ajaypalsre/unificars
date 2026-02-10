@@ -183,22 +183,46 @@ class DashboardController extends Controller
         $recurring_customers = \App\Models\Customer::has('cars', '>', 1)->count();
         $loyal_customers = \App\Models\Customer::withCount('cars')->orderByDesc('cars_count')->take(5)->get();
 
-        // Monthly Sales Data (Filtered)
-        $monthlySales = (clone $query)->where('is_sold', 1)
-            ->whereNotNull('sold_at')
-            ->selectRaw('MONTH(sold_at) as month, COUNT(*) as count')
-            ->whereYear('sold_at', date('Y'))
+        // Monthly Stats (Filtered by Created At)
+        $monthlyStats = (clone $query)->selectRaw('
+            MONTH(created_at) as month,
+            SUM(CASE WHEN is_sold = 1 THEN 1 ELSE 0 END) as sold,
+            SUM(CASE WHEN status = "approved" AND (is_sold = 0 OR is_sold IS NULL) THEN 1 ELSE 0 END) as active,
+            SUM(CASE WHEN status = "pending" AND (is_sold = 0 OR is_sold IS NULL) THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN status = "rejected" AND (is_sold = 0 OR is_sold IS NULL) THEN 1 ELSE 0 END) as rejected
+        ')
+            ->when(!$request->has('start_date') && !$request->has('end_date'), function ($q) {
+                return $q->whereYear('created_at', date('Y'));
+            })
             ->groupBy('month')
             ->orderBy('month')
-            ->pluck('count', 'month')
-            ->toArray();
+            ->get();
 
         $months = [];
-        $salesCounts = [];
+        $dataSold = array_fill(1, 12, 0);
+        $dataActive = array_fill(1, 12, 0);
+        $dataPending = array_fill(1, 12, 0);
+        $dataRejected = array_fill(1, 12, 0);
+
+        foreach ($monthlyStats as $stat) {
+            $dataSold[$stat->month] = (int) $stat->sold;
+            $dataActive[$stat->month] = (int) $stat->active;
+            $dataPending[$stat->month] = (int) $stat->pending;
+            $dataRejected[$stat->month] = (int) $stat->rejected;
+        }
+
+        $salesCounts = []; // Keeping this if needed or as dummy
         for ($i = 1; $i <= 12; $i++) {
             $months[] = date('M', mktime(0, 0, 0, $i, 1));
-            $salesCounts[] = $monthlySales[$i] ?? 0;
+            // We can just use dataSold as salesCounts if we want to keep that variable compatible
+            $salesCounts[] = $dataSold[$i];
         }
+
+        // Re-index for JSON array (0-11)
+        $dataSold = array_values($dataSold);
+        $dataActive = array_values($dataActive);
+        $dataPending = array_values($dataPending);
+        $dataRejected = array_values($dataRejected);
 
         // Recent Cars (Filtered) with Pagination
         $recent_cars = (clone $query)->with('customer')->orderByDesc('created_at')->paginate(10);
@@ -227,6 +251,10 @@ class DashboardController extends Controller
             'loyal_customers',
             'months',
             'salesCounts',
+            'dataSold',
+            'dataActive',
+            'dataPending',
+            'dataRejected',
             'recent_cars'
         ));
     }

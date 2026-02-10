@@ -18,44 +18,52 @@
 
     <!-- Search Form -->
     <div class="row">
-        <div class="col-lg-12">
+        <div class="col-12">
             <div class="card">
                 <div class="card-body">
                     <form action="{{ route('admin.car_stats') }}#results-section" method="GET">
-                        <div class="row g-3">
-                            <div class="col-xxl-4 col-sm-4">
+                        <div class="row g-3 align-items-end">
+
+                            <!-- Search Text -->
+                            <div class="col-xxl-4 col-md-4">
                                 <div class="search-box">
-                                    <input type="text" class="form-control search" name="search"
+                                    <input type="text" class="form-control" name="search"
                                         placeholder="Search by Reg. Number, Customer Name, Car Model..."
                                         value="{{ request('search') }}">
                                     <i class="ri-search-line search-icon"></i>
                                 </div>
                             </div>
-                            <div class="col-xxl-3 col-sm-4">
-                                <div>
-                                    <input type="date" class="form-control" name="start_date" placeholder="From Date"
-                                        value="{{ request('start_date') }}">
-                                </div>
+
+                            <!-- Start Date -->
+                            <div class="col-xxl-3 col-md-3">
+                                <input type="date" class="form-control" name="start_date"
+                                    value="{{ request('start_date') }}">
                             </div>
-                            <div class="col-xxl-3 col-sm-4">
-                                <div>
-                                    <input type="date" class="form-control" name="end_date" placeholder="To Date"
-                                        value="{{ request('end_date') }}">
-                                </div>
+
+                            <!-- End Date -->
+                            <div class="col-xxl-3 col-md-3">
+                                <input type="date" class="form-control" name="end_date" value="{{ request('end_date') }}">
                             </div>
-                            <div class="col-xxl-2 col-sm-12">
+
+                            <!-- Buttons -->
+                            <div class="col-xxl-2 col-md-2">
                                 <div class="d-flex gap-2">
-                                    <button type="submit" class="btn btn-primary w-100"><i
-                                            class="ri-search-line me-1 align-bottom"></i> Search</button>
-                                    @if(
-                                            request()->has('search') || request()->has('start_date') ||
-                                            request()->has('end_date')
-                                        )
-                                        <a href="{{ route('admin.car_stats') }}" class="btn btn-secondary w-100"><i
-                                                class="ri-refresh-line me-1 align-bottom"></i> Reset</a>
+
+                                    <!-- Search Button -->
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="ri-search-line me-1"></i> Search
+                                    </button>
+
+                                    <!-- Reset Button -->
+                                    @if(request()->filled('search') || request()->filled('start_date') || request()->filled('end_date'))
+                                        <a href="{{ route('admin.car_stats') }}" class="btn btn-secondary w-100">
+                                            <i class="ri-refresh-line me-1"></i> Reset
+                                        </a>
                                     @endif
+
                                 </div>
                             </div>
+
                         </div>
                     </form>
                 </div>
@@ -72,7 +80,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Active / Approved</p>
+                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Active</p>
                         </div>
                     </div>
                     <div class="d-flex align-items-end justify-content-between mt-4">
@@ -98,7 +106,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Pending Approval</p>
+                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Pending</p>
                         </div>
                     </div>
                     <div class="d-flex align-items-end justify-content-between mt-4">
@@ -124,7 +132,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Rejected Cars</p>
+                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Rejected</p>
                         </div>
                     </div>
                     <div class="d-flex align-items-end justify-content-between mt-4">
@@ -150,7 +158,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Total Cars</p>
+                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Total</p>
                         </div>
                     </div>
                     <div class="d-flex align-items-end justify-content-between mt-4">
@@ -179,7 +187,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Sold Cars</p>
+                            <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Sold</p>
                         </div>
                         <div class="flex-shrink-0">
                             <h5 class="text-success fs-14 mb-0">
@@ -260,10 +268,35 @@
         <div class="col-xl-8">
             <div class="card">
                 <div class="card-header border-0 align-items-center d-flex">
-                    <h4 class="card-title mb-0 flex-grow-1">Sales Performance ({{ date('Y') }})</h4>
+                    <h4 class="card-title mb-0 flex-grow-1">Stats({{ date('Y') }})</h4>
                 </div>
                 <div class="card-body">
-                    <canvas id="salesChart" style="width:100%; height:350px;"></canvas>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-muted fs-13 mb-2">Sold Cars</h5>
+                            <div style="height: 200px;">
+                                <canvas id="soldChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-muted fs-13 mb-2">Active Cars</h5>
+                            <div style="height: 200px;">
+                                <canvas id="activeChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-muted fs-13 mb-2">Pending Cars</h5>
+                            <div style="height: 200px;">
+                                <canvas id="pendingChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-muted fs-13 mb-2">Rejected Cars</h5>
+                            <div style="height: 200px;">
+                                <canvas id="rejectedChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -417,47 +450,105 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            const ctx = document.getElementById('salesChart').getContext('2d');
-            const salesChart = new Chart(ctx, {
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            precision: 0
+                        },
+                        grid: { borderDash: [2, 2], color: '#E0E0E0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            };
+
+            // Sold Chart
+            new Chart(document.getElementById('soldChart').getContext('2d'), {
                 type: 'line',
                 data: {
                     labels: @json($months),
                     datasets: [{
-                        label: 'Sales',
-                        data: @json($salesCounts),
-                        backgroundColor: 'rgba(53, 119, 241, 0.2)',
-                        borderColor: 'rgba(53, 119, 241, 1)',
-                        borderWidth: 2,
+                        label: 'Sold',
+                        data: @json($dataSold),
+                        borderColor: '#f06548',
+                        backgroundColor: 'rgba(240, 101, 72, 0.1)',
                         tension: 0.4,
                         fill: true,
                         pointBackgroundColor: '#fff',
-                        pointBorderColor: 'rgba(53, 119, 241, 1)',
+                        pointBorderColor: '#f06548',
                         pointRadius: 4
                     }]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                borderDash: [2, 2],
-                                color: '#E0E0E0'
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false
-                            }
-                        }
-                    }
-                }
+                options: commonOptions
+            });
+
+            // Active Chart
+            new Chart(document.getElementById('activeChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: @json($months),
+                    datasets: [{
+                        label: 'Active',
+                        data: @json($dataActive),
+                        borderColor: '#0ab39c',
+                        backgroundColor: 'rgba(10, 179, 156, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#0ab39c',
+                        pointRadius: 4
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // Pending Chart
+            new Chart(document.getElementById('pendingChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: @json($months),
+                    datasets: [{
+                        label: 'Pending',
+                        data: @json($dataPending),
+                        borderColor: '#f7b84b',
+                        backgroundColor: 'rgba(247, 184, 75, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#f7b84b',
+                        pointRadius: 4
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // Rejected Chart
+            new Chart(document.getElementById('rejectedChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: @json($months),
+                    datasets: [{
+                        label: 'Rejected',
+                        data: @json($dataRejected),
+                        borderColor: '#3577f1',
+                        backgroundColor: 'rgba(53, 119, 241, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#3577f1',
+                        pointRadius: 4
+                    }]
+                },
+                options: commonOptions
             });
         });
     </script>

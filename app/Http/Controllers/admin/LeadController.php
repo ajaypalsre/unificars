@@ -46,7 +46,8 @@ use App\Models\CE;
 use App\Models\Make;
 use App\Models\makemodel;
 use App\Models\modelVariant;
-use App\Models\modelVarient;;
+use App\Models\modelVarient;
+;
 
 use App\Models\Website;
 
@@ -69,7 +70,7 @@ class LeadController extends Controller
 
     public function challans(Request $request)
     {
-        $data['challans']  = DB::table('web_challans')->orderby('id', 'desc')->get();
+        $data['challans'] = DB::table('web_challans')->orderby('id', 'desc')->get();
         return view('admin.leads.challans', $data);
     }
     public function challansinfo(Request $request)
@@ -108,8 +109,8 @@ class LeadController extends Controller
         $uniquecount = $query->distinct('lead_id')->count();
 
         $data['traking'] = $filteredData;
-        $data['totalshow'] =  $filteredData->count();
-        $data['uniquecount'] =  $uniquecount;
+        $data['totalshow'] = $filteredData->count();
+        $data['uniquecount'] = $uniquecount;
         return view('admin.mis.callstracetable', $data);
     }
 
@@ -119,13 +120,13 @@ class LeadController extends Controller
         $status = $request->status;
         if (in_array($status, ['ca-ce-ra', 'drm'])) {
 
-            $table =  ($status == 'ca-ce-ra') ? 'leads' : 'delear';
+            $table = ($status == 'ca-ce-ra') ? 'leads' : 'delear';
             $roles = ($status == 'ca-ce-ra') ? ['Customer Associate', 'Customer Executive', 'Retail Associate', 'Manager'] : ['Drm', 'Drm Manager'];
-            $data['roles'] =  DB::table('users')->whereIn('role', $roles)->where('is_active', 1)->get();
+            $data['roles'] = DB::table('users')->whereIn('role', $roles)->where('is_active', 1)->get();
             $data['traking'] = DB::table('trackcalls')->join('users', 'users.id', 'trackcalls.user_id')->where('table', $table)->orderby('trackcalls.id', 'desc')->select('trackcalls.*', 'users.name', 'users.role')->paginate(40);
             return view('admin.mis.callstrace', $data);
         } else {
-            return  abort(404);
+            return abort(404);
         }
     }
     public function challaninfostore(Request $request)
@@ -224,7 +225,7 @@ class LeadController extends Controller
         $data['is_pickup'] = $request->is_pickup;
         $data['created_at'] = now();
         $data['payment_amount'] = $request->payment_amount;
-        $checkTable =  DB::table('scrap_updates')->where('lead_id', $request->lead_id)->first();
+        $checkTable = DB::table('scrap_updates')->where('lead_id', $request->lead_id)->first();
         if (!empty($checkTable)) {
             $query = DB::table('scrap_updates')->where('lead_id', $request->lead_id)->update($data);
         } else {
@@ -253,7 +254,7 @@ class LeadController extends Controller
                     ->orWhere('role', 'Bdm');
             })
             ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
+        $data['staff'] = array_merge($sr, $qcdatahere);
         $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
             ->where('role', 'Customer Executive')
             ->where('is_active', 1)
@@ -263,14 +264,14 @@ class LeadController extends Controller
             ->orderBy('id', 'desc')->get();
         if ($request->status == 'all') {
             $data['leads'] = Lead::where('finalpriceoffer', '!=', '0')->orderby('id', 'desc')->paginate(40);
-        } else  if ($request->status  == 'today') {
+        } else if ($request->status == 'today') {
             $data['leads'] = Lead::whereDate('customer_offer_date', now())->orderby('id', 'desc')->paginate(40);
         }
         return view('admin.leads.pricerelease', $data);
     }
 
 
-    public  function storeInventory(Request $request)
+    public function storeInventory(Request $request)
     {
         $request->validate([
             'owned_price' => 'required',
@@ -438,7 +439,7 @@ class LeadController extends Controller
 
                 return view('admin.pr.list', $data);
             } else {
-                $vehiclenumber =  strtoupper($check->registration_number);
+                $vehiclenumber = strtoupper($check->registration_number);
                 $client = new \GuzzleHttp\Client();
                 $number = "\"$vehiclenumber\"";
 
@@ -450,8 +451,8 @@ class LeadController extends Controller
                         'secretKey' => 'PhcGyaE6fTuRv9bwZddD8NjiBTpPhnnBdEGsckMzrzMQxXUSIOd2itBFJeHgi3tuq',
                     ],
                 ]);
-                $codestatus =  $response->getBody();
-                $statusss =  json_decode($codestatus);
+                $codestatus = $response->getBody();
+                $statusss = json_decode($codestatus);
 
                 if (isset($statusss->result->statusCode) && $statusss->result->statusCode == 400) {
                     $message = ['message' => $statusss->result->message];
@@ -699,7 +700,7 @@ class LeadController extends Controller
 
 
 
-    public  function assigntora(Request $request)
+    public function assigntora(Request $request)
     {
         $validate = Validator::make($request->all(), [
             'raid' => 'required',
@@ -737,7 +738,7 @@ class LeadController extends Controller
         return $request->post('raid');
     }
 
-    public  function assigntora2(Request $request)
+    public function assigntora2(Request $request)
     {
         $data['lead_id'] = $request->listid;
         $data['ra_id'] = $request->assignid;
@@ -765,7 +766,7 @@ class LeadController extends Controller
             }
         }
     }
-    public  function updategoogleaddress(Request $request)
+    public function updategoogleaddress(Request $request)
     {
 
 
@@ -774,9 +775,9 @@ class LeadController extends Controller
 
 
 
-    public  function websitephotos($id)
+    public function websitephotos($id)
     {
-        $data['lead']  = Lead::where('id', $id)->select('id', 'unique_id', 'website_price')->first();
+        $data['lead'] = Lead::where('id', $id)->select('id', 'unique_id', 'website_price')->first();
 
         $data['uploadedinfo'] = Website::where('lead_id', $id)->get();
         return view('admin/website/upload', $data);
@@ -885,7 +886,7 @@ class LeadController extends Controller
 
             $date = $request->post('datevalue');
             $start = $date . ' 00:00:00';
-            $end   = $date . ' 23:59:59';
+            $end = $date . ' 23:59:59';
 
             // LEADS COUNTS (single query)
             $leadCounts = DB::table('leads')
@@ -925,7 +926,7 @@ class LeadController extends Controller
 
             [$year, $month] = explode('-', $request->post('month'));
             $start = "$year-$month-01 00:00:00";
-            $end   = date('Y-m-t 23:59:59', strtotime($start));
+            $end = date('Y-m-t 23:59:59', strtotime($start));
 
             $leadCounts = DB::table('leads')
                 ->where('branch_id', $branchId)
@@ -1081,10 +1082,10 @@ class LeadController extends Controller
         $data['id'] = $id;
         $data['table'] = $table;
         // first get the lead data
-        $leaddata =  Lead::where('id', $id)->select('id', 'cwebsite_price', 'refurbished_price', 'featured')->first();
-        $data['website'] =  $leaddata->cwebsite_price ?? '';
-        $data['refurbished_price'] =  $leaddata->refurbished_price ?? '';
-        $data['featured'] =  $leaddata->featured ?? '';
+        $leaddata = Lead::where('id', $id)->select('id', 'cwebsite_price', 'refurbished_price', 'featured')->first();
+        $data['website'] = $leaddata->cwebsite_price ?? '';
+        $data['refurbished_price'] = $leaddata->refurbished_price ?? '';
+        $data['featured'] = $leaddata->featured ?? '';
         return view('admin/leads/senttowebsite', $data);
     }
     public static function cjhistroy($id, $table)
@@ -1093,7 +1094,7 @@ class LeadController extends Controller
         $data['table'] = $table;
         // first get the lead data
         $data['leaddata'] = Lead::where('id', $id)->select('id', 'unique_id')->first();
-        $data['history'] =  CurrentLoginAddress::with('User')->where('lead_id', $id)->orderby('id', 'desc')->get();
+        $data['history'] = CurrentLoginAddress::with('User')->where('lead_id', $id)->orderby('id', 'desc')->get();
 
         return view('admin/leads/cjhistory', $data);
     }
@@ -1159,7 +1160,7 @@ class LeadController extends Controller
 
     public function missedcalls()
     {
-        $missedcalls =   DB::table('messed_calls')->whereDate('created_at', now())->orderby('id', 'desc')->get();
+        $missedcalls = DB::table('messed_calls')->whereDate('created_at', now())->orderby('id', 'desc')->get();
 
 
         if (getlogindetail('role') == 'admin') {
@@ -1167,8 +1168,8 @@ class LeadController extends Controller
         } else {
             $searchId = [];
             $missedCount = 0;
-            $userphone =  DB::table('users')->where('id', getlogindetail('id'))->first();
-            $userPhoneNumber  =  $userphone->phone;
+            $userphone = DB::table('users')->where('id', getlogindetail('id'))->first();
+            $userPhoneNumber = $userphone->phone;
             $missedcalls = DB::table('messed_calls')->whereDate('created_at', now())->get();
             if (!empty($missedcalls)) {
                 foreach ($missedcalls as $listing) {
@@ -1252,9 +1253,11 @@ class LeadController extends Controller
         $data['customerexc'] = DB::table("users")->where('role', '=', 'Customer Executive')->where('is_active', '=', '1')->get();
 
 
-        $data['leads'] = Lead::with(['Assign' => function ($query) {
-            $query->select('id', 'team_id', 'user_id');
-        }])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
+        $data['leads'] = Lead::with([
+            'Assign' => function ($query) {
+                $query->select('id', 'team_id', 'user_id');
+            }
+        ])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
             $querys->where('add_by', getlogindetail('id'));
         })
             ->where('branch_id', getlogindetail('branch_id'))
@@ -1304,7 +1307,7 @@ class LeadController extends Controller
                 });
             }
         }
-        $data['enquires']  = $fetchdata->orderby('id', 'desc')->get();
+        $data['enquires'] = $fetchdata->orderby('id', 'desc')->get();
         $data['customerexc'] = DB::table("users")->where('role', '=', 'Customer Executive')->where('flag', '=', '0')->get();
 
         return view('admin.webenquiries.search', $data);
@@ -1396,7 +1399,7 @@ class LeadController extends Controller
         $data['totalenquires'] = DB::table("user_webisterequestforsellcars")->orderby('id', 'desc')->count();
         $data['todayenquiries'] = DB::table("user_webisterequestforsellcars")->whereDate('created_at', now())->count();
 
-        if ($request->status  == 'today') {
+        if ($request->status == 'today') {
             $data['enquires'] = DB::table("user_webisterequestforsellcars")->whereDate('created_at', now())->get();
         } else {
             $data['enquires'] = DB::table("user_webisterequestforsellcars")->orderby('id', 'desc')->get();
@@ -1441,9 +1444,9 @@ class LeadController extends Controller
         // ----------------------------------
         // 1. Logged-in user details
         // ----------------------------------
-        $userId   = getlogindetail('id');
+        $userId = getlogindetail('id');
         $branchId = getlogindetail('branch_id');
-        $role     = getlogindetail('role');
+        $role = getlogindetail('role');
 
         // ----------------------------------
         // 2. Staff listing (UPDATED)
@@ -1513,7 +1516,7 @@ class LeadController extends Controller
             'inspectDetail:id,lead_id,final_submission',
             'Further:id,lead_id,assigned_user',
             'CJ:id,lead_id,cj_id',
-            'QC:id,lead_id,qc_id',          
+            'QC:id,lead_id,qc_id',
             'Assigntob2b:id,lead_id,user_id'
         ])
             ->where('branch_id', $branchId)
@@ -1579,9 +1582,9 @@ class LeadController extends Controller
         // ----------------------------------
         // 1. Logged-in user details
         // ----------------------------------
-        $userId   = getlogindetail('id');
+        $userId = getlogindetail('id');
         $branchId = getlogindetail('branch_id');
-        $role     = getlogindetail('role');
+        $role = getlogindetail('role');
 
         // ----------------------------------
         // 2. Staff listing (same as index)
@@ -1683,9 +1686,9 @@ class LeadController extends Controller
 
     public function buywebenquiry(Request $request)
     {
-        $loginId  = getlogindetail('id');
+        $loginId = getlogindetail('id');
         $branchId = getlogindetail('branch_id');
-        $role     = getlogindetail('role');
+        $role = getlogindetail('role');
 
         /* -------------------------------------------------
        BASE LEAD QUERY 
@@ -1754,7 +1757,7 @@ class LeadController extends Controller
 
     public function assignView($leadId)
     {
-        $loginId  = getlogindetail('id');
+        $loginId = getlogindetail('id');
         $branchId = getlogindetail('branch_id');
 
         $lead = Lead::with([
@@ -1789,12 +1792,12 @@ class LeadController extends Controller
             ->get();
 
         return view('admin.leads.assign-modal', [
-            'lead'      => $lead,
-            'staff'     => $staff,
-            'staff1'    => $staff1,
+            'lead' => $lead,
+            'staff' => $staff,
+            'staff1' => $staff1,
             'retailers' => $retailers ?? [],
-            'drms'      => $drms ?? [],
-            'cas'       => $cas ?? [],
+            'drms' => $drms ?? [],
+            'cas' => $cas ?? [],
         ]);
     }
 
@@ -1802,9 +1805,11 @@ class LeadController extends Controller
     public function getlist(Request $request)
     {
         // optimised
-        $data['leads'] = Lead::with(['Assign' => function ($query) {
-            $query->select('id', 'team_id', 'user_id');
-        }])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
+        $data['leads'] = Lead::with([
+            'Assign' => function ($query) {
+                $query->select('id', 'team_id', 'user_id');
+            }
+        ])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
             $querys->where('add_by', getlogindetail('id'));
         })
             ->where('branch_id', getlogindetail('branch_id'))
@@ -1826,33 +1831,41 @@ class LeadController extends Controller
 
 
         if ($request->has('lead_id')) {
-            $type =  $request->type;
+            $type = $request->type;
             if ($type == 'All') {
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])->where('id', $request->post('lead_id'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])->where('id', $request->post('lead_id'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
             } else {
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])->where('id', $request->post('lead_id'))->where('request_for', $type)->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])->where('id', $request->post('lead_id'))->where('request_for', $type)->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
             }
         }
         if ($request->has('lead_date')) {
 
 
-            $type =  $request->type;
+            $type = $request->type;
             if ($type == 'All') {
                 $data['countleads'] = Lead::whereDate('created_at', $request->post('lead_date'))->count();
 
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at', 'brand', 'model')->paginate(500);
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at', 'brand', 'model')->paginate(500);
             } else {
                 $data['countleads'] = Lead::whereDate('created_at', $request->post('lead_date'))->where('request_for', $type)->count();
 
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])->whereDate('created_at', $request->post('lead_date'))->where('request_for', $type)->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at', 'brand', 'model')->paginate(500);
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])->whereDate('created_at', $request->post('lead_date'))->where('request_for', $type)->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at', 'brand', 'model')->paginate(500);
             }
 
             $data['date'] = $request->post('lead_date');
@@ -1865,9 +1878,9 @@ class LeadController extends Controller
     }
     public function indexstatus(Request $request)
     {
-        $loginId   = getlogindetail('id');
-        $branchId  = getlogindetail('branch_id');
-        $userRole  = getlogindetail('role');
+        $loginId = getlogindetail('id');
+        $branchId = getlogindetail('branch_id');
+        $userRole = getlogindetail('role');
 
         /* ---------------- STAFF (LOGIC) ---------------- */
 
@@ -1901,12 +1914,18 @@ class LeadController extends Controller
 
         $status = $request->status;
 
-        if ($status === 'buy') $status = 'Buy';
-        if ($status === 'sell') $status = 'Sell';
-        if ($status === 'web-enquiry') $status = 'Web Enquiry';
-        if ($status === 'facebook') $status = 'Facebook';
-        if ($status === 'just-dial') $status = 'Just Dial';
-        if ($status === 'other') $status = 'Other';
+        if ($status === 'buy')
+            $status = 'Buy';
+        if ($status === 'sell')
+            $status = 'Sell';
+        if ($status === 'web-enquiry')
+            $status = 'Web Enquiry';
+        if ($status === 'facebook')
+            $status = 'Facebook';
+        if ($status === 'just-dial')
+            $status = 'Just Dial';
+        if ($status === 'other')
+            $status = 'Other';
 
         /* ---------------- BASE LEAD QUERY (REUSED) ---------------- */
 
@@ -1990,7 +2009,7 @@ class LeadController extends Controller
                     ->orWhere('role', 'Bdm');
             })
             ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
+        $data['staff'] = array_merge($sr, $qcdatahere);
         $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
             ->where('role', 'Customer Executive')
             ->where('is_active', 1)
@@ -2018,9 +2037,11 @@ class LeadController extends Controller
         if ($status == 'other') {
             $status = 'Other';
         }
-        $data['leads'] = Lead::with(['Assign' => function ($query) {
-            $query->select('id', 'team_id', 'user_id');
-        }])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
+        $data['leads'] = Lead::with([
+            'Assign' => function ($query) {
+                $query->select('id', 'team_id', 'user_id');
+            }
+        ])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
             $querys->where('add_by', getlogindetail('id'));
         })
             ->where('branch_id', getlogindetail('branch_id'))
@@ -2047,14 +2068,18 @@ class LeadController extends Controller
 
 
         if ($request->has('lead_id')) {
-            $data['leads'] = Lead::with(['Assign' => function ($query) {
-                $query->select('id', 'team_id', 'user_id');
-            }])->where('id', $request->post('lead_id'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+            $data['leads'] = Lead::with([
+                'Assign' => function ($query) {
+                    $query->select('id', 'team_id', 'user_id');
+                }
+            ])->where('id', $request->post('lead_id'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
         }
         if ($request->has('lead_date')) {
-            $data['leads'] = Lead::with(['Assign' => function ($query) {
-                $query->select('id', 'team_id', 'user_id');
-            }])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+            $data['leads'] = Lead::with([
+                'Assign' => function ($query) {
+                    $query->select('id', 'team_id', 'user_id');
+                }
+            ])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
             $data['date'] = $request->post('lead_date');
         }
 
@@ -2084,7 +2109,7 @@ class LeadController extends Controller
                     ->orWhere('role', 'Bdm');
             })
             ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
+        $data['staff'] = array_merge($sr, $qcdatahere);
         $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
             ->where('role', 'Customer Executive')
             ->where('is_active', 1)
@@ -2109,7 +2134,7 @@ class LeadController extends Controller
         if ($request->has('searchlead_id')) {
 
             // FIRSTLY BREAK  the data and get iD
-            $LEADID =   (explode("TAT-", $request->post('searchlead_id')));
+            $LEADID = (explode("TAT-", $request->post('searchlead_id')));
 
             if (empty($LEADID)) {
                 return back()->with('error', ['error' => 'Please choose correctly']);
@@ -2119,14 +2144,18 @@ class LeadController extends Controller
 
 
 
-            $data['leads'] = Lead::with(['Assign' => function ($query) {
-                $query->select('id', 'team_id', 'user_id');
-            }])->where('id', $ID)->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+            $data['leads'] = Lead::with([
+                'Assign' => function ($query) {
+                    $query->select('id', 'team_id', 'user_id');
+                }
+            ])->where('id', $ID)->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
         }
         if ($request->has('lead_date')) {
-            $data['leads'] = Lead::with(['Assign' => function ($query) {
-                $query->select('id', 'team_id', 'user_id');
-            }])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status')->paginate(20);
+            $data['leads'] = Lead::with([
+                'Assign' => function ($query) {
+                    $query->select('id', 'team_id', 'user_id');
+                }
+            ])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status')->paginate(20);
             $data['date'] = $request->post('lead_date');
         }
         return view('admin.leads.list', $data);
@@ -2225,7 +2254,7 @@ class LeadController extends Controller
                     ->orWhere('role', 'Bdm');
             })
             ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
+        $data['staff'] = array_merge($sr, $qcdatahere);
         $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
             ->where('role', 'Customer Executive')
             ->where('is_active', 1)
@@ -2233,15 +2262,17 @@ class LeadController extends Controller
             ->where('branch_id', getlogindetail('branch_id'))
 
             ->orderBy('id', 'desc')->get();
-        if ($request->status  == 'inspection') {
+        if ($request->status == 'inspection') {
 
-            $datecount =   explode('-', $request->date);
+            $datecount = explode('-', $request->date);
 
             if (count($datecount) == 3) {
 
-                $data['leads'] =  Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])
                     ->join('book_inspections', function ($join) use ($request) {
                         $join->on('leads.id', '=', 'book_inspections.lead_id');
                         // Additional condition to filter by today's date
@@ -2255,9 +2286,11 @@ class LeadController extends Controller
             } else {
 
 
-                $data['leads'] =  Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])
                     ->join('book_inspections', function ($join) use ($datecount) {
                         $join->on('leads.id', '=', 'book_inspections.lead_id');
                         // Additional condition to filter by today's date
@@ -2289,24 +2322,24 @@ class LeadController extends Controller
             return view('admin.leads.list', $data);
         }
 
-        if ($request->status  == 'inspected') {
-            $datecount =   explode('-', $request->date);
+        if ($request->status == 'inspected') {
+            $datecount = explode('-', $request->date);
 
             if (count($datecount) == 3) {
-                $data['leads'] =   $this->inspectionchecked500($request->date);
+                $data['leads'] = $this->inspectionchecked500($request->date);
             } else {
-                $data['leads'] =   $this->inspectionchecked5001($datecount[1]);
+                $data['leads'] = $this->inspectionchecked5001($datecount[1]);
             }
 
-            $data['staff'] =  U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
+            $data['staff'] = U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
             return view('admin.leads.status.manager_inspection', $data);
         }
-        $datecount =   explode('-', $request->date);
+        $datecount = explode('-', $request->date);
 
         if (count($datecount) == 3) {
 
-            if ($request->status == 'buy' ||  $request->status == 'sell') {
-                $data['leads'] =    DB::table('leads as l')
+            if ($request->status == 'buy' || $request->status == 'sell') {
+                $data['leads'] = DB::table('leads as l')
                     ->whereDate('l.created_at', $request->date)
                     ->where('l.request_for', $request->status)
                     ->where('l.branch_id', getlogindetail('branch_id'))
@@ -2314,7 +2347,7 @@ class LeadController extends Controller
                     ->select('l.*')
                     ->paginate(20);
             } else {
-                $data['leads'] =    DB::table('leads as l')
+                $data['leads'] = DB::table('leads as l')
                     ->whereDate('l.created_at', $request->date)
                     ->where('l.branch_id', getlogindetail('branch_id'))
                     ->orderBy('l.id', 'desc')
@@ -2322,7 +2355,7 @@ class LeadController extends Controller
                     ->paginate(20);
             }
         } else {
-            $data['leads'] =    DB::table('leads as l')
+            $data['leads'] = DB::table('leads as l')
                 ->where('l.branch_id', getlogindetail('branch_id'))
                 ->whereMonth('l.created_at', $datecount[1])
                 ->orderBy('l.id', 'desc')
@@ -2366,10 +2399,10 @@ class LeadController extends Controller
 
             if ($isExactDate) {
                 $start = $request->date . ' 00:00:00';
-                $end   = $request->date . ' 23:59:59';
+                $end = $request->date . ' 23:59:59';
             } else {
                 $start = $dateParts[0] . '-' . $dateParts[1] . '-01 00:00:00';
-                $end   = date('Y-m-t 23:59:59', strtotime($start));
+                $end = date('Y-m-t 23:59:59', strtotime($start));
             }
 
             $data['leads'] = $query
@@ -2405,10 +2438,10 @@ class LeadController extends Controller
 
         if ($isExactDate) {
             $start = $request->date . ' 00:00:00';
-            $end   = $request->date . ' 23:59:59';
+            $end = $request->date . ' 23:59:59';
         } else {
             $start = $dateParts[0] . '-' . $dateParts[1] . '-01 00:00:00';
-            $end   = date('Y-m-t 23:59:59', strtotime($start));
+            $end = date('Y-m-t 23:59:59', strtotime($start));
         }
 
         $data['leads'] = $query
@@ -2495,44 +2528,57 @@ class LeadController extends Controller
         }
     }
 
-public function live()
-{
-    $data['ending'] = 1;
+    public function live()
+    {
+        $data['ending'] = 1;
 
-    $data['auction'] = Lead::select([
-            'id','brand','model','unique_id',
-            'engine_type','colour','km_driven',
-            'updated_at','status'
+        $data['auction'] = Lead::select([
+            'id',
+            'brand',
+            'model',
+            'unique_id',
+            'engine_type',
+            'colour',
+            'km_driven',
+            'updated_at',
+            'status'
         ])
-        ->with([
-            'auctions' => function ($q) {
-                $q->select(
-                    'id','lead_id','auction_id',
-                    'start_date','start_time','end_time',
-                    'fmv_amount','ancheramount','winner','ocb'
-                )->withCount('bids');
-            },
-            'vahan:id,lead_id,pd_tcp',
-            'inspectDetail:id,lead_id',
-            'inspectDetail.images:id,inspect_detail_id,image'
-        ])
-        ->whereHas('auctions', function ($q) {
-            $q->where('ocb', 0);
-        })
-        ->where('status', 'Auction')
-        ->orderByDesc('updated_at')
-        ->paginate(20);
+            ->with([
+                'auctions' => function ($q) {
+                    $q->select(
+                        'id',
+                        'lead_id',
+                        'auction_id',
+                        'start_date',
+                        'start_time',
+                        'end_time',
+                        'fmv_amount',
+                        'ancheramount',
+                        'winner',
+                        'ocb'
+                    )->withCount('bids');
+                },
+                'vahan:id,lead_id,pd_tcp',
+                'inspectDetail:id,lead_id',
+                'inspectDetail.images:id,inspect_detail_id,image'
+            ])
+            ->whereHas('auctions', function ($q) {
+                $q->where('ocb', 0);
+            })
+            ->where('status', 'Auction')
+            ->orderByDesc('updated_at')
+            ->paginate(20);
 
-    return view('admin.auction.live-auction', $data);
-}
+        return view('admin.auction.live-auction', $data);
+    }
 
 
 
 
 
-   public function ocbpanel()
-{
-    $data['auction'] = Lead::select([
+    public function ocbpanel()
+    {
+        $data['auction'] = Lead::select([
             'id',
             'brand',
             'model',
@@ -2540,9 +2586,9 @@ public function live()
             'status',
             'updated_at'
         ])
-        ->with([
-            'auctions' => function ($q) {
-                $q->select(
+            ->with([
+                'auctions' => function ($q) {
+                    $q->select(
                         'id',
                         'lead_id',
                         'auction_id',
@@ -2551,27 +2597,27 @@ public function live()
                         'fmv_amount',
                         'ancheramount'
                     )
-                    ->where('ocb', 1)
-                    ->orderByDesc('ocb_send_date');
-            },
-            'vahan:id,lead_id,pd_tcp'
-        ])
-        ->whereHas('auctions', function ($q) {
-            $q->where('ocb', 1);
-        })
-        ->where('status', 'Auction')
-        ->orderByDesc('id')
-        ->paginate(30);
+                        ->where('ocb', 1)
+                        ->orderByDesc('ocb_send_date');
+                },
+                'vahan:id,lead_id,pd_tcp'
+            ])
+            ->whereHas('auctions', function ($q) {
+                $q->where('ocb', 1);
+            })
+            ->where('status', 'Auction')
+            ->orderByDesc('id')
+            ->paginate(30);
 
-    return view('admin.auction.ocbpanel', $data);
-}
+        return view('admin.auction.ocbpanel', $data);
+    }
 
 
     public function updaterctransferstatus(Request $request)
     {
 
 
-        $updated =  DB::table('sold_car_customer_infos')->where('lead_id', $request->lead_id)->first();
+        $updated = DB::table('sold_car_customer_infos')->where('lead_id', $request->lead_id)->first();
         if ($updated) {
             DB::table('sold_car_customer_infos')->where('lead_id', $request->lead_id)->update(['rc_transfer_status' => $request->rc_transfer_status, 'transferdate' => $request->transferdate]);
 
@@ -2586,34 +2632,34 @@ public function live()
         $from = $request->fromDate;
         $to = date('Y-m-d 23:59:59', strtotime(date('y-m-d')));
 
-        $data['auction']  = Auction::join('leads', 'leads.id', 'auctions.lead_id')->whereBetween('ocb_send_date', [$from, $to])->where('ocb', 1)->orderby('ocb_send_date', 'asc')->get();
+        $data['auction'] = Auction::join('leads', 'leads.id', 'auctions.lead_id')->whereBetween('ocb_send_date', [$from, $to])->where('ocb', 1)->orderby('ocb_send_date', 'asc')->get();
         return view('admin.auction.ocbtable', $data);
     }
-   public function ocbpannelstaging(Request $request)
-{
-    $query = Auction::join('leads', 'leads.id', '=', 'auctions.lead_id')
-        ->where('auctions.ocb', 1);
+    public function ocbpannelstaging(Request $request)
+    {
+        $query = Auction::join('leads', 'leads.id', '=', 'auctions.lead_id')
+            ->where('auctions.ocb', 1);
 
-    // ✅ Apply date filter ONLY if date is provided
-    if ($request->filled('date')) {
-        $query->whereDate('auctions.ocb_send_date', $request->date);
+        // ✅ Apply date filter ONLY if date is provided
+        if ($request->filled('date')) {
+            $query->whereDate('auctions.ocb_send_date', $request->date);
+        }
+
+        $data['auction'] = $query
+            ->orderByDesc('auctions.ocb_send_date')
+            ->select([
+                'auctions.*',
+                'leads.brand',
+                'leads.model',
+                'leads.unique_id',
+                'leads.engine_type',
+                'leads.colour',
+                'leads.km_driven'
+            ])
+            ->paginate(30);
+
+        return view('admin.auction.ocbpannelstaging', $data);
     }
-
-    $data['auction'] = $query
-        ->orderByDesc('auctions.ocb_send_date')
-        ->select([
-            'auctions.*',
-            'leads.brand',
-            'leads.model',
-            'leads.unique_id',
-            'leads.engine_type',
-            'leads.colour',
-            'leads.km_driven'
-        ])
-        ->paginate(30);
-
-    return view('admin.auction.ocbpannelstaging', $data);
-}
 
 
 
@@ -2665,10 +2711,10 @@ public function live()
 
 
             // get the delear detal 
-            $gettoken  =  DB::table('delears')->where('token', '!=', '')->select(['id', 'token', 'contact'])->get();
+            $gettoken = DB::table('delears')->where('token', '!=', '')->select(['id', 'token', 'contact'])->get();
             $tokenarray = [];
             $msg = array(
-                'body' =>  $cars[0]->brand . ' ' . $inspect->varient  . ' ' . $cars[0]->model,
+                'body' => $cars[0]->brand . ' ' . $inspect->varient . ' ' . $cars[0]->model,
                 'title' => "Quick Buy-ID" . $auction->id,
                 'style' => 'picture',
                 'image' => $image,
@@ -2676,7 +2722,7 @@ public function live()
                 // 'vibrate' => 1,
                 'sound' => "notificationsound.wav"
             );
-            foreach ($gettoken  as $tokenlist) {
+            foreach ($gettoken as $tokenlist) {
 
                 $tokenarray = array(
                     'to' => $tokenlist->token,
@@ -2884,31 +2930,31 @@ public function live()
                     $marginamount1 = 1000000;
                 }
 
-                $checkmarhin  = DB::table('auctions')->where('lead_id', $auction->lead_id)->first();
+                $checkmarhin = DB::table('auctions')->where('lead_id', $auction->lead_id)->first();
                 if ($checkmarhin->magin != 0) {
                     $marginamount1 = $checkmarhin->magin;
                 }
             }
         }
 
-        $data['customer_price'] = !empty($deals) ? $deals->expected_price  + $marginamount1 : 0;
+        $data['customer_price'] = !empty($deals) ? $deals->expected_price + $marginamount1 : 0;
 
 
 
         $checkIFThisCarIsInAuction = DB::table('auctions')->where('lead_id', $request->id)->exists();
         if ($checkIFThisCarIsInAuction) {
             // step 2 if the  This is lead is in auction so then auction has been  stoped or not
-            $checkstartorendtime =  DB::table('auctions')->where('lead_id', $request->id)->select(['id', 'start_date', 'start_time', 'end_time', 'magin'])->first();
-            $currentDate =  date('Y-m-d H:i');
+            $checkstartorendtime = DB::table('auctions')->where('lead_id', $request->id)->select(['id', 'start_date', 'start_time', 'end_time', 'magin'])->first();
+            $currentDate = date('Y-m-d H:i');
 
             // checking  if auction is stoped or not 
             $convertedTime = date('Y-m-d H:i', strtotime(date('h:i a')));
 
-            if ($currentDate >=  $convertedTime) {
+            if ($currentDate >= $convertedTime) {
                 // that means auction has been over and now calculate the unificars price
                 $highestbid = DB::select("SELECT MAX(auction_amount) as auction_amount,dealer_id,id FROM `bid_amounts` WHERE auction_id=$checkstartorendtime->id ");
 
-                $dealer_id  = DB::table('bid_amounts')->where('auction_amount', $highestbid[0]->auction_amount)->first();
+                $dealer_id = DB::table('bid_amounts')->where('auction_amount', $highestbid[0]->auction_amount)->first();
                 if (!empty($highestbid)) {
 
                     $higeshtbidonthiscarr = $highestbid[0]->auction_amount;
@@ -2929,12 +2975,12 @@ public function live()
                         $marginamount = 1000000;
                     }
                     // check if the margin is already set \
-                    $checkmarhin  = DB::table('auctions')->where('id', $checkstartorendtime->id)->first();
+                    $checkmarhin = DB::table('auctions')->where('id', $checkstartorendtime->id)->first();
                     if ($checkmarhin->magin != 0) {
                         $marginamount = $checkmarhin->magin;
                     }
                     $customerprice = $higeshtbidonthiscarr - $marginamount;
-                    $data['customer_price'] =  $customerprice;
+                    $data['customer_price'] = $customerprice;
                 } else {
                     $data['customer_price'] = 0;
                 }
@@ -3067,12 +3113,12 @@ public function live()
         // for drm 
         if (getlogindetail('role') == 'Drm') {
             // join with two tables
-            $data['leads'] =    DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
+            $data['leads'] = DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
 
 
             if ($request->has('searchlead_id')) {
 
-                $LEADID =   (explode("TAT-", $request->post('searchlead_id')));
+                $LEADID = (explode("TAT-", $request->post('searchlead_id')));
                 $ID = $LEADID[1];
 
                 // return  $request->post('lead_id');
@@ -3130,7 +3176,7 @@ public function live()
                                 ->orWhere('role', 'Bdm');
                         })
                         ->orderBy('id', 'desc')->get()->toarray();
-                    $data['staff']  = array_merge($sr, $qcdatahere);
+                    $data['staff'] = array_merge($sr, $qcdatahere);
                     $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
                         ->where('role', 'Customer Executive')
                         ->where('is_active', 1)
@@ -3156,9 +3202,11 @@ public function live()
 
                 // optimised end
                 if (getlogindetail('role') == 'Customer Executive') {
-                    $data['uncode'] = CE::with(['Lead' => function ($query) {
-                        return $query->select('id', 'unique_id', 'request_for');
-                    }])->where('assigned_user', getlogindetail('id'))->get();
+                    $data['uncode'] = CE::with([
+                        'Lead' => function ($query) {
+                            return $query->select('id', 'unique_id', 'request_for');
+                        }
+                    ])->where('assigned_user', getlogindetail('id'))->get();
 
 
                     if ($request->status == 'assigned-leads') {
@@ -3169,28 +3217,32 @@ public function live()
                     if ($request->status == 'today-followups') {
 
                         $data['leads'] = leadNextCall::with(
-                            ['Leads' => function ($query) {
-                                return $query->select('id', 'unique_id');
-                            }]
+                            [
+                                'Leads' => function ($query) {
+                                    return $query->select('id', 'unique_id');
+                                }
+                            ]
                         )
 
                             ->where('add_by', getlogindetail('id'))->where('nextcall_date', date('Y-m-d'))
                             ->orderby('nextcall_time', 'asc')->paginate(20);
 
-                        return   view('admin.followups.list', $data);
+                        return view('admin.followups.list', $data);
                     }
 
                     if ($request->status == 'future-followups') {
 
                         $data['leads'] = leadNextCall::with(
-                            ['Leads' => function ($query) {
-                                return $query->select('id', 'unique_id');
-                            }]
+                            [
+                                'Leads' => function ($query) {
+                                    return $query->select('id', 'unique_id');
+                                }
+                            ]
                         )
 
                             ->where('add_by', getlogindetail('id'))->where('nextcall_date', '!=', date('Y-m-d'))->orderby('nextcall_date', 'desc')->paginate(20);
 
-                        return   view('admin.followups.list', $data);
+                        return view('admin.followups.list', $data);
                     }
 
 
@@ -3210,7 +3262,7 @@ public function live()
                     if ($request->has('lead_id')) {
 
                         // return  $request->post('lead_id');
-                        $data['leads'] = CE::with(['lead' => function ($query) {}])->where('lead_id',  $request->post('lead_id'))->where('assigned_user', getlogindetail('id'))->orderby('id', 'desc')->paginate(20);
+                        $data['leads'] = CE::with(['lead' => function ($query) {}])->where('lead_id', $request->post('lead_id'))->where('assigned_user', getlogindetail('id'))->orderby('id', 'desc')->paginate(20);
                     }
 
 
@@ -3219,9 +3271,11 @@ public function live()
 
 
                 } else {
-                    $data['uncode'] = SraAssign::with(['Lead' => function ($query) {
-                        return $query->select('id', 'unique_id');
-                    }])->where('assigned_user', getlogindetail('id'))->get();
+                    $data['uncode'] = SraAssign::with([
+                        'Lead' => function ($query) {
+                            return $query->select('id', 'unique_id');
+                        }
+                    ])->where('assigned_user', getlogindetail('id'))->get();
 
 
                     $data['leads'] = SraAssign::with('lead')->where('assigned_user', getlogindetail('id'))->orderby('id', 'desc')->paginate(20);
@@ -3255,7 +3309,7 @@ public function live()
                         $data['date'] = $request->post('lead_date');
                         $ourstaff = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get()->toArray();
                         // but sra can also assign to the 2nd department manager
-                        $anotherstaff =    U::where('role', 'Manager')->where('team_id', '!=', $team_ids->team_id)->get()->toArray();
+                        $anotherstaff = U::where('role', 'Manager')->where('team_id', '!=', $team_ids->team_id)->get()->toArray();
                         $data['date'] = $request->post('lead_date');
 
                         $data['staff'] = array_merge($ourstaff, $anotherstaff);
@@ -3291,11 +3345,11 @@ public function live()
                 }
                 return view('admin.leads.srassigned', $data);
             }
-            if ($request->has('lead_id') ||  $request->post('searchlead_id')) {
+            if ($request->has('lead_id') || $request->post('searchlead_id')) {
 
                 if (getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Bdm') {
                     if ($team_ids->team_id == 1) {
-                        $LEADID =   (explode("TAT-", $request->post('searchlead_id')));
+                        $LEADID = (explode("TAT-", $request->post('searchlead_id')));
                         $ID = $LEADID[1];
                         $data['leads'] = Assign_lead::with('lead')->where('team_id', $team_ids->team_id)->where('lead_id', $ID)->orderby('id', 'desc')->paginate(20);
                         $team = getteamId(getlogindetail('id'));
@@ -3311,7 +3365,7 @@ public function live()
                         ->orwhere('role', 'Bdm')
                         ->orderBy('id', 'desc')->get()->toarray();
 
-                    $data['staff']  = array_merge($sr, $qcdatahere);
+                    $data['staff'] = array_merge($sr, $qcdatahere);
                     $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
                         ->where('role', 'Customer Executive')
                         ->orderBy('id', 'desc')->get();
@@ -3335,7 +3389,7 @@ public function live()
 
                     $ourstaff = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get()->toArray();
                     // but sra can also assign to the 2nd department manager
-                    $anotherstaff =    U::where('role', 'Manager')->where('team_id', '!=', $team_ids->team_id)->get()->toArray();
+                    $anotherstaff = U::where('role', 'Manager')->where('team_id', '!=', $team_ids->team_id)->get()->toArray();
                     $data['staff'] = array_merge($ourstaff, $anotherstaff);
                     return view('admin.leads.srassigned', $data);
                 }
@@ -3381,7 +3435,7 @@ public function live()
                         ->where('role', 'Senior Retail Associate')
                         ->orderBy('id', 'desc')->get()->toarray();
 
-                    $data['staff']  = array_merge($sr, $qcdatahere);
+                    $data['staff'] = array_merge($sr, $qcdatahere);
                     $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
                         ->where('role', 'Customer Executive')
                         ->orderBy('id', 'desc')->get();
@@ -3396,7 +3450,7 @@ public function live()
                     $data['date'] = $request->post('lead_date');
                     $ourstaff = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get()->toArray();
                     // but sra can also assign to the 2nd department manager
-                    $anotherstaff =    U::where('role', 'Manager')->where('team_id', '!=', $team_ids->team_id)->get()->toArray();
+                    $anotherstaff = U::where('role', 'Manager')->where('team_id', '!=', $team_ids->team_id)->get()->toArray();
                     $data['date'] = $request->post('lead_date');
 
                     $data['staff'] = array_merge($ourstaff, $anotherstaff);
@@ -3406,11 +3460,13 @@ public function live()
         } else {
 
             if (getlogindetail('role') == 'Manager') {
-                $data['leads'] =  Assign_lead::with(['lead' => function ($q) use ($requestFor) {
+                $data['leads'] = Assign_lead::with([
+                    'lead' => function ($q) use ($requestFor) {
 
-                    return $q->where('request_for', $requestFor)->get();
-                }])
-                    ->whereHas('lead',  function ($query) use ($requestFor) {
+                        return $q->where('request_for', $requestFor)->get();
+                    }
+                ])
+                    ->whereHas('lead', function ($query) use ($requestFor) {
                         return $query->where('request_for', $requestFor)->where('branch_id', getlogindetail('branch_id'));
                     })
                     ->where('user_id', getlogindetail('id'))
@@ -3441,7 +3497,7 @@ public function live()
                     ->orwhere('role', 'Bdm')
                     ->orderBy('id', 'desc')->get()->toarray();
 
-                $data['staff']  = array_merge($sr, $qcdatahere);
+                $data['staff'] = array_merge($sr, $qcdatahere);
                 $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
                     ->where('branch_id', getlogindetail('branch_id'))
                     ->where('is_active', 0)
@@ -3453,7 +3509,7 @@ public function live()
                 $data['leads'] = SraAssign::with('lead')->where('assigned_user', getlogindetail('id'))->where('request_for', $requestFor)->orderby('id', 'desc')->paginate(20);
                 $team = getteamId(getlogindetail('id'));
 
-                $data['staff'] =  U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get();
+                $data['staff'] = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get();
 
 
                 return view('admin.leads.srassigned', $data);
@@ -3462,9 +3518,11 @@ public function live()
             if ($request->has('lead_id')) {
 
                 if (getlogindetail('role') == 'Manager') {
-                    $data['leads'] =  Assign_lead::with(['lead' => function ($q) use ($requestFor) {
-                        return $q->where('request_for', $requestFor)->get();
-                    }])->where('team_id', $team_ids->team_id)->Where('lead_id', $request->post('lead_id'))->orderby('id', 'desc')->paginate(20);
+                    $data['leads'] = Assign_lead::with([
+                        'lead' => function ($q) use ($requestFor) {
+                            return $q->where('request_for', $requestFor)->get();
+                        }
+                    ])->where('team_id', $team_ids->team_id)->Where('lead_id', $request->post('lead_id'))->orderby('id', 'desc')->paginate(20);
                     $team = getteamId(getlogindetail('id'));
 
                     $data['staff'] = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Senior Retail Associate')->orderBy('id', 'desc')->get();
@@ -3474,18 +3532,20 @@ public function live()
                     $data['leads'] = SraAssign::with('lead')->where('assigned_user', getlogindetail('id'))->where('request_for', $requestFor)->Where('lead_id', $request->post('lead_id'))->orderby('id', 'desc')->paginate(20);
                     $team = getteamId(getlogindetail('id'));
 
-                    $data['staff'] =  U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get();
+                    $data['staff'] = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get();
 
 
                     return view('admin.leads.srassigned', $data);
                 }
             }
             if ($request->has('lead_date')) {
-                $data['date']  = $request->has('lead_date');
+                $data['date'] = $request->has('lead_date');
                 if (getlogindetail('role') == 'Manager') {
-                    $data['leads'] =  Assign_lead::with(['lead' => function ($q) use ($requestFor) {
-                        return $q->where('request_for', $requestFor)->get();
-                    }])->where('team_id', $team_ids->team_id)->WhereDate('lead_id', $request->post('lead_date'))->orderby('id', 'desc')->paginate(20);
+                    $data['leads'] = Assign_lead::with([
+                        'lead' => function ($q) use ($requestFor) {
+                            return $q->where('request_for', $requestFor)->get();
+                        }
+                    ])->where('team_id', $team_ids->team_id)->WhereDate('lead_id', $request->post('lead_date'))->orderby('id', 'desc')->paginate(20);
                     $team = getteamId(getlogindetail('id'));
 
 
@@ -3496,7 +3556,7 @@ public function live()
                     $data['leads'] = SraAssign::with('lead')->where('assigned_user', getlogindetail('id'))->where('request_for', $requestFor)->WhereDate('lead_id', $request->post('lead_date'))->orderby('id', 'desc')->paginate(20);
                     $team = getteamId(getlogindetail('id'));
 
-                    $data['staff'] =  U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get();
+                    $data['staff'] = U::where('team_id', $team->team_id)->where('id', '!=', getlogindetail('id'))->where('role', 'Retail Associate')->orderBy('id', 'desc')->get();
 
 
                     return view('admin.leads.srassigned', $data);
@@ -3567,7 +3627,7 @@ public function live()
         // Get the filtered leads
         $leads = $query->orderby('id', 'desc')->get();
 
-        $data['leads'] =  $leads;
+        $data['leads'] = $leads;
 
         $qcdatahere = U::where('id', '!=', getlogindetail('id'))
             ->where('role', 'Car Jockey')
@@ -3583,7 +3643,7 @@ public function live()
             ->orwhere('role', 'Bdm')
             ->orderBy('id', 'desc')->get()->toarray();
 
-        $data['staff']  = array_merge($sr, $qcdatahere);
+        $data['staff'] = array_merge($sr, $qcdatahere);
         $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
             ->where('branch_id', getlogindetail('branch_id'))
             ->where('is_active', 0)
@@ -3596,24 +3656,26 @@ public function live()
     public function userLeads()
     {
         $data['leads'] = FurtherAssigned::with('lead')->where('assigned_user', getlogindetail('id'))->get();
-        $data['staff'] =  Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
+        $data['staff'] = Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
         return view('admin.leads.userleads', $data);
     }
     public function today(Request $request)
     {
 
-        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Bdm' || getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Procurement Associate' ||  getlogindetail('role') == 'Retail Manager' || getlogindetail('role') == 'Drm'  ||  getlogindetail('role') == 'Operation Manager' || getlogindetail('role') == 'Dealer Associate' || getlogindetail('role') == 'Sales Team Leader' || getlogindetail('role') == 'Senior Retail Associate' || getlogindetail('role') == 'subadmin') {
+        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Bdm' || getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Procurement Associate' || getlogindetail('role') == 'Retail Manager' || getlogindetail('role') == 'Drm' || getlogindetail('role') == 'Operation Manager' || getlogindetail('role') == 'Dealer Associate' || getlogindetail('role') == 'Sales Team Leader' || getlogindetail('role') == 'Senior Retail Associate' || getlogindetail('role') == 'subadmin') {
 
             if ($request->status == 'inspection') {
-                $data['leads'] =   $this->inspectionchecked2('inspection');
+                $data['leads'] = $this->inspectionchecked2('inspection');
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'cancel') {
 
                 // optimised
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
                     $querys->where('add_by', getlogindetail('id'));
                 })
                     ->where('branch_id', getlogindetail('branch_id'))
@@ -3636,14 +3698,18 @@ public function live()
 
 
                 if ($request->has('lead_id')) {
-                    $data['leads'] = Lead::with(['Assign' => function ($query) {
-                        $query->select('id', 'team_id', 'user_id');
-                    }])->where('id', $request->post('lead_id'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+                    $data['leads'] = Lead::with([
+                        'Assign' => function ($query) {
+                            $query->select('id', 'team_id', 'user_id');
+                        }
+                    ])->where('id', $request->post('lead_id'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
                 }
                 if ($request->has('lead_date')) {
-                    $data['leads'] = Lead::with(['Assign' => function ($query) {
-                        $query->select('id', 'team_id', 'user_id');
-                    }])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
+                    $data['leads'] = Lead::with([
+                        'Assign' => function ($query) {
+                            $query->select('id', 'team_id', 'user_id');
+                        }
+                    ])->whereDate('created_at', $request->post('lead_date'))->orderBy('lead_date', 'desc')->select('id', 'lead_date', 'unique_id', 'cli_name', 'request_for', 'source', 'mobile', 'status', 'created_at')->paginate(20);
                     $data['date'] = $request->post('lead_date');
                 }
 
@@ -3653,26 +3719,26 @@ public function live()
             }
             if ($request->status == 'inspected') {
 
-                $data['leads'] =   $this->inspectionchecked5('inspected');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked5('inspected');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'auction') {
 
-                $data['leads'] =   $this->inspectionchecked2('auction');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked2('auction');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.manager_auction', $data);
             }
             if ($request->status == 'inventory') {
 
-                $data['leads'] =   $this->inspectionchecked22221('inventory', 'precured');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked22221('inventory', 'precured');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.inventory', $data);
             }
             if ($request->status == 'sold-cars') {
 
-                $data['leads'] =   $this->inspectionchecked222212('sold');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked222212('sold');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.inventory', $data);
             }
         }
@@ -3692,36 +3758,42 @@ public function live()
                     return view('admin.leads.status.todaymanager', $data);
                 }
                 if ($request->status == 'pending') {
-                    $data['leads'] = Lead::with(['User' => function ($q) use ($teamiddd) {
-                        return $q->where('team_id', $teamiddd);
-                    }])->where('status', 'pending')->where('branch_id', getlogindetail('branch_id'))->orderby('id', 'desc')->get();
+                    $data['leads'] = Lead::with([
+                        'User' => function ($q) use ($teamiddd) {
+                            return $q->where('team_id', $teamiddd);
+                        }
+                    ])->where('status', 'pending')->where('branch_id', getlogindetail('branch_id'))->orderby('id', 'desc')->get();
                 }
             }
 
 
             if ($request->status == 'declined') {
-                $data['leads'] = Lead::with(['User' => function ($q) use ($teamiddd) {
-                    return $q->where('team_id', $teamiddd);
-                }])->where('status', 'declined')->where('branch_id', getlogindetail('branch_id'))->orderby('id', 'desc')->get();
+                $data['leads'] = Lead::with([
+                    'User' => function ($q) use ($teamiddd) {
+                        return $q->where('team_id', $teamiddd);
+                    }
+                ])->where('status', 'declined')->where('branch_id', getlogindetail('branch_id'))->orderby('id', 'desc')->get();
             }
             if ($request->status == 'materialised') {
-                $data['leads'] = Lead::with(['User' => function ($q) use ($teamiddd) {
-                    return $q->where('team_id', $teamiddd);
-                }])->where('status', 'materialised')->where('branch_id', getlogindetail('branch_id'))->orderby('id', 'desc')->get();
+                $data['leads'] = Lead::with([
+                    'User' => function ($q) use ($teamiddd) {
+                        return $q->where('team_id', $teamiddd);
+                    }
+                ])->where('status', 'materialised')->where('branch_id', getlogindetail('branch_id'))->orderby('id', 'desc')->get();
             }
             if ($request->status == 'inspection') {
-                $data['leads'] =   $this->inspectionchecked(getlogindetail('id'), 'inspection', 'assign_leads', 'user_id');
+                $data['leads'] = $this->inspectionchecked(getlogindetail('id'), 'inspection', 'assign_leads', 'user_id');
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'inspected') {
-                $data['leads'] =   $this->inspectionchecked5('inspected');
+                $data['leads'] = $this->inspectionchecked5('inspected');
                 // $data['leads'] =   $this->inspectionchecked21(getlogindetail('id'), 'assign_leads', 'user_id');
-                $data['staff'] =  U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
+                $data['staff'] = U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'auction') {
-                $data['leads'] =   $this->inspectionchecked(getlogindetail('id'), 'auction', 'assign_leads', 'user_id');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked(getlogindetail('id'), 'auction', 'assign_leads', 'user_id');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.manager_auction', $data);
             }
             return view('admin.leads.status.status', $data);
@@ -3745,32 +3817,32 @@ public function live()
             }
             if ($request->status == 'inventory') {
 
-                $data['leads'] =   $this->inspectionchecked22221('inventory', 'precured');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked22221('inventory', 'precured');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.inventory', $data);
             }
             if ($request->status == 'pending') {
-                $data['leads'] =   $this->leadsAssigned(new SraAssign, 'pending');
+                $data['leads'] = $this->leadsAssigned(new SraAssign, 'pending');
             }
             if ($request->status == 'declined') {
-                $data['leads'] =   $this->leadsAssigned(new SraAssign, 'declined');
+                $data['leads'] = $this->leadsAssigned(new SraAssign, 'declined');
             }
             if ($request->status == 'materialised') {
-                $data['leads'] =   $this->leadsAssigned(new SraAssign, 'materialised');
+                $data['leads'] = $this->leadsAssigned(new SraAssign, 'materialised');
             }
             if ($request->status == 'inspection') {
-                $data['leads'] =   $this->inspectionchecked(getlogindetail('id'), 'inspection', 'sra_assigns', 'assigned_user');
+                $data['leads'] = $this->inspectionchecked(getlogindetail('id'), 'inspection', 'sra_assigns', 'assigned_user');
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'inspect') {
                 // $data['leads'] =   $this->inspectionchecked21(getlogindetail('id'), 'sra_assigns', 'assigned_user');
-                $data['leads'] =  $this->inspectionchecked5('inspected');
+                $data['leads'] = $this->inspectionchecked5('inspected');
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'sold-cars') {
 
-                $data['leads'] =   $this->inspectionchecked222212('sold');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked222212('sold');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.inventory', $data);
             }
             if ($request->status == 'all') {
@@ -3783,16 +3855,16 @@ public function live()
                 $data['leads'] = FurtherAssigned::with('lead')->where('assigned_user', getlogindetail('id'))->orderby('id', 'desc')->where('status', null)->whereDate('created_at', date('Y-m-d'))->get();
             }
             if ($request->status == 'pending') {
-                $data['leads'] =   $this->leadsAssigned(new FurtherAssigned, 'pending');
+                $data['leads'] = $this->leadsAssigned(new FurtherAssigned, 'pending');
             }
             if ($request->status == 'declined') {
-                $data['leads'] =   $this->leadsAssigned(new FurtherAssigned, 'declined');
+                $data['leads'] = $this->leadsAssigned(new FurtherAssigned, 'declined');
             }
             if ($request->status == 'materialised') {
-                $data['leads'] =   $this->leadsAssigned(new FurtherAssigned, 'materialised');
+                $data['leads'] = $this->leadsAssigned(new FurtherAssigned, 'materialised');
             }
             if ($request->status == 'inspection') {
-                $data['leads'] =   $this->inspectionchecked(getlogindetail('id'), 'inspection', 'further_assigneds', 'assigned_user');
+                $data['leads'] = $this->inspectionchecked(getlogindetail('id'), 'inspection', 'further_assigneds', 'assigned_user');
                 return view('admin.leads.status.manager_inspection', $data);
             }
 
@@ -3804,15 +3876,15 @@ public function live()
 
 
                     DB::table('assign_lead_to_ra')
-                    ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
+                        ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
 
-                    ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
+                        ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
 
-                    ->whereDate('assign_lead_to_ra.created_at', now())
-                    ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')
+                        ->whereDate('assign_lead_to_ra.created_at', now())
+                        ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')
 
 
-                    ->paginate(200);
+                        ->paginate(200);
 
                 // DB::table('assign_lead_to_ra')
                 // ->join('leads','leads.id','assign_lead_to_ra.lead_id')
@@ -3863,47 +3935,47 @@ public function live()
                 $assigndata['title'] = 'Materialised';
                 $assigndata['leads'] =
                     DB::table('assign_lead_to_ra')
-                    ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
+                        ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
 
-                    ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
-                    ->Where('assign_lead_to_ra.status', 'materialised')
+                        ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
+                        ->Where('assign_lead_to_ra.status', 'materialised')
 
-                    ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')->paginate(200);
+                        ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')->paginate(200);
                 return view('admin.leads.caassigned', $assigndata);
             }
             if ($request->status == 'ra_intersted') {
                 $assigndata['title'] = 'Interested';
                 $assigndata['leads'] =
                     DB::table('assign_lead_to_ra')
-                    ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
+                        ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
 
-                    ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
-                    ->Where('assign_lead_to_ra.status', 'interested')
+                        ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
+                        ->Where('assign_lead_to_ra.status', 'interested')
 
-                    ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')->paginate(200);
+                        ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')->paginate(200);
                 return view('admin.leads.caassigned', $assigndata);
             }
             if ($request->status == 'ra_all') {
                 $assigndata['title'] = 'All';
                 $assigndata['leads'] =
                     DB::table('assign_lead_to_ra')
-                    ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
+                        ->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ra.lead_id')
 
-                    ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
+                        ->where('assign_lead_to_ra.ra_id', getlogindetail('id'))
 
-                    ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')->paginate(200);
+                        ->select('assign_lead_to_ra.*', 'customerrequestshistory.*', 'assign_lead_to_ra.created_at as assigndate', 'assign_lead_to_ra.id as ID')->paginate(200);
                 return view('admin.leads.caassigned', $assigndata);
             }
 
             if ($request->status == 'inspected') {
 
-                $data['leads'] =   $this->inspectionchecked5('inspected');
-                $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked5('inspected');
+                $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'inspect') {
                 // $data['leads'] =   $this->inspectionchecked52222(getlogindetail('id'));
-                $data['leads'] =   $this->inspectionchecked5('inspected');
+                $data['leads'] = $this->inspectionchecked5('inspected');
 
                 // $data['leads'] =   $this->inspectionchecked21(getlogindetail('id'), 'further_assigneds', 'assigned_user');
                 // $data['leads'] =  $this->inspectionchecked5('inspected');
@@ -3912,7 +3984,7 @@ public function live()
             }
             if ($request->status == 'cjassigned') {
 
-                $data['leads'] =   $this->inspectionchecked52222(getlogindetail('id'));
+                $data['leads'] = $this->inspectionchecked52222(getlogindetail('id'));
 
                 // $data['leads'] =   $this->inspectionchecked21(getlogindetail('id'), 'further_assigneds', 'assigned_user');
 
@@ -3928,21 +4000,21 @@ public function live()
                 $data['leads'] = LeadAssignToQc::with('lead')->where('qc_id', getlogindetail('id'))->orderby('id', 'desc')->where('status', null)->whereDate('created_at', date('Y-m-d'))->get();
             }
             if ($request->status == 'pending') {
-                $data['leads'] =   $this->leadsAssigned1(new LeadAssignToQc, 'pending', 'qc_id');
+                $data['leads'] = $this->leadsAssigned1(new LeadAssignToQc, 'pending', 'qc_id');
             }
             if ($request->status == 'declined') {
-                $data['leads'] =   $this->leadsAssigned(new LeadAssignToQc, 'declined', 'qc_id');
+                $data['leads'] = $this->leadsAssigned(new LeadAssignToQc, 'declined', 'qc_id');
             }
             if ($request->status == 'materialised') {
-                $data['leads'] =   $this->leadsAssigned(new LeadAssignToQc, 'materialised', 'qc_id');
+                $data['leads'] = $this->leadsAssigned(new LeadAssignToQc, 'materialised', 'qc_id');
             }
             if ($request->status == 'inspection') {
-                $data['leads'] =   $this->inspectionchecked2(getlogindetail('id'), 'inspection', 'lead_assign_to_qcs', 'qc_id');
+                $data['leads'] = $this->inspectionchecked2(getlogindetail('id'), 'inspection', 'lead_assign_to_qcs', 'qc_id');
                 // $data['leads'] =   $this->inspectionchecked(getlogindetail('id'), 'inspection', 'lead_assign_to_qcs', 'qc_id');
                 return view('admin.leads.status.manager_inspection', $data);
             }
             if ($request->status == 'inspect') {
-                $data['leads'] =  $this->inspectionchecked5('inspected');
+                $data['leads'] = $this->inspectionchecked5('inspected');
 
                 // $data['leads'] =   $this->inspectioncheckqced5(getlogindetail('id'), 'lead_assign_to_qcs', 'qc_id');
                 return view('admin.leads.status.manager_inspection', $data);
@@ -3959,17 +4031,17 @@ public function live()
             }
             if ($request->status == 'inventory') {
 
-                $data['leads'] =   $this->inspectionchecked22221('inventory', 'precured');
+                $data['leads'] = $this->inspectionchecked22221('inventory', 'precured');
 
                 // $data['leads'] =   $this->inspectionchecked2222('inventory');
-                $data['staff'] =  U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
+                $data['staff'] = U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.inventory', $data);
             }
 
             if ($request->status == 'inspected') {
 
-                $data['leads'] =   $this->inspectionchecked5('inspected');
-                $data['staff'] =  U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
+                $data['leads'] = $this->inspectionchecked5('inspected');
+                $data['staff'] = U::where('role', 'Manager')->where('team_id', '!=', '1')->get();
                 return view('admin.leads.status.manager_inspection', $data);
             }
 
@@ -3980,19 +4052,19 @@ public function live()
 
             $data = [];
             if ($request->status == 'today-contacted') {
-                $data['leads'] =  DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->whereDate('assign_lead_to_drm.created_at', now())->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->whereDate('assign_lead_to_drm.created_at', now())->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
                 return view('admin.leads.drmassigned', $data);
             }
             if ($request->status == 'pending') {
-                $data['leads'] =  DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->where('assign_lead_to_drm.status', 'pending')->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->where('assign_lead_to_drm.status', 'pending')->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
                 return view('admin.leads.drmassigned', $data);
             }
             if ($request->status == 'declined') {
-                $data['leads'] =  DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->where('assign_lead_to_drm.status', 'declined')->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->where('assign_lead_to_drm.status', 'declined')->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
                 return view('admin.leads.drmassigned', $data);
             }
             if ($request->status == 'materialised') {
-                $data['leads'] =  DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->where('assign_lead_to_drm.status', 'materialised')->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_drm')->join('leads', 'leads.id', 'assign_lead_to_drm.lead_id')->where('assign_lead_to_drm.drm_id', getlogindetail('id'))->where('assign_lead_to_drm.status', 'materialised')->orderby('assign_lead_to_drm.id', 'desc')->select('assign_lead_to_drm.*', 'leads.*', 'assign_lead_to_drm.created_at as drmcreated_at', 'assign_lead_to_drm.status as mstatus')->paginate(200);
                 return view('admin.leads.drmassigned', $data);
             }
         }
@@ -4001,22 +4073,22 @@ public function live()
             $data = [];
             if ($request->status == 'today-contacted') {
                 $data['title'] = 'Today Contact';
-                $data['leads'] =  DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->orWhere('assign_lead_to_ca.ca_status', '0')->whereDate('assign_lead_to_ca.created_at', now())->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->orWhere('assign_lead_to_ca.ca_status', '0')->whereDate('assign_lead_to_ca.created_at', now())->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
                 return view('admin.leads.caassigned', $data);
             }
             if ($request->status == 'pending') {
                 $data['title'] = 'Pending';
-                $data['leads'] =  DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->Where('assign_lead_to_ca.ca_status', '1')->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->Where('assign_lead_to_ca.ca_status', '1')->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
                 return view('admin.leads.caassigned', $data);
             }
             if ($request->status == 'declined') {
                 $data['title'] = 'Declined';
-                $data['leads'] =  DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->Where('assign_lead_to_ca.ca_status', '2')->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->Where('assign_lead_to_ca.ca_status', '2')->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
                 return view('admin.leads.caassigned', $data);
             }
             if ($request->status == 'materialised') {
                 $data['title'] = 'Materialised';
-                $data['leads'] =  DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->Where('assign_lead_to_ca.ca_status', '3')->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_ca')->join('leads', 'leads.id', 'assign_lead_to_ca.lead_id')->join('customerrequestshistory', 'customerrequestshistory.id', 'assign_lead_to_ca.lead_id')->where('assign_lead_to_ca.ca_id', getlogindetail('id'))->Where('assign_lead_to_ca.ca_status', '3')->orderby('assign_lead_to_ca.id', 'desc')->select('assign_lead_to_ca.*', 'customerrequestshistory.*', 'leads.*', 'assign_lead_to_ca.created_at as drmcreated_at', 'assign_lead_to_ca.status as mstatus')->paginate(200);
                 return view('admin.leads.caassigned', $data);
             }
         }
@@ -4026,32 +4098,32 @@ public function live()
             if ($request->status == 'fb-today-contacted') {
                 $data['title'] = 'Today Contact';
 
-                $data['leads'] =  DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->orWhere('assign_lead_to_fbca.ca_status', '0')->whereDate('assign_lead_to_fbca.created_at', now())->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->orWhere('assign_lead_to_fbca.ca_status', '0')->whereDate('assign_lead_to_fbca.created_at', now())->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
                 return view('admin.leads.fb-assigned', $data);
             }
             if ($request->status == 'fb-pending') {
                 $data['title'] = 'Pending';
-                $data['leads'] =  DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'pending')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'pending')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
                 return view('admin.leads.fb-assigned', $data);
             }
             if ($request->status == 'fb-intersted') {
                 $data['title'] = 'Interested';
-                $data['leads'] =  DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'interested')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'interested')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
                 return view('admin.leads.fb-assigned', $data);
             }
             if ($request->status == 'fb-declined') {
                 $data['title'] = 'Declined';
-                $data['leads'] =  DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'declined')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'declined')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
                 return view('admin.leads.fb-assigned', $data);
             }
             if ($request->status == 'fb-materialised') {
                 $data['title'] = 'Materialised';
-                $data['leads'] =  DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'materialised')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->Where('assign_lead_to_fbca.status', 'materialised')->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
                 return view('admin.leads.fb-assigned', $data);
             }
             if ($request->status == 'fb-all') {
                 $data['title'] = 'All';
-                $data['leads'] =  DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
+                $data['leads'] = DB::table('assign_lead_to_fbca')->join('leads', 'leads.id', 'assign_lead_to_fbca.lead_id')->where('assign_lead_to_fbca.ca_id', getlogindetail('id'))->orderby('assign_lead_to_fbca.id', 'desc')->select('assign_lead_to_fbca.*', 'leads.*', 'assign_lead_to_fbca.created_at as drmcreated_at', 'assign_lead_to_fbca.status as mstatus')->paginate(200);
                 return view('admin.leads.fb-assigned', $data);
             }
         }
@@ -4079,13 +4151,13 @@ public function live()
             ->select('l.*', 'u.name')
             ->paginate(100);
 
-        $data['staff'] =  U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
+        $data['staff'] = U::where('role', 'Manager')->where('branch_id', getlogindetail('branch_id'))->where('team_id', '!=', '1')->get();
 
         return view('admin.leads.status.manager_inspectiontable', $data);
     }
     public function detailsqctoday(Request $request)
     {
-        $data['staff'] =  Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
+        $data['staff'] = Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
         if ($request->status == 'today-contacted') {
             $data['leads'] = LeadAssignToQc::with('lead')
                 ->where('qc_id', getlogindetail('id'))
@@ -4110,7 +4182,7 @@ public function live()
     public function qcleads()
     {
         $data['leads'] = LeadAssignToQc::with('lead')->where('qc_id', getlogindetail('id'))->get();
-        $data['staff'] =  Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
+        $data['staff'] = Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
         return view('admin.leads.qcleads', $data);
     }
     /**
@@ -4151,14 +4223,14 @@ public function live()
         } else {
             $code = "UNC-100";
         }
-        $team_ids =  getteamId($leadValidated->user_id);
-        if ($leadid =  Lead::insertGetId(array_merge($leadValidated->except('_token', '_method'), ['created_at' => now(), 'unique_id' => $code, 'add_by' => getlogindetail('id'), 'branch_id' => getlogindetail('branch_id')]))) {
+        $team_ids = getteamId($leadValidated->user_id);
+        if ($leadid = Lead::insertGetId(array_merge($leadValidated->except('_token', '_method'), ['created_at' => now(), 'unique_id' => $code, 'add_by' => getlogindetail('id'), 'branch_id' => getlogindetail('branch_id')]))) {
 
 
             // check role 
-            $getrole =   U::where('id', $leadValidated->user_id)->first();
+            $getrole = U::where('id', $leadValidated->user_id)->first();
 
-            if ($getrole->role  == 'Customer Associate') {
+            if ($getrole->role == 'Customer Associate') {
 
 
                 $data['lead_id'] = $leadid;
@@ -4218,7 +4290,7 @@ public function live()
     public function update(LeadValidated $leadValidated)
     {
         // return $leadValidated->all();
-        $team_ids =  getteamId($leadValidated->user_id ?? 2);
+        $team_ids = getteamId($leadValidated->user_id ?? 2);
 
         if ($leadValidated->post('status') == null) {
 
@@ -4269,15 +4341,15 @@ public function live()
     {
         $matchThese = ['lead_id' => $request->id,];
         // GET THE ROLE FIRST
-        $userrole = U::where('id',  $request->flag)->select('id', 'role')->first();
+        $userrole = U::where('id', $request->flag)->select('id', 'role')->first();
         if ($userrole->role == 'Senior Retail Associate') {
-            $query = SraAssign::updateOrCreate($matchThese, ['assigned_user' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s')]);
+            $query = SraAssign::updateOrCreate($matchThese, ['assigned_user' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s')]);
         }
         if ($userrole->role == 'Bdm') {
-            $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s'), 'team_id' => 2]);
+            $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s'), 'team_id' => 2]);
         }
         if ($userrole->role == 'Procurement Associate') {
-            $query = AssignToPrecurement::updateOrCreate($matchThese, ['user_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s')]);
+            $query = AssignToPrecurement::updateOrCreate($matchThese, ['user_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s')]);
         }
         if ($userrole->role == 'Customer Executive') {
             // Attempt to find the record with matching criteria
@@ -4303,11 +4375,11 @@ public function live()
             }
         }
         if ($userrole->role == 'Car Jockey') {
-            $query = AssignLeadToCJ::updateOrCreate($matchThese, ['cj_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id')]);
+            $query = AssignLeadToCJ::updateOrCreate($matchThese, ['cj_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id')]);
 
-            $remarkinfo =  BookInspection::where('lead_id', $request->id)->first();
-            $leadinfo =  Lead::where('id', $request->id)->first();
-            $cjinfo =  DB::table('users')->where('id', $request->flag)->first();
+            $remarkinfo = BookInspection::where('lead_id', $request->id)->first();
+            $leadinfo = Lead::where('id', $request->id)->first();
+            $cjinfo = DB::table('users')->where('id', $request->flag)->first();
 
             if (!empty($remarkinfo)) {
                 date_default_timezone_set('Asia/Kolkata');
@@ -4368,7 +4440,7 @@ public function live()
             }
         }
         if ($userrole->role == 'Manager') {
-            $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'team_id' => 1]);
+            $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'team_id' => 1]);
         }
         if ($query) {
             // notification and user info
@@ -4393,17 +4465,17 @@ public function live()
         // first get the role  on the behalg of the role assign lead to the differenct table
         $checkteam = U::where('id', $request->flag)->first();
         if ($checkteam->role == 'Retail Associate') {
-            $query = FurtherAssigned::updateOrCreate($matchThese, ['assigned_user' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s')]);
+            $query = FurtherAssigned::updateOrCreate($matchThese, ['assigned_user' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s')]);
         }
         if ($checkteam->role == 'Manager') {
-            $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s'), 'team_id' => $checkteam->team_id]);
+            $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'created_at' => date('Y-m-d H:i:s'), 'team_id' => $checkteam->team_id]);
         }
         if ($checkteam->role == 'Quality Check') {
-            $query =  LeadAssignToQc::updateOrCreate(
+            $query = LeadAssignToQc::updateOrCreate(
                 $matchThese,
                 [
-                    'qc_id' =>   $request->flag,
-                    'lead_id' =>  $request->id,
+                    'qc_id' => $request->flag,
+                    'lead_id' => $request->id,
                     'assigned_by' => getlogindetail('id')
                 ]
             );
@@ -4422,7 +4494,7 @@ public function live()
     public function assignedFurtherQC(Request $request)
     {
         $matchThese = ['lead_id' => $request->id,];
-        $query = LeadAssignToQc::updateOrCreate($matchThese, ['qc_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id')]);
+        $query = LeadAssignToQc::updateOrCreate($matchThese, ['qc_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id')]);
         if ($query) {
             // notification and user info
             $userInfo = U::where('id', $request->flag)->first();
@@ -4437,7 +4509,7 @@ public function live()
     public function assignedFurtherCJ(Request $request)
     {
         $matchThese = ['lead_id' => $request->id,];
-        $query = AssignLeadToCJ::updateOrCreate($matchThese, ['cj_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id')]);
+        $query = AssignLeadToCJ::updateOrCreate($matchThese, ['cj_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id')]);
         if ($query) {
             // update the  status of  the  qc table leads
             LeadAssignToQc::where('lead_id', $request->id)->update(['status' => 'inspection']);
@@ -4454,7 +4526,7 @@ public function live()
     public function assignedFurtherCJ1(Request $request)
     {
         $matchThese = ['lead_id' => $request->id,];
-        $query = AssignLeadToCJ::updateOrCreate($matchThese, ['cj_id' =>   $request->flag, 'status' => 'inspection', 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id')]);
+        $query = AssignLeadToCJ::updateOrCreate($matchThese, ['cj_id' => $request->flag, 'status' => 'inspection', 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id')]);
         if ($query) {
             LeadAssignToQc::where('lead_id', $request->id)->update(['status' => 'inspection']);
             // notification and user info
@@ -4469,9 +4541,9 @@ public function live()
     }
     public function assignedFurtherDepartment(Request $request)
     {
-        $team_ids =  getteamId($request->flag);
+        $team_ids = getteamId($request->flag);
         $matchThese = ['lead_id' => $request->id,];
-        $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' =>   $request->flag, 'lead_id' =>  $request->id, 'assigned_by' => getlogindetail('id'), 'team_id' => $team_ids->team_id]);
+        $query = AssignToB2B::updateOrCreate($matchThese, ['user_id' => $request->flag, 'lead_id' => $request->id, 'assigned_by' => getlogindetail('id'), 'team_id' => $team_ids->team_id]);
         if ($query) {
             // LeadAssignToQc::where('lead_id', $request->id)->update(['status' => 'sendtoB2B']);
             // notification and user info
@@ -4518,7 +4590,7 @@ public function live()
         // get the team and user id from asssign lead table
         $assigneduserdetail = Assign_lead::where('lead_id', $request->id)->first();
         $data['assignedid'] = !empty($assigneduserdetai) ? $assigneduserdetail['user_id'] : '';
-        $data['assigned_team_id'] =  !empty($assigneduserdetail) ?  $assigneduserdetail['team_id'] : '';
+        $data['assigned_team_id'] = !empty($assigneduserdetail) ? $assigneduserdetail['team_id'] : '';
         $data['lead'] = Lead::find($request->id);
         $data['users'] = U::where('role', 'Manager')->get();
         $data['teams'] = Team::all();
@@ -4526,12 +4598,12 @@ public function live()
         $data['status'] = Status::all();
 
         // $data['assign'] = Assign_lead::all();
-        if (getlogindetail('role') == 'admin'  || getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Retail Associate' ||  getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Customer Executive' || getlogindetail('role') == 'Procurement Associate' || getlogindetail('role') == 'Quality Check' || getlogindetail('role') == 'subadmin' ||  getlogindetail('role') == 'Drm'  ||  getlogindetail('role') == 'Customer Associate') {
+        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Retail Associate' || getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Customer Executive' || getlogindetail('role') == 'Procurement Associate' || getlogindetail('role') == 'Quality Check' || getlogindetail('role') == 'subadmin' || getlogindetail('role') == 'Drm' || getlogindetail('role') == 'Customer Associate') {
             $data['disabled'] = '';
         } else {
             $data['disabled'] = 'disabled';
         }
-        $data['staff'] =  Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
+        $data['staff'] = Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
 
         $auction = Auction::where('lead_id', $request->id)->first();
         $data['lead'] = Lead::where('id', $request->id)->first();
@@ -4549,17 +4621,17 @@ public function live()
         $checkIFThisCarIsInAuction = DB::table('auctions')->where('lead_id', $request->id)->exists();
         if ($checkIFThisCarIsInAuction) {
             // step 2 if the  This is lead is in auction so then auction has been  stoped or not
-            $checkstartorendtime =  DB::table('auctions')->where('lead_id', $request->id)->select(['id', 'start_date', 'start_time', 'end_time', 'magin'])->first();
-            $currentDate =  date('Y-m-d H:i');
+            $checkstartorendtime = DB::table('auctions')->where('lead_id', $request->id)->select(['id', 'start_date', 'start_time', 'end_time', 'magin'])->first();
+            $currentDate = date('Y-m-d H:i');
 
             // checking  if auction is stoped or not 
             $convertedTime = date('Y-m-d H:i', strtotime(date('h:i a')));
 
-            if ($currentDate >=  $convertedTime) {
+            if ($currentDate >= $convertedTime) {
                 // that means auction has been over and now calculate the unificars price
                 $highestbid = DB::select("SELECT MAX(auction_amount) as auction_amount,dealer_id,id FROM `bid_amounts` WHERE auction_id=$checkstartorendtime->id ");
                 $marginamount = 0;
-                $dealer_id  = DB::table('bid_amounts')->where('auction_amount', $highestbid[0]->auction_amount)->first();
+                $dealer_id = DB::table('bid_amounts')->where('auction_amount', $highestbid[0]->auction_amount)->first();
                 if (!empty($highestbid)) {
 
                     $higeshtbidonthiscarr = $highestbid[0]->auction_amount;
@@ -4580,12 +4652,12 @@ public function live()
                         $marginamount = 65000;
                     }
                     // check if the margin is already set \
-                    $checkmarhin  = DB::table('auctions')->where('id', $checkstartorendtime->id)->first();
+                    $checkmarhin = DB::table('auctions')->where('id', $checkstartorendtime->id)->first();
                     if ($checkmarhin->magin != 0) {
                         $marginamount = $checkmarhin->magin;
                     }
                     $customerprice = $higeshtbidonthiscarr - $marginamount;
-                    $data['customer_price'] =  $customerprice;
+                    $data['customer_price'] = $customerprice;
                 } else {
                     $data['customer_price'] = 0;
                 }
@@ -4616,12 +4688,12 @@ public function live()
         $data['status'] = Status::all();
 
         // $data['assign'] = Assign_lead::all();
-        if (getlogindetail('role') == 'admin'  || getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Retail Associate' ||  getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Customer Executive' || getlogindetail('role') == 'Procurement Associate' || getlogindetail('role') == 'Quality Check' || getlogindetail('role') == 'subadmin' ||  getlogindetail('role') == 'Drm'  ||  getlogindetail('role') == 'Customer Associate') {
+        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Retail Associate' || getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Customer Executive' || getlogindetail('role') == 'Procurement Associate' || getlogindetail('role') == 'Quality Check' || getlogindetail('role') == 'subadmin' || getlogindetail('role') == 'Drm' || getlogindetail('role') == 'Customer Associate') {
             $data['disabled'] = '';
         } else {
             $data['disabled'] = 'disabled';
         }
-        $data['staff'] =  Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
+        $data['staff'] = Supervision::with('Users')->where('supervisor_id', getlogindetail('id'))->get();
 
         $auction = Auction::where('lead_id', $request->id)->first();
         $data['lead'] = Lead::where('id', $request->id)->first();
@@ -4639,17 +4711,17 @@ public function live()
         $checkIFThisCarIsInAuction = DB::table('auctions')->where('lead_id', $request->id)->exists();
         if ($checkIFThisCarIsInAuction) {
             // step 2 if the  This is lead is in auction so then auction has been  stoped or not
-            $checkstartorendtime =  DB::table('auctions')->where('lead_id', $request->id)->select(['id', 'start_date', 'start_time', 'end_time', 'magin'])->first();
-            $currentDate =  date('Y-m-d H:i');
+            $checkstartorendtime = DB::table('auctions')->where('lead_id', $request->id)->select(['id', 'start_date', 'start_time', 'end_time', 'magin'])->first();
+            $currentDate = date('Y-m-d H:i');
 
             // checking  if auction is stoped or not 
             $convertedTime = date('Y-m-d H:i', strtotime(date('h:i a')));
 
-            if ($currentDate >=  $convertedTime) {
+            if ($currentDate >= $convertedTime) {
                 // that means auction has been over and now calculate the unificars price
                 $highestbid = DB::select("SELECT MAX(auction_amount) as auction_amount,dealer_id,id FROM `bid_amounts` WHERE auction_id=$checkstartorendtime->id ");
                 $marginamount = 0;
-                $dealer_id  = DB::table('bid_amounts')->where('auction_amount', $highestbid[0]->auction_amount)->first();
+                $dealer_id = DB::table('bid_amounts')->where('auction_amount', $highestbid[0]->auction_amount)->first();
                 if (!empty($highestbid)) {
 
                     $higeshtbidonthiscarr = $highestbid[0]->auction_amount;
@@ -4670,12 +4742,12 @@ public function live()
                         $marginamount = 65000;
                     }
                     // check if the margin is already set \
-                    $checkmarhin  = DB::table('auctions')->where('id', $checkstartorendtime->id)->first();
+                    $checkmarhin = DB::table('auctions')->where('id', $checkstartorendtime->id)->first();
                     if ($checkmarhin->magin != 0) {
                         $marginamount = $checkmarhin->magin;
                     }
                     $customerprice = $higeshtbidonthiscarr - $marginamount;
-                    $data['customer_price'] =  $customerprice;
+                    $data['customer_price'] = $customerprice;
                 } else {
                     $data['customer_price'] = 0;
                 }
@@ -4709,7 +4781,7 @@ public function live()
         $data['source'] = Source::all();
         $data['status'] = Status::all();
         $data['assign'] = Assign_lead::all();
-        if (getlogindetail('role') == 'admin'  || getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Senior Manager'   || getlogindetail('role') == 'Quality Check' || getlogindetail('role') == 'subadmin') {
+        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Manager' || getlogindetail('role') == 'Senior Manager' || getlogindetail('role') == 'Quality Check' || getlogindetail('role') == 'subadmin') {
             $data['disabled'] = '';
         } else {
             $data['disabled'] = 'disabled';
@@ -4718,7 +4790,7 @@ public function live()
         // $data['detail'] = Lead::where('id', $request->id)->first();
         // $data['status'] = Status::all();
         // $data['remarks'] = leadStatus::with('User')->where('lead_id', $request->id)->get();
-        $data['staff'] =  DB::table('users')
+        $data['staff'] = DB::table('users')
             ->where('role', 'Price Discovery')
             ->get();
         return view('admin.leads.vahaan.verify', $data);
@@ -4767,7 +4839,7 @@ public function live()
             $savedata['status'] = $request->status;
 
             // return $request->lead_id;
-            $checkexist =  vahanVerify::where('lead_id', $request->lead_id)->first();
+            $checkexist = vahanVerify::where('lead_id', $request->lead_id)->first();
 
             if ($checkexist) {
 
@@ -4995,8 +5067,8 @@ public function live()
                 ->where('l.branch_id', $branchId)
                 ->where('l.website_sent_status', 1)
                 ->orderBy('dd.created_at', 'desc')
-                ->select('l.id', 'l.status', 'l.created_at', 'u.name')
-                ->paginate(25);
+                ->select('l.id', 'l.unique_id', 'l.brand', 'l.model', 'l.cli_name', 'l.mobile', 'l.source', 'l.request_for', 'l.status', 'l.created_at', 'l.updated_at', 'l.cwebsite_price', 'l.cwebsite_sent_date', 'l.website_price', 'l.website_sent_date', 'u.name')
+                ->simplePaginate(25);
         } elseif ($request->webcars === 'direct-from-sellers') {
 
             $data['leads'] = DB::table('leads as l')
@@ -5014,8 +5086,8 @@ public function live()
                     'sold'
                 ])
                 ->orderBy('dd.created_at', 'desc')
-                ->select('l.id', 'l.status', 'l.created_at', 'u.name')
-                ->paginate(25);
+                ->select('l.id', 'l.unique_id', 'l.brand', 'l.model', 'l.cli_name', 'l.mobile', 'l.source', 'l.request_for', 'l.status', 'l.created_at', 'l.updated_at', 'l.cwebsite_price', 'l.cwebsite_sent_date', 'l.website_price', 'l.website_sent_date', 'u.name')
+                ->simplePaginate(10);
         }
 
         $data['staff'] = Cache::remember("manager_staff_$branchId", 600, function () use ($branchId) {
@@ -5035,7 +5107,7 @@ public function live()
 
         $data['lead_id'] = $request->lead_id;
 
-        $data['features'] =   DB::table('features')->where('lead_id', $request->lead_id)->first();
+        $data['features'] = DB::table('features')->where('lead_id', $request->lead_id)->first();
         return view('admin.leads.specification', $data);
     }
 
@@ -5149,11 +5221,11 @@ public function live()
         foreach ($data as $product) {
             foreach ($product as $list) {
                 if ($list[1] != '') {
-                    $data1['cli_name'] =  $list[1];
-                    $data1['email'] =  $list[2];
-                    $data1['mobile'] =  $list[3];
-                    $data1['request_for'] =  ucwords($list[5]) ?? '';
-                    $data1['source'] =  $list[4];
+                    $data1['cli_name'] = $list[1];
+                    $data1['email'] = $list[2];
+                    $data1['mobile'] = $list[3];
+                    $data1['request_for'] = ucwords($list[5]) ?? '';
+                    $data1['source'] = $list[4];
                     $data1['add_by'] = getlogindetail('id');
                     $data1['created_at'] = now();
                     $getlastid = DB::table('leads')->where('pdi', 0)->orderBy('id', 'desc')->where('unique_id', '!=', null)->select('id', 'unique_id')->first();
@@ -5172,7 +5244,7 @@ public function live()
                 }
             }
         }
-        $message  = ['Lead assigned and alloted Successsfully!'];
+        $message = ['Lead assigned and alloted Successsfully!'];
 
         return back()->with('message', $message);
     }
@@ -5244,10 +5316,10 @@ public function live()
     {
         // get auction detail
         $data['auction_id'] = $auctiondetail = DB::table('auctions')->where('id', $request->id)->first();
-        $data['lead_id'] = $leadid =  $auctiondetail->lead_id;
+        $data['lead_id'] = $leadid = $auctiondetail->lead_id;
         $data['tp'] = DB::table('vahaan_details')->where('lead_id', $leadid)->select(['id', 'pd_tcp', 'lead_id'])->first();
-        $data['leadinfo'] =  DB::table('leads')->where('id', $leadid)->first();
-        $data['vahan_detail'] =  DB::table('inspect_details')->where('lead_id', $leadid)->select(['id', 'varient']);
+        $data['leadinfo'] = DB::table('leads')->where('id', $leadid)->first();
+        $data['vahan_detail'] = DB::table('inspect_details')->where('lead_id', $leadid)->select(['id', 'varient']);
 
         $data['highestbid'] = DB::table('bid_amounts')->join('delears', 'bid_amounts.dealer_id', 'delears.id')->where('auction_id', $request->id)->select('bid_amounts.*', 'delears.name_of_dealership', 'delears.name')->orderby('bid_amounts.id', 'desc')->first();
 
@@ -5260,8 +5332,8 @@ public function live()
 
     public function realeasecustomerprice(Request $request)
     {
-        $leadid =  $request->id;
-        $data['leadinfo'] =  DB::table('leads')->where('id', $leadid)->first();
+        $leadid = $request->id;
+        $data['leadinfo'] = DB::table('leads')->where('id', $leadid)->first();
 
         $data['previousprice'] = DB::table('releasedPrices')->where('lead_id', $request->id)->orderby('id', 'desc')->get();
         return view('admin.auction.customerfinalprice', $data);
@@ -5284,7 +5356,7 @@ public function live()
     public function raisedlegalcheck(Request $request)
     {
 
-        $check =   DB::table('legalcheckrequest')
+        $check = DB::table('legalcheckrequest')
             ->insert(['lead_id' => $request->lead_id, 'raised_by' => getlogindetail('id'), 'created_at' => now()]);
 
 
@@ -5299,20 +5371,20 @@ public function live()
 
     public function legalrequest(Request $request)
     {
-        if (getlogindetail('role') == 'admin' ||  getlogindetail('role') == 'Legal Check') {
+        if (getlogindetail('role') == 'admin' || getlogindetail('role') == 'Legal Check') {
             if ($request->status == 'today') {
-                $qeuery =  DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->whereDate('legalcheckrequest.created_at', now())->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
+                $qeuery = DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->whereDate('legalcheckrequest.created_at', now())->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
             }
             if ($request->status == 'all') {
-                $qeuery =  DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
+                $qeuery = DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
             }
         }
         if (getlogindetail('role') == 'Retail Associate' || getlogindetail('role') == 'Manager') {
             if ($request->status == 'today') {
-                $qeuery =  DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->whereDate('legalcheckrequest.created_at', now())->where('legalcheckrequest.raised_by', getlogindetail('id'))->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
+                $qeuery = DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->whereDate('legalcheckrequest.created_at', now())->where('legalcheckrequest.raised_by', getlogindetail('id'))->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
             }
             if ($request->status == 'all') {
-                $qeuery =  DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->where('legalcheckrequest.raised_by', getlogindetail('id'))->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
+                $qeuery = DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->where('legalcheckrequest.raised_by', getlogindetail('id'))->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
             }
         }
 
@@ -5339,7 +5411,7 @@ public function live()
             //     $qeuery =  DB::table('legalcheckrequest')->join('leads', 'leads.id', 'legalcheckrequest.lead_id')->join('users', 'users.id', 'legalcheckrequest.raised_by')->whereDate('legalcheckrequest.created_at', now())->where('legalcheckrequest.raised_by', getlogindetail('id'))->select('legalcheckrequest.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
             // }
             if ($request->status == 'all') {
-                $qeuery =  DB::table('radeals')->join('leads', 'leads.id', 'radeals.lead_id')->join('users', 'users.id', 'radeals.user_id')->where('radeals.user_id', getlogindetail('id'))->select('radeals.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
+                $qeuery = DB::table('radeals')->join('leads', 'leads.id', 'radeals.lead_id')->join('users', 'users.id', 'radeals.user_id')->where('radeals.user_id', getlogindetail('id'))->select('radeals.*', 'users.name', 'users.role', 'leads.unique_id')->orderby('id', 'desc')->paginate(40);
             }
         }
 
@@ -5392,13 +5464,13 @@ public function live()
     public function notifiedcustomer(Request $request)
     {
         // get the vehicle  no first
-        $registration =  DB::table('inspect_details')->where('lead_id', $request->leadid)->select('registration_number')->first();
+        $registration = DB::table('inspect_details')->where('lead_id', $request->leadid)->select('registration_number')->first();
         $getleadid = DB::table('leads')->where('id', $request->leadid)->first();
 
         // Example usage:
         $mobile = "918595529873"; // Replace this with the recipient's mobile number
         $var1 = $registration->registration_number; // Replace this with your first dynamic variable
-        $arr =  explode('-', $getleadid->unique_id);
+        $arr = explode('-', $getleadid->unique_id);
         $number = $arr[1];
         $var2 = "https://www.unificars.com/docsform?unc=$number"; // Replace this with your second dynamic variable
 
@@ -5470,10 +5542,10 @@ public function live()
 
     public function testnotifications()
     {
-        $fetchdata =  DB::table('bid_amounts')->join('auctions', 'auctions.id', 'bid_amounts.auction_id')->join('leads', 'leads.id', 'auctions.lead_id')->select('bid_amounts.*', 'auctions.auction_id', 'leads.unique_id', 'leads.brand', 'auctions.id as auid')->latest()->first();
+        $fetchdata = DB::table('bid_amounts')->join('auctions', 'auctions.id', 'bid_amounts.auction_id')->join('leads', 'leads.id', 'auctions.lead_id')->select('bid_amounts.*', 'auctions.auction_id', 'leads.unique_id', 'leads.brand', 'auctions.id as auid')->latest()->first();
 
         //   get lead id 
-        $leadid =  DB::table('auctions')->where('id', $fetchdata->auid)->select('lead_id')->first();
+        $leadid = DB::table('auctions')->where('id', $fetchdata->auid)->select('lead_id')->first();
 
         if ($fetchdata->auction_amount > 0 && $fetchdata->auction_amount <= 100000) {
             $marginamount1 = 10000;
@@ -5491,7 +5563,7 @@ public function live()
             $marginamount1 = 1000000;
         }
 
-        $raamount = $fetchdata->auction_amount +  $marginamount1;
+        $raamount = $fetchdata->auction_amount + $marginamount1;
 
         $bidData = [
             'auction_amount' => $fetchdata->auction_amount ?? '',
@@ -5505,7 +5577,7 @@ public function live()
         ];
 
 
-        return    event(new LatestAuctionBid($bidData));
+        return event(new LatestAuctionBid($bidData));
     }
 
     public function testpusher()
@@ -5593,12 +5665,12 @@ public function live()
     {
 
         // get the user info first
-        $id  = $request->id;
-        $status  = $request->status;
-        $getPhoneNumber =   DB::table('unifiusers')->where('id', $request->id)->first();
+        $id = $request->id;
+        $status = $request->status;
+        $getPhoneNumber = DB::table('unifiusers')->where('id', $request->id)->first();
 
         if ($status == 'challan') {
-            $data['challans']  = DB::table('web_challans')->where('mobile', $getPhoneNumber->phone)->orderby('id', 'desc')->get();
+            $data['challans'] = DB::table('web_challans')->where('mobile', $getPhoneNumber->phone)->orderby('id', 'desc')->get();
             return view('admin.leads.challans', $data);
         }
 
@@ -5621,7 +5693,7 @@ public function live()
                     ->orWhere('role', 'Bdm');
             })
             ->orderBy('id', 'desc')->get()->toarray();
-        $data['staff']  = array_merge($sr, $qcdatahere);
+        $data['staff'] = array_merge($sr, $qcdatahere);
         $data['staff1'] = U::where('id', '!=', getlogindetail('id'))
             ->where('role', 'Customer Executive')
             ->where('is_active', 1)
@@ -5634,9 +5706,11 @@ public function live()
         if ($getPhoneNumber->phone != '') {
 
             if (in_array($status, ['buy', 'sell', 'Car Health Report'])) {
-                $data['leads'] = Lead::with(['Assign' => function ($query) {
-                    $query->select('id', 'team_id', 'user_id');
-                }])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
+                $data['leads'] = Lead::with([
+                    'Assign' => function ($query) {
+                        $query->select('id', 'team_id', 'user_id');
+                    }
+                ])->when(getlogindetail('role') == 'Customer Executive', function ($querys) use ($request) {
                     $querys->where('add_by', getlogindetail('id'));
                 })
                     ->where('branch_id', getlogindetail('branch_id'))
@@ -5654,7 +5728,7 @@ public function live()
     public function requestlocation(Request $request)
     {
 
-        $data['leadinfo'] = $leadinfo  = $linfo =  DB::table('leads')->where('id', $request->id)->first();
+        $data['leadinfo'] = $leadinfo = $linfo = DB::table('leads')->where('id', $request->id)->first();
 
         $accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNzIxMGNjNC0zYWUyLTQxMWUtYjY3NC1kODNmNmVhM2E2NTQiLCJ1bmlxdWVfbmFtZSI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsIm5hbWVpZCI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsImVtYWlsIjoiYW1pdC5ndXB0YUB1bmlmaWNhcnMuY29tIiwiYXV0aF90aW1lIjoiMDMvMjYvMjAyNCAwNzowODozOSIsImRiX25hbWUiOiJtdC1wcm9kLVRlbmFudHMiLCJ0ZW5hbnRfaWQiOiIzMDE0MjIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBRE1JTklTVFJBVE9SIiwiZXhwIjoyNTM0MDIzMDA4MDAsImlzcyI6IkNsYXJlX0FJIiwiYXVkIjoiQ2xhcmVfQUkifQ.ZVFl1LvTc3uPMqwwXP6uADjZmeufBQpMdwAqQtyV5Uk';
 
@@ -5669,7 +5743,7 @@ public function live()
             "parameters" => [
                 [
                     "name" => "name",
-                    "value" => $leadinfo->cli_name  ?? 'User',
+                    "value" => $leadinfo->cli_name ?? 'User',
                 ],
 
 
@@ -5793,7 +5867,7 @@ public function live()
     public function requestdocuments(Request $request)
     {
 
-        $data['leadinfo'] = $leadinfo  = $linfo =  DB::table('leads')->where('id', $request->id)->first();
+        $data['leadinfo'] = $leadinfo = $linfo = DB::table('leads')->where('id', $request->id)->first();
 
         // return ;
         $accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNzIxMGNjNC0zYWUyLTQxMWUtYjY3NC1kODNmNmVhM2E2NTQiLCJ1bmlxdWVfbmFtZSI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsIm5hbWVpZCI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsImVtYWlsIjoiYW1pdC5ndXB0YUB1bmlmaWNhcnMuY29tIiwiYXV0aF90aW1lIjoiMDMvMjYvMjAyNCAwNzowODozOSIsImRiX25hbWUiOiJtdC1wcm9kLVRlbmFudHMiLCJ0ZW5hbnRfaWQiOiIzMDE0MjIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBRE1JTklTVFJBVE9SIiwiZXhwIjoyNTM0MDIzMDA4MDAsImlzcyI6IkNsYXJlX0FJIiwiYXVkIjoiQ2xhcmVfQUkifQ.ZVFl1LvTc3uPMqwwXP6uADjZmeufBQpMdwAqQtyV5Uk';
@@ -5809,15 +5883,15 @@ public function live()
             "parameters" => [
                 [
                     "name" => "name",
-                    "value" => $leadinfo->cli_name  ?? 'User',
+                    "value" => $leadinfo->cli_name ?? 'User',
                 ],
                 [
                     "name" => "attribute_1",
-                    "value" => getlogindetail('name')  ?? 'User',
+                    "value" => getlogindetail('name') ?? 'User',
                 ],
                 [
                     "name" => "attribute_2",
-                    "value" => getlogindetail('name')  ?? 'User',
+                    "value" => getlogindetail('name') ?? 'User',
                 ],
 
 
@@ -5866,7 +5940,7 @@ public function live()
     public function requestavailibility(Request $request)
     {
 
-        $data['leadinfo'] = $leadinfo  = $linfo =  DB::table('leads')->where('id', $request->id)->first();
+        $data['leadinfo'] = $leadinfo = $linfo = DB::table('leads')->where('id', $request->id)->first();
 
         // return ;
         $accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNzIxMGNjNC0zYWUyLTQxMWUtYjY3NC1kODNmNmVhM2E2NTQiLCJ1bmlxdWVfbmFtZSI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsIm5hbWVpZCI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsImVtYWlsIjoiYW1pdC5ndXB0YUB1bmlmaWNhcnMuY29tIiwiYXV0aF90aW1lIjoiMDMvMjYvMjAyNCAwNzowODozOSIsImRiX25hbWUiOiJtdC1wcm9kLVRlbmFudHMiLCJ0ZW5hbnRfaWQiOiIzMDE0MjIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBRE1JTklTVFJBVE9SIiwiZXhwIjoyNTM0MDIzMDA4MDAsImlzcyI6IkNsYXJlX0FJIiwiYXVkIjoiQ2xhcmVfQUkifQ.ZVFl1LvTc3uPMqwwXP6uADjZmeufBQpMdwAqQtyV5Uk';
@@ -5882,7 +5956,7 @@ public function live()
             "parameters" => [
                 [
                     "name" => "name",
-                    "value" => $leadinfo->cli_name  ?? 'User',
+                    "value" => $leadinfo->cli_name ?? 'User',
                 ]
 
 
@@ -5938,7 +6012,7 @@ public function live()
         $number = $mobile;
         // $number = '8595529873';
 
-        $shootmessage =  BookInspection::join('leads', 'book_inspections.lead_id', 'leads.id')->orderBy('book_inspections.id', 'desc')->select('book_inspections.*', 'leads.cli_name', 'leads.unique_id')->first();
+        $shootmessage = BookInspection::join('leads', 'book_inspections.lead_id', 'leads.id')->orderBy('book_inspections.id', 'desc')->select('book_inspections.*', 'leads.cli_name', 'leads.unique_id')->first();
 
         $data = [
             "template_name" => "cjassignedwithunc",
@@ -5946,23 +6020,23 @@ public function live()
             "parameters" => [
                 [
                     "name" => "name",
-                    "value" => $name  ?? '',
+                    "value" => $name ?? '',
                 ],
                 [
                     "name" => "allowsms",
-                    "value" => $cjname  ?? '',
+                    "value" => $cjname ?? '',
                 ],
                 [
                     "name" => "attribute_1",
-                    "value" =>  $date,
+                    "value" => $date,
                 ],
                 [
                     "name" => "attribute_2",
-                    "value" =>  $time,
+                    "value" => $time,
                 ],
                 [
                     "name" => "attribute",
-                    "value" =>  $shootmessage->unique_id,
+                    "value" => $shootmessage->unique_id,
                 ],
 
             ]
@@ -6000,7 +6074,7 @@ public function live()
         $number = $mobile;
         // $number = '8595529873';
 
-        $shootmessage =  BookInspection::join('leads', 'book_inspections.lead_id', 'leads.id')->orderBy('book_inspections.id', 'desc')->select('book_inspections.*', 'leads.cli_name')->first();
+        $shootmessage = BookInspection::join('leads', 'book_inspections.lead_id', 'leads.id')->orderBy('book_inspections.id', 'desc')->select('book_inspections.*', 'leads.cli_name')->first();
 
         $data = [
             "template_name" => "cjasssignednewlatest",
@@ -6008,11 +6082,11 @@ public function live()
             "parameters" => [
                 [
                     "name" => "name",
-                    "value" => $name  ?? '',
+                    "value" => $name ?? '',
                 ],
                 [
                     "name" => "attribute_1",
-                    "value" => $cjname  ?? '',
+                    "value" => $cjname ?? '',
                 ]
 
 
@@ -6091,15 +6165,15 @@ public function live()
             'customer_offer_price' => 'required',
         ]);
         $accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNzIxMGNjNC0zYWUyLTQxMWUtYjY3NC1kODNmNmVhM2E2NTQiLCJ1bmlxdWVfbmFtZSI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsIm5hbWVpZCI6ImFtaXQuZ3VwdGFAdW5pZmljYXJzLmNvbSIsImVtYWlsIjoiYW1pdC5ndXB0YUB1bmlmaWNhcnMuY29tIiwiYXV0aF90aW1lIjoiMDMvMjYvMjAyNCAwNzowODozOSIsImRiX25hbWUiOiJtdC1wcm9kLVRlbmFudHMiLCJ0ZW5hbnRfaWQiOiIzMDE0MjIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBRE1JTklTVFJBVE9SIiwiZXhwIjoyNTM0MDIzMDA4MDAsImlzcyI6IkNsYXJlX0FJIiwiYXVkIjoiQ2xhcmVfQUkifQ.ZVFl1LvTc3uPMqwwXP6uADjZmeufBQpMdwAqQtyV5Uk';
-        $leaddata  = DB::table('leads')->where('id', $request->lead_id)->first();
+        $leaddata = DB::table('leads')->where('id', $request->lead_id)->first();
 
-        $query =  DB::table('leads')->where('id', $request->lead_id)->update(['customer_offer_date' => now(), 'finalpriceoffer' => $request->customer_offer_price]);
+        $query = DB::table('leads')->where('id', $request->lead_id)->update(['customer_offer_date' => now(), 'finalpriceoffer' => $request->customer_offer_price]);
 
 
         // stored as a history
         // check if their is alread old price or not 
         $oldprice = 'NA';
-        $checkoldprice =  DB::table('releasedPrices')->where('lead_id', $request->lead_id)->orderby('id', 'desc')->first();
+        $checkoldprice = DB::table('releasedPrices')->where('lead_id', $request->lead_id)->orderby('id', 'desc')->first();
 
         if (!empty($checkoldprice)) {
             $oldprice = '₹ ' . $checkoldprice->finalpriceoffer;
@@ -6113,19 +6187,19 @@ public function live()
                 "parameters" => [
                     [
                         "name" => "name",
-                        "value" => $leaddata->cli_name  ?? '',
+                        "value" => $leaddata->cli_name ?? '',
                     ],
                     [
                         "name" => "attribute_1",
-                        "value" => $leaddata->brand  ?? '',
+                        "value" => $leaddata->brand ?? '',
                     ],
                     [
                         "name" => "total_price",
-                        "value" => $oldprice  ?? '',
+                        "value" => $oldprice ?? '',
                     ],
                     [
                         "name" => "attribute",
-                        "value" => $request->customer_offer_price  ?? '',
+                        "value" => $request->customer_offer_price ?? '',
                     ],
 
 
@@ -6157,16 +6231,13 @@ public function live()
             DB::table('releasedPrices')->insert(['lead_id' => $request->lead_id, 'finalpriceoffer' => $request->customer_offer_price, 'customer_offer_date' => now(), 'add_by' => getlogindetail('id'), 'created_at' => now()]);
 
             curl_close($ch);
+
+            // Assuming you have a model named `LeadInfo` and you want to update the price offer
+            // $leadInfo = LeadInfo::find($request->id); // Or however you identify the record
+            // $leadInfo->finalpriceoffer = $request->customer_offer_price;
+            // $leadInfo->save();
+
+            // return response()->json(['message' => 'Offer submitted successfully!'], 200);
         }
-
-
-
-
-        // Assuming you have a model named `LeadInfo` and you want to update the price offer
-        // $leadInfo = LeadInfo::find($request->id); // Or however you identify the record
-        // $leadInfo->finalpriceoffer = $request->customer_offer_price;
-        // $leadInfo->save();
-
-        // return response()->json(['message' => 'Offer submitted successfully!'], 200);
     }
 }
