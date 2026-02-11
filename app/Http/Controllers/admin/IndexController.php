@@ -22,8 +22,7 @@ class IndexController extends Controller
         '9650898909',
         '9889988909',
         '8587040911',
-        '9953400404',
-        '8755899751'
+        '9953400404'
     ];
 
     public static function index()
