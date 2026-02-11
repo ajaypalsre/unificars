@@ -213,7 +213,7 @@
         </div>
 
         <!-- Total Leads -->
-        <!-- <div class="col-xl-4 col-md-6">
+        <div class="col-xl-4 col-md-6">
             <div class="card card-animate">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
@@ -225,7 +225,7 @@
                         <div>
                             <h4 class="fs-22 fw-semibold ff-secondary mb-4"><span class="counter-value"
                                     data-target="{{ $total_leads }}">{{ $total_leads }}</span></h4>
-                            <a href="{{ url('admin/leads') }}" class="text-decoration-underline">View Leads</a>
+                            <a href="{{ url('admin/lead-analytics') }}" class="text-decoration-underline">View Leads</a>
                         </div>
                         <div class="avatar-sm flex-shrink-0">
                             <span class="avatar-title bg-soft-info rounded fs-3">
@@ -235,7 +235,7 @@
                     </div>
                 </div>
             </div>
-        </div> -->
+        </div>
 
         <!-- Total Wishlists -->
         <div class="col-xl-4 col-md-6">

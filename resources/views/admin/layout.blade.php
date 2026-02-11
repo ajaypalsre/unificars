@@ -682,7 +682,7 @@
 
                                     <li class="nav-item">
                                         <a class="nav-link" href="{{ route('admin.lead_analytics') }}">
-                                            <i class="ri-bar-chart-groupped-line"></i> <span data-key="t-lead-analytics">Lead Analytics</span>
+                                        <span data-key="t-lead-analytics">Lead Analytics</span>
                                         </a>
                                     </li>
 

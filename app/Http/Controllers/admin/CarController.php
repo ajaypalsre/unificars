@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
 use App\Services\NotificationService;
+use App\Models\WishList;
 
 
 
@@ -34,7 +35,7 @@ class CarController extends Controller
                         ->orWhere('phone', 'LIKE', "%{$search}%");
                 });
         }
-        $cars = $query->latest()->paginate(20);
+        $cars = $query->latest()->paginate(10);
 
         // Convert S3 image paths to objects with Path and URL
         $cars->getCollection()->transform(function ($car) {
@@ -205,7 +206,7 @@ class CarController extends Controller
         $car->save();
 
         // TRIGGER NOTIFICATIONS
-        $notificationService = app(\App\Services\NotificationService::class);
+        $notificationService = app(NotificationService::class);
         $carName = $car->details['brand'] ?? 'Your car';
         if (isset($car->details['model'])) {
             $carName .= ' ' . $car->details['model'];
@@ -247,6 +248,30 @@ class CarController extends Controller
             'images.*' => 'required|image|mimes:jpeg,jpg,png,gif,webp,jfif|max:5120',
             'details' => 'nullable|array',
         ]);
+
+        // ---------------------------------------------------------
+        // CUSTOM VALIDATION: Check for duplicate Registration Number
+        // ---------------------------------------------------------
+        $inputDetails = $request->input('details', []);
+
+        // Extract regNo from the input details (nested under rc_data)
+        $regNo = $inputDetails['rc_data']['regNo'] ?? null;
+
+        if ($regNo) {
+            // Check if any existing car has the same regNo
+            // user_data provided: {"rc_data":{"regNo":"UP12AB9999"...}...}
+            // We use JSON path querying: details->rc_data->regNo
+            $exists = Car::where('details->rc_data->regNo', $regNo)->exists();
+
+            if ($exists) {
+                return response()->json([
+                    'message' => 'Car with this Registration Number already exists.',
+                    'error' => 'Duplicate regNo: ' . $regNo
+                ], 422); // 422 Unprocessable Entity
+            }
+        }
+        // ---------------------------------------------------------
+
 
         $imageData = [];
 
@@ -441,7 +466,7 @@ class CarController extends Controller
     public function getInterestedUsers($id)
     {
         // 1. Fetch Wishlists (Users who favorited the car)
-        $wishlists = \App\Models\Wishlist::with('customer')
+        $wishlists = Wishlist::with('customer')
             ->where('car_id', $id)
             ->get()
             ->map(function ($wishlist) {
