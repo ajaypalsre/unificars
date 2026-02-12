@@ -438,6 +438,17 @@
 
                         <li class="menu-title"><span data-key="t-menu">User Section</span></li>
 
+                       <!-- Check if user is Admin before showing this section -->
+@if(auth()->check() && strtolower(auth()->user()->role) === 'admin')
+
+    <li class="nav-item">
+        <a class="nav-link menu-link" href="{{ route('admin.subadmins.index') }}">
+            <i class="ri-shield-user-line"></i> <span data-key="t-subadmins">Manage Subadmins</span>
+        </a>
+    </li>
+
+@endif
+
 
 
                         <li class="nav-item">
@@ -682,7 +693,7 @@
 
                                     <li class="nav-item">
                                         <a class="nav-link" href="{{ route('admin.lead_analytics') }}">
-                                        <span data-key="t-lead-analytics">Lead Analytics</span>
+                                            <span data-key="t-lead-analytics">Lead Analytics</span>
                                         </a>
                                     </li>
 

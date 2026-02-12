@@ -22,7 +22,8 @@ class IndexController extends Controller
         '9650898909',
         '9889988909',
         '8587040911',
-        '9953400404'
+        '9953400404',
+        
     ];
 
     public static function index()
@@ -114,9 +115,15 @@ class IndexController extends Controller
         if ($check) {
 
             // Check if phone number is allowed for admin login
-            if (!in_array($request->phone, self::ALLOWED_ADMIN_PHONES)) {
-                return response()->json(['code' => 403, 'message' => 'This number is not authorized for Admin login']);
+            // if (!in_array($request->phone, self::ALLOWED_ADMIN_PHONES)) {
+            //     return response()->json(['code' => 403, 'message' => 'This number is not authorized for Admin login']);
+            // }
+
+            // Allow if phone is in allowed list OR if user has admin/subadmin role
+            if (!in_array($request->phone, self::ALLOWED_ADMIN_PHONES) && !in_array($check->role, ['admin', 'subadmin'])) {
+                return response()->json(['code' => 403, 'message' => 'This number is not authorized for Admin/Subadmin login']);
             }
+
 
             // Send OTP
             return self::sendMobileOtp($check);

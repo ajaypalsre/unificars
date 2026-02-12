@@ -36,6 +36,7 @@ use App\Http\Controllers\WebsiteImagesController;
 use App\Models\Lead;
 use App\Models\Assign_lead;
 use App\Http\Controllers\admin\MisController;
+use App\Http\Controllers\admin\SubadminController;
 
 
 use App\Http\Controllers\api\DealerController as Dealerenquiry;
@@ -144,10 +145,17 @@ Route::group(['middleware' => 'auth', 'prefix' => '/admin'], function () {
         Route::resource('branch', BranchController::class);
 
 
-
-
-
-
+        ###################  subadmins  #####################
+        // Protect routes so only 'admin' role can access
+        Route::group(['middleware' => 'admin'], function () {
+            // Manage Subadmins Routes
+            Route::get('subadmins', [SubadminController::class, 'index'])->name('admin.subadmins.index');
+            Route::get('subadmins/create', [SubadminController::class, 'create'])->name('admin.subadmins.create');
+            Route::post('subadmins/store', [SubadminController::class, 'store'])->name('admin.subadmins.store');
+            Route::get('subadmins/{id}/edit', [SubadminController::class, 'edit'])->name('admin.subadmins.edit');
+            Route::put('subadmins/{id}/update', [SubadminController::class, 'update'])->name('admin.subadmins.update');
+            Route::delete('subadmins/{id}/destroy', [SubadminController::class, 'destroy'])->name('admin.subadmins.destroy');
+        });
 
 
 

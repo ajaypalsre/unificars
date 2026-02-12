@@ -1,262 +1,142 @@
 @extends('admin.layout')
 
 @section('users','active')
+
 @section('content')
 
-
-
-
-<!-- start page title -->
+<!-- Page Title -->
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0">All User</h4>
-
+            <h4 class="mb-sm-0">All Users</h4>
             <div class="page-title-right">
                 <ol class="breadcrumb m-0">
-                    <li class="breadcrumb-item"><a href="javascript: void(0);">All Users</a></li>
-                    <li class="breadcrumb-item active">All User</li>
+                    <li class="breadcrumb-item">Users</li>
+                    <li class="breadcrumb-item active">All Users</li>
                 </ol>
             </div>
-
         </div>
     </div>
 </div>
-<!-- end page title -->
+<!-- End Page Title -->
 
 <div class="row">
     <div class="col-lg-12">
         <div class="card">
+
             <div class="card-header">
-                <div class="row g-2">
-                    <div class="col-sm-4">
-                        <h5 class="card-title mb-0">Users</h5>
-                    </div>
-
-                    
-                </div>
+                <h5 class="card-title mb-0">Users List</h5>
             </div>
+
             <div class="card-body">
-                <table id="example22" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%">
-                    <thead>
-                        <tr>
-                            <th data-ordering="false">S.no.</th>
-                            <th data-ordering="false">Profile </th>
-                            <th data-ordering="false">Name</th>
 
-                            <th data-ordering="false">Email</th>
-                            <th data-ordering="false">Phone Number</th>
-                            <th data-ordering="false">Gender</th>
-                            <th data-ordering="false">Move To</th>
+                <div class="table-responsive">
+                    <table id="example22" class="table table-bordered table-striped align-middle w-100">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Profile</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Gender</th>
+                                <th>Move To</th>
+                                <th>Created On</th>
+                            </tr>
+                        </thead>
 
-                            <th data-ordering="false">Created On</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($users as $list)
-                        <tr>
-                            <td>{{$loop->index+1}}</td>
-                            <td>
-                                @if($list->profilepic !='')
+                        <tbody>
+                            @foreach($users as $list)
+                                @php
+                                    $buyTotal = $buyCounts[$list->phone] ?? 0;
+                                    $sellTotal = $sellCounts[$list->phone] ?? 0;
+                                    $chrTotal = $chrCounts[$list->phone] ?? 0;
+                                    $challanTotal = $challanCounts[$list->phone] ?? 0;
 
-                                @php 
+                                    $profileUrl = null;
 
-                                $url = strpos($list->profilepic, 'https://customer-docs-unifi.s3.amazonaws.com/') !== false
-                            ? str_replace('https://customer-docs-unifi.s3.amazonaws.com/', 'https://d3b8ag7jj1mzle.cloudfront.net/', $list->profilepic)
-                            : 'https://crm.unificars.com/uploads/inpectedImages/' . $list->profilepic;
-
+                                    if (!empty($list->profilepic)) {
+                                        $profileUrl = strpos($list->profilepic, 'https://customer-docs-unifi.s3.amazonaws.com/') !== false
+                                            ? str_replace(
+                                                'https://customer-docs-unifi.s3.amazonaws.com/',
+                                                'https://d3b8ag7jj1mzle.cloudfront.net/',
+                                                $list->profilepic
+                                            )
+                                            : 'https://crm.unificars.com/uploads/inpectedImages/' . $list->profilepic;
+                                    }
                                 @endphp
-                                <a href="{{$url}}" target="__blank"><img src="{{$url}}" style="width:50px;height:50px;"></a>
 
-                                @endif()
-                                
-                            </td>
-                            <td>{{$list->name ?? ''}}</td>
-                            <td>{{$list->email ??  ''}}</td>
-                            <td>{{$list->phone  ?? ''}}</td>
-                            <td>{{$list->gender ?? ''}}</td>
-                            <td>
-                                @php 
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
 
-                                $buyleadstototal =App\Models\Lead::with(['Assign' => function ($query) {
-                                    $query->select('id', 'team_id', 'user_id');
-                                }])
-                                    ->where('branch_id', getlogindetail('branch_id'))
-                                    ->where('request_for', 'buy')
-                                    ->where('mobile', $list->phone)
+                                    <td>
+                                        @if($profileUrl)
+                                            <a href="{{ $profileUrl }}" target="_blank">
+                                                <img src="{{ $profileUrl }}" width="50" height="50" class="rounded">
+                                            </a>
+                                        @endif
+                                    </td>
 
-                                    ->orderBy('id', 'desc')->select('id')->count();
-                                 $selltotalleads =App\Models\Lead::with(['Assign' => function ($query) {
-                                    $query->select('id', 'team_id', 'user_id');
-                                }])
-                                    ->where('branch_id', getlogindetail('branch_id'))
-                                    ->where('request_for', 'sell')
-                                    ->where('mobile', $list->phone)
+                                    <td>{{ $list->name ?? '-' }}</td>
+                                    <td>{{ $list->email ?? '-' }}</td>
+                                    <td>{{ $list->phone ?? '-' }}</td>
+                                    <td>{{ $list->gender ?? '-' }}</td>
 
-                                    ->orderBy('id', 'desc')->select('id')->count();
+                                    <td class="text-nowrap">
 
-                                    $chrtotalleads =App\Models\Lead::with(['Assign' => function ($query) {
-                                    $query->select('id', 'team_id', 'user_id');
-                                }])
-                                    ->where('branch_id', getlogindetail('branch_id'))
-                                    ->where('request_for', 'Car Health Report')
-                                    ->where('mobile', $list->phone)
+                                        <a href="{{ url('admin/users/buy/'.$list->id) }}" class="btn btn-sm btn-primary">
+                                            Buy
+                                            @if($buyTotal > 0)
+                                                <span class="badge bg-danger">{{ $buyTotal }}</span>
+                                            @endif
+                                        </a>
 
-                                    ->orderBy('id', 'desc')->select('id')->count();
+                                        <a href="{{ url('admin/users/sell/'.$list->id) }}" class="btn btn-sm btn-warning">
+                                            Sell
+                                            @if($sellTotal > 0)
+                                                <span class="badge bg-danger">{{ $sellTotal }}</span>
+                                            @endif
+                                        </a>
 
-                                    $totalchallan =  DB::table('web_challans')->where('mobile', $list->phone)->count();
+                                        <a href="{{ url('admin/users/chr/'.$list->id) }}" class="btn btn-sm btn-info">
+                                            CHR
+                                            @if($chrTotal > 0)
+                                                <span class="badge bg-danger">{{ $chrTotal }}</span>
+                                            @endif
+                                        </a>
 
+                                        <a href="{{ url('admin/users/challan/'.$list->id) }}" class="btn btn-sm btn-secondary">
+                                            Challan
+                                            @if($challanTotal > 0)
+                                                <span class="badge bg-danger">{{ $challanTotal }}</span>
+                                            @endif
+                                        </a>
 
-                                @endphp
-                                    <a href="{{url('admin/users/buy/'.$list->id)}}" class="btn btn-primary btn-sm">Buy 
-                                        
-                                    @if($buyleadstototal > 0 )
-                                    <span class="badge badge-pill bg-danger">{{$buyleadstototal}}</span>
+                                    </td>
 
+                                    <td>{{ \Carbon\Carbon::parse($list->created_at)->format('d M Y H:i') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
 
+                    </table>
+                </div>
 
-                                    @endif()
-                                     </a>
-                                    <a href="{{url('admin/users/sell/'.$list->id)}}" class="btn btn-warning btn-sm">Sell
-
-                                    @if($selltotalleads > 0 )
-                                    <span class="badge badge-pill bg-danger">{{$selltotalleads}}</span>
-
-
-
-                                    @endif()
-
-
-
-                                    </a>
-                                    <a href="{{url('admin/users/chr/'.$list->id)}}" class="btn btn-info btn-sm">CHR
-                                    @if($chrtotalleads > 0 )
-                                    <span class="badge badge-pill bg-danger">{{$chrtotalleads}}</span>
-
-
-
-                                    @endif()
-
-
-                                    </a>
-                                    <a href="{{url('admin/users/challan/'.$list->id)}}" class="btn btn-primary btn-sm">Challan
-
-                                    @if($totalchallan > 0 )
-                                    <span class="badge badge-pill bg-danger">{{$totalchallan}}</span>
-
-
-
-                                    @endif()
-
-                                    </a>
-
-                            </td>
-                            <td>{{$list->created_at}}</td>
-
-
-
-                           
-                        </tr>
-                        @endforeach()
-
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    <!--end col-->
-</div>
-<!--end row-->
-
-@include('admin.deactivate')
-<div class="modal fade zoomIn" id="change_password" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header bg-soft-info p-3">
-                <h5 class="modal-title" id="myModalLabel">Update Password</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="btn-close"></button>
-            </div>
-            <div class="modal-body">
-                <form method="post" id="changepassworddata">
-                    <span id="changepassworddiv"></span>
-                    @csrf()
-                    @method('post')
-
-                    <div class="d-flex gap-2 justify-content-center mt-4 mb-2">
-                        <button type="button" class="btn w-sm btn-light" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn w-sm btn-success " id="delete-record">Update Password</button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
 </div>
+
+
+<!-- DataTables Init -->
 <script>
-    function showchangepasswordpopup(id, table) {
-        $.ajax({
-            url: "{{ url('admin/users/changepassworddiv')}}" + "/" + id + '/' + table,
-            type: 'get',
-            cache: true,
-            contentType: false,
-            processData: false,
-            success: function(result) {
-                $("#changepassworddiv").html(result);
-            },
-        })
-    }
-    $(document).ready(function() {
-        $('#example22').DataTable({
-            "pageLength": 50,  // Set default number of rows to display
-            "responsive": true,
-            "lengthMenu": [10, 25, 50, 75, 100], // Optional: Customize the dropdown menu for page length
-        });
+$(document).ready(function () {
+    $('#example22').DataTable({
+        pageLength: 10,
+        responsive: true,
+        ordering: true
     });
-    $(document).on('submit', '#changepassworddata', function(ev) {
-        $('.error').html('');
-
-        ev.preventDefault(); // Prevent browers default submit.
-        var formData = new FormData(this);
-        var error = false;
-
-        if (error == false) {
-            $.ajax({
-                url: "{{ url('admin/users/updatepassword') }} ",
-                type: 'post',
-                data: formData,
-                cache: false,
-                contentType: false,
-                processData: false,
-                beforeSend: function() {
-                    $(".hstackloader").html('<lord-icon src="https://cdn.lordicon.com/dpinvufc.json" trigger="loop" colors="primary:#4bb543,secondary:#4bb543" style="width:50px;"> </lord-icon>');
-                    $(".hstack").css('display', 'none');
-                    $(".error").text('');
-                },
-                success: function(result) {
-                    if (result.code == 200) {
-                        swal(result.message, ' ', 'success');
-                        reloadpage();
-                    } else if (result.code == 401) {
-                        $.each(result.message, function(prefix, val) {
-                            $('#' + prefix + '_error').text(val[0]);
-                        });
-                        swal(result.message, ' ', 'error');
-                    } else {
-                        swal(result.message, ' ', 'error');
-                    }
-                },
-                error: function(xhr) {
-                    $(".hstack").css('display', 'flex');
-                },
-                complete: function() {
-                    $(".hstack").css('display', 'flex');
-                    $(".hstackloader").text('');
-                },
-            })
-        }
-    })
+});
 </script>
 
-
-
-
-@endsection()
+@endsection

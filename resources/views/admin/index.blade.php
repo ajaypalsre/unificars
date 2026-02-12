@@ -75,6 +75,14 @@
                                                 placeholder="Enter OTP">
 
                                             <span class="error text-danger " id="otp_error"> </span>
+
+                                            <div class="mt-2 text-center" id="resendOtpDiv" style="display:none;">
+                                                <p class="mb-0">Didn't receive code?
+                                                    <a href="javascript:void(0);" onclick="resendOtp()" id="resendLink"
+                                                        class="fw-semibold text-primary text-decoration-underline">Resend</a>
+                                                    <span id="timerSpan" class="text-muted ms-2"></span>
+                                                </p>
+                                            </div>
                                         </div>
 
 
@@ -158,6 +166,11 @@
                             // Hide Phone input to prevent editing?
                             // $('#phone').prop('readonly', true);
                             $('#success').html(result.message);
+
+                            // Show Resend Link and Start Timer
+                            $('#resendOtpDiv').show();
+                            startTimer(30);
+
                         } else if (result.code == 402) {
                             $('#password_error').html(result.message);
                         } else if (result.code == 403) {
@@ -222,6 +235,56 @@
                     $(".hstackloader").text('');
                 },
             })
+        }
+
+        function startTimer(duration) {
+            var timer = duration, seconds;
+            var resendLink = document.getElementById('resendLink');
+            var timerSpan = document.getElementById('timerSpan');
+
+            // Disable link initially
+            resendLink.style.pointerEvents = 'none';
+            resendLink.style.color = 'gray'; // Visual cue for disabled state
+
+            var interval = setInterval(function () {
+                seconds = parseInt(timer % 60, 10);
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                timerSpan.textContent = "in " + seconds + "s";
+
+                if (--timer < 0) {
+                    clearInterval(interval);
+                    timerSpan.textContent = "";
+                    // Enable link
+                    resendLink.style.pointerEvents = 'auto';
+                    resendLink.style.color = ''; // Restore original color
+                }
+            }, 1000);
+        }
+
+        function resendOtp() {
+            var phone = $('#phone').val();
+
+            $.ajax({
+                url: "{{ url('internelauth') }}",
+                type: 'post',
+                data: {
+                    phone: phone,
+                    "_token": "{{ csrf_token() }}",
+                },
+
+                success: function (result) {
+                    if (result.code == 200) {
+                        $('#success').html(result.message);
+                        startTimer(30); // Restart timer
+                    } else {
+                        $('#success').html(result.message);
+                    }
+                },
+                error: function () {
+                    alert('Failed to resend OTP');
+                }
+            });
         }
     </script>
 
